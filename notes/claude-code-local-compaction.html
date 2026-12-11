@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Running Claude Code on a local model: what I measured about context compaction | Toney</title>
+<meta name="description" content="Measured behavior of Claude Code's context compaction against a local 35B MoE model on an M1 Max: the assumed 1M window, the effective auto-compact window, compaction cost, and a PreCompact hook that schedules it.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Running Claude Code on a local model: what I measured about context compaction">
+<meta property="og:description" content="The assumed 1M window, the real effective window, why compaction is the expensive part locally, and a PreCompact hook that keeps it out of your builds.">
+<meta property="og:url" content="https://toney.pro/notes/claude-code-local-compaction.html">
+<meta property="article:published_time" content="2026-12-11">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/claude-code-local-compaction.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">Running Claude Code on a local model</h1>
+      <p class="post-subtitle">What I measured about context compaction</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-11">December 2026</time></li>
+        <li>Claude Code 2.1.345</li>
+        <li>35B-A3B MoE on an M1 Max, 64 GB</li>
+        <li>About 12 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>I run Claude Code against a local model: a 35B-A3B mixture-of-experts
+model served by oMLX on an M1 Max with 64 GB of memory, with
+<code>ANTHROPIC_BASE_URL</code> pointing at the local gateway. It works,
+but context compaction behaves very differently than it does against
+Anthropic's API, and the defaults are tuned for the API. So I spent a
+few days measuring what actually happens. This post covers what I
+measured, how I measured it, and the setup I ended up with.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Unknown model IDs are assumed to have a 1M-token
+window.</strong> Claude Code does not read the context length your
+gateway declares. On a laptop, that means automatic compaction
+effectively never happens before the hardware runs out of memory.</li>
+<li><strong>Set <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code>.</strong>
+The debug output shows an effective window of exactly the setting minus
+20,000 tokens.</li>
+<li><strong>Compaction is expensive locally.</strong> Each one sends the
+history through the model to write a summary. I measured 17.7 seconds to
+11 minutes. Smaller, earlier compactions are the better trade.</li>
+<li><strong>The first request of a turn appears not to be
+checked</strong>, so one request can go out well past the threshold.
+Compaction happens at a later request.</li>
+<li><strong>Unknown models get a 32,000-token output limit by
+default.</strong> <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code> changes
+it.</li>
+<li><strong>A <code>PreCompact</code> hook makes compaction
+schedulable.</strong> Mine holds off automatic compaction while a build
+is running, never blocks a manual <code>/compact</code>, and tells the
+summarizer what to keep.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li>Claude Code 2.1.345, started from a small launcher script that
+points it at <code>http://localhost:8000</code>.</li>
+<li>oMLX as an Anthropic-compatible gateway, serving several MLX
+models.</li>
+<li>Most measurements use the 35B-A3B model. A few older data points
+come from a 122B model on the same machine, and I note where.</li>
+</ul>
+<p>Everything below is observed behavior: what <code>/context</code>
+showed, what <code>claude --debug</code> printed, and what the session
+transcripts recorded. Where I am inferring, I say so.</p>
+</section>
+
+<section class="post-section" id="1-unknown-models-are-assumed-to-have-1m-tokens">
+<p class="section-kicker">01</p>
+<h2>Unknown
+models are assumed to have 1M tokens</h2>
+<p>I pointed Claude Code at four models on the same gateway. Their
+declared context lengths (<code>max_model_len</code> in the gateway's
+<code>/v1/models</code>) were 131,072, 262,144 (two models) and
+1,048,576. For all four, <code>/context</code> reported a 1M window, and
+Claude Code printed a warning that it did not recognize the model and
+was assuming a context window of 1M tokens.</p>
+<p>This is <a
+href="https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id">documented</a>:
+Claude Code compacts unknown model IDs at the window it assumes, and the
+docs explain how to correct it. What I wanted to confirm is that the
+gateway's declared length plays no part. It doesn't.</p>
+<p>For my 35B model, 1M is even the declared length. The real limit is
+the machine. The oMLX server rejects prompts whose prefill would need
+more than about 50 GB of memory, and one of my earlier gateway sessions
+ran to 524,074 tokens without ever compacting. On a laptop, a 1M plan
+means you hit the hardware long before Claude Code decides to
+compact.</p>
+<p>For comparison, on Anthropic's API with a 1M-window Claude model and
+the default auto-compact window of 400K, seven automatic compactions in
+my sessions landed between 366,211 and 368,810 tokens. That matches the
+documented figure of <a
+href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model">about
+367K</a>.</p>
+</section>
+
+<section class="post-section" id="2-setting-the-window-and-what-effective-window-means">
+<p class="section-kicker">02</p>
+<h2>Setting
+the window, and what "effective window" means</h2>
+<p>The fix is <a
+href="https://code.claude.com/docs/en/model-config#set-the-auto-compact-window"><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code></a>,
+which takes precedence over <code>/autocompact</code>,
+<code>--autocompact</code> and the <code>autoCompactWindow</code>
+setting. Two details matter:</p>
+<ul>
+<li>A bare number is a token count, so
+<code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=200</code> means 200 tokens. Use
+<code>200000</code>, or <code>200k</code> on v2.1.304 or later.</li>
+<li>The minimum is 100,000.</li>
+</ul>
+<p>With <code>claude --debug</code>, the auto-compact log line prints an
+<code>effectiveWindow</code> value. Across three settings it was always
+the setting minus 20,000:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code></th>
+<th><code>effectiveWindow</code> in debug output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>100000</code></td>
+<td>80,000</td>
+</tr>
+<tr class="even">
+<td><code>160000</code></td>
+<td>140,000</td>
+</tr>
+<tr class="odd">
+<td><code>160k</code></td>
+<td>140,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note that <code>/context</code> tells a slightly different story.
+With the window at 100K it showed an "Autocompact buffer" of 33k, which
+would put compaction at 67K. As the next section shows, the real
+compaction points did not line up neatly with either number.</p>
+</section>
+
+<section class="post-section" id="3-where-compaction-actually-fires">
+<p class="section-kicker">03</p>
+<h2>Where compaction actually
+fires</h2>
+<h3 id="method">Method</h3>
+<p>To find the threshold, I filled the context with generated filler
+text and watched for compactions in headless runs
+(<code>claude -p</code>):</p>
+<ol type="1">
+<li>Generate random-word filler of a known size. I calibrated it against
+the gateway's token-counting endpoint at about 3.63 tokens per
+word.</li>
+<li>Start a session with the filler as the prompt, with
+<code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000</code>.</li>
+<li>End the filler with an instruction to run <code>echo hello</code>
+with the Bash tool. This forces a second request inside the same turn. I
+explain why that matters below.</li>
+<li>Read the session transcript (the JSONL file under the config
+directory). It records the context size of every request, and every
+compaction with its trigger, the context size before and after, and how
+long it took.</li>
+</ol>
+<h3 id="the-first-request-of-a-turn-appears-not-to-be-checked">The first
+request of a turn appears not to be checked</h3>
+<p>My first batch of runs filled the context in one turn and sent a
+small follow-up with <code>--resume</code>. None of them compacted, even
+at sizes that should have. The reason became clear from the runs that
+did compact: compaction never happened before the first request of a
+turn. It happened at a later request in the same turn.</p>
+<p>The clearest case: one request went out at 75,218 tokens with a 100K
+window, well past any plausible threshold. The model spent its whole
+output budget on thinking, Claude Code asked it to continue, and the
+compaction ran before that second request, at 75,303 tokens.</p>
+<p>I am inferring "the first request of a turn isn't checked" from where
+compactions landed across many runs. I have not confirmed it any other
+way. It does mean that a fresh turn can push one large request past the
+threshold, and that test designs which rely on a new turn measure
+nothing. That is why step 3 forces a second request.</p>
+<h3 id="results-with-the-window-at-100k">Results with the window at
+100K</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Context at the checked request</th>
+<th>Compacted?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>52,778 to 52,787</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>72,244</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>72,456</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>75,303</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>78,290</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>87,045</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the same content at about 78K, a 100K window compacted and a
+110K window (78,746 tokens) did not. So the threshold moves with the
+setting, as it should.</p>
+<p>Taken alone, this table puts the threshold between 72,456 and 75,303
+tokens, or about 91% to 94% of the 80,000-token effective window. One
+later run disagrees, and I cover it at the end. In practice, plan for
+compaction somewhere around 25K to 33K tokens below the window you
+set.</p>
+<p><code>CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT</code>
+made no difference at the 72K point I tested, and with an explicit
+window set, sessions still compacted with it set to <code>1</code>.</p>
+</section>
+
+<section class="post-section" id="4-compaction-is-the-expensive-part">
+<p class="section-kicker">04</p>
+<h2>Compaction is the
+expensive part</h2>
+<p>Each compaction sends the system prompt, the tools and the history
+being summarized through the model. Against an API that is quick. On a
+laptop it is not:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Trigger</th>
+<th>Context before</th>
+<th>Context after</th>
+<th>Tokens dropped</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>manual</td>
+<td>13,209</td>
+<td>4,091</td>
+<td>9,118</td>
+<td>17.7 s</td>
+</tr>
+<tr class="even">
+<td>auto</td>
+<td>67,038</td>
+<td>10,452</td>
+<td>56,586</td>
+<td>47.7 s</td>
+</tr>
+<tr class="odd">
+<td>auto</td>
+<td>75,303</td>
+<td>4,802</td>
+<td>70,501</td>
+<td>59.9 s</td>
+</tr>
+<tr class="even">
+<td>auto</td>
+<td>87,045</td>
+<td>5,388</td>
+<td>81,657</td>
+<td>96.8 s</td>
+</tr>
+<tr class="odd">
+<td>auto</td>
+<td>78,290</td>
+<td>15,923</td>
+<td>62,367</td>
+<td>662 s (11 min)</td>
+</tr>
+<tr class="even">
+<td>auto (122B model)</td>
+<td>74,230</td>
+<td>16,515</td>
+<td>57,715</td>
+<td>310 s (5.2 min)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Duration mostly grows with how much gets summarized, but not
+reliably. Dropping 56,586 tokens took 48 seconds, while dropping 62,367
+tokens with the same model took 11 minutes. I suspect contention on the
+gateway, which loads and unloads models under a memory ceiling, but I
+didn't verify it.</p>
+<p>Either way, the lesson is the same. On local hardware, a compaction
+can stall your session for minutes. Compacting earlier, with less to
+summarize, is cheaper and more predictable than letting the context grow
+toward a large window. It also means the timing of compaction matters,
+which is where hooks come in.</p>
+</section>
+
+<section class="post-section" id="5-output-limits-for-unknown-models">
+<p class="section-kicker">05</p>
+<h2>Output limits for unknown
+models</h2>
+<p>Gateway sessions sent <code>max_tokens: 32768</code> while my API
+sessions sent 128,000, so I checked where the gap came from:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th><code>max_tokens</code> sent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code> unset, unknown model</td>
+<td>32,000</td>
+</tr>
+<tr class="even">
+<td><code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code>, unknown
+model</td>
+<td>128,000</td>
+</tr>
+<tr class="odd">
+<td><code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=32768</code> (my launcher)</td>
+<td>32,768</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 32,000 default for an unrecognized model ID is <a
+href="https://code.claude.com/docs/en/env-vars">documented</a>, and the
+variable overrides it. My 32,768 came from my own launcher. I keep it
+there on purpose, and I cap thinking with
+<code>MAX_THINKING_TOKENS=8000</code> after seeing one request spend its
+entire 32,768-token output budget on thinking.</p>
+</section>
+
+<section class="post-section" id="6-a-precompact-hook-that-schedules-compaction">
+<p class="section-kicker">06</p>
+<h2>A PreCompact
+hook that schedules compaction</h2>
+<p><a
+href="https://code.claude.com/docs/en/hooks#precompact-output"><code>PreCompact</code>
+hooks</a> run before every compaction, with a matcher of
+<code>auto</code> or <code>manual</code>. Exit code 2 blocks the
+compaction. On exit code 0, plain-text stdout becomes instructions for
+the compaction summary.</p>
+<p>My goals:</p>
+<ul>
+<li>Don't start an automatic compaction while a build or test run is in
+progress. A multi-minute stall in the middle of a build is the worst
+time.</li>
+<li>Never block a manual <code>/compact</code>. If I typed it, I want
+it.</li>
+<li>Tell the summarizer what to keep verbatim.</li>
+<li>Do nothing for sessions on Anthropic's API, where compaction is
+fast.</li>
+</ul>
+<p>The script (needs <code>jq</code>):</p>
+<pre class="code" data-lang="bash"><code>#!/usr/bin/env bash
+# PreCompact hook: hold off automatic compaction during builds and
+# tell the summarizer what to keep. Manual /compact is never blocked.
+
+# Only guard sessions that go through a local gateway.
+[ -z &quot;${ANTHROPIC_BASE_URL:-}&quot; ] &amp;&amp; exit 0
+
+# Read the hook input once. The trigger is &quot;auto&quot; or &quot;manual&quot;.
+input=$(cat)
+trigger=$(printf &#39;%s&#39; &quot;$input&quot; | jq -r &#39;.trigger // empty&#39; 2&gt;/dev/null)
+[ -n &quot;$trigger&quot; ] || trigger=&quot;auto&quot;
+
+# Exit 2 blocks compaction. Block only automatic compaction, only during a build.
+if [ &quot;$trigger&quot; = &quot;auto&quot; ] &amp;&amp; pgrep -f &#39;xcodebuild|swift (build|test)&#39; &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;compact-guard: build in progress, skipping automatic compaction&quot; &gt;&amp;2
+  exit 2
+fi
+
+# On exit 0, stdout becomes instructions for the compaction summary.
+echo &quot;Compaction instructions (${trigger}):&quot;
+cat &lt;&lt;&#39;EOF&#39;
+1. Keep the task goal and what counts as done.
+2. Keep verbatim: the latest build or test result, error messages and how each was fixed, and every file path touched.
+3. Keep decisions made and the planned next steps.
+4. Drop raw file contents and long tool output. Files can be read again.
+EOF
+exit 0</code></pre>
+<p>Registered in <code>settings.json</code> for both triggers (mine
+lives in the separate config directory my launcher uses):</p>
+<pre class="code" data-lang="json"><code>{
+  &quot;hooks&quot;: {
+    &quot;PreCompact&quot;: [
+      { &quot;matcher&quot;: &quot;auto&quot;,
+        &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.claude/hooks/compact-guard.sh&quot;, &quot;timeout&quot;: 10 }] },
+      { &quot;matcher&quot;: &quot;manual&quot;,
+        &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.claude/hooks/compact-guard.sh&quot;, &quot;timeout&quot;: 10 }] }
+    ]
+  }
+}</code></pre>
+<p>Adjust the <code>pgrep</code> pattern to whatever your builds look
+like. Mine are Xcode and Swift.</p>
+<h3 id="how-i-tested-it">How I tested it</h3>
+<p>Nested headless sessions with <code>--debug=hooks</code> and a 100K
+window, against the gateway:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Trigger</th>
+<th>Build running</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>auto</td>
+<td>yes</td>
+<td>Exit 2. Compaction skipped, and the turn still finished
+normally.</td>
+</tr>
+<tr class="even">
+<td>auto</td>
+<td>no</td>
+<td>Exit 0. Compaction ran with the instructions.</td>
+</tr>
+<tr class="odd">
+<td>manual</td>
+<td>no</td>
+<td>Exit 0. The summary followed the instructions point by point.</td>
+</tr>
+<tr class="even">
+<td>manual</td>
+<td>yes</td>
+<td>Exit 0, not blocked, as intended.</td>
+</tr>
+<tr class="odd">
+<td>no gateway</td>
+<td>n/a</td>
+<td>Exits 0 silently. Checked at the script level only, not in a real
+API session.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The summaries showed the instructions at work: one noted that raw
+file contents had been dropped on purpose, per the compaction rule.</p>
+<h3 id="two-bugs-i-hit">Two bugs I hit</h3>
+<ul>
+<li><strong>A heredoc after <code>fi</code> goes to the wrong
+place.</strong> My first version ended the <code>if</code> block with
+<code>fi &lt;&lt;'EOF'</code>. That makes the heredoc the standard input
+of the whole <code>if</code> block, and <code>echo</code> doesn't read
+standard input, so all the instructions vanished and only the title line
+came out. <code>cat &lt;&lt;'EOF'</code> needs a line of its own.</li>
+<li><strong><code>pgrep -f</code> matches the command line, not the
+script's source.</strong> To fake a build for testing,
+<code>sh -c 'sleep 8 # fake xcodebuild'</code> doesn't work, because the
+shell replaces itself with <code>sleep</code> and the comment disappears
+from the process list.
+<code>bash -c 'sleep 7 &amp; wait' xcodebuild</code> works, because the
+<code>&amp; wait</code> keeps the shell alive and
+<code>xcodebuild</code> stays in its arguments.</li>
+</ul>
+</section>
+
+<section class="post-section" id="7-the-launcher-i-use">
+<p class="section-kicker">07</p>
+<h2>The launcher I use</h2>
+<p>All of this lives in one launcher script rather than my shell
+profile, so the hook and the window only apply to local sessions. A
+second launcher for API sessions uses a different config directory and
+unsets these variables.</p>
+<pre class="code" data-lang="sh"><code>#!/bin/sh
+export CLAUDE_CONFIG_DIR=&quot;$HOME/.claude-local&quot;   # keep local-model settings and hooks separate
+export ANTHROPIC_BASE_URL=&quot;http://localhost:8000&quot;
+
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=160k      # effective window 140,000
+export CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=32768
+export MAX_THINKING_TOKENS=8000
+export CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=100000
+export CLAUDE_CODE_AUTO_MODE_SERVER=0
+
+exec claude --model &quot;$MODEL&quot;</code></pre>
+<p>Notes on the less obvious lines:</p>
+<ul>
+<li><strong>160k</strong> is a judgment call. Each automatic compaction
+summarizes on the order of 100K tokens instead of hundreds of thousands,
+and it doesn't compact constantly. I haven't timed compactions at this
+setting yet. If it compacts too often, 192k or 256k are the next steps I
+would try.</li>
+<li><strong><code>CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1</code></strong>:
+per the <a href="https://code.claude.com/docs/en/env-vars" target="_blank" rel="noopener noreferrer">docs</a>,
+this skips proactive compaction at the assumed window for an unknown ID.
+With the explicit window above, my sessions still compacted. If you copy
+this, keep the explicit window. Without it, this variable means no
+proactive compaction at all.</li>
+<li><strong><code>CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=100000</code></strong>
+lowers the size at which <a
+href="https://code.claude.com/docs/en/settings-reference#idlecompaction">idle
+compaction</a> applies, from the default 200,000 to the documented
+minimum. I have not yet seen idle compaction fire in a local
+session.</li>
+<li><strong><code>CLAUDE_CODE_AUTO_MODE_SERVER=0</code></strong> stops
+auto mode from asking Anthropic's server to review actions, which my
+local gateway can't forward. That review is a safety layer, so this is a
+real trade-off. If you want it, use a gateway that passes it through to
+a Claude model, or use a permission mode other than auto.</li>
+</ul>
+</section>
+
+<section class="post-section" id="8-other-things-that-help">
+<p class="section-kicker">08</p>
+<h2>Other things that help</h2>
+<ul>
+<li><strong>Keep tool output small.</strong> Most of what gets
+summarized is file contents and logs. Use <code>head</code>,
+<code>tail</code> and <code>grep</code> instead of reading whole files,
+and truncate build logs.</li>
+<li><strong>Put durable rules where compaction reloads them.</strong>
+The project-root <code>CLAUDE.md</code> and auto memory are <a
+href="https://code.claude.com/docs/en/context-window#what-survives-compaction">reloaded
+from disk after compaction</a>. Path-scoped rules and nested
+<code>CLAUDE.md</code> files are summarized away until they load
+again.</li>
+<li><strong>Compact by hand at good moments.</strong>
+<code>/compact</code> with a focus, run between tasks, is cheaper than
+an automatic compaction in the middle of one.</li>
+</ul>
+</section>
+
+<section class="post-section" id="9-testing-pitfalls">
+<p class="section-kicker">09</p>
+<h2>Testing pitfalls</h2>
+<ul>
+<li><strong><code>--output-format json</code> reports cumulative
+usage</strong> for the whole <code>claude -p</code> call, not the size
+of any single request. One run reported 583,472 tokens when its largest
+request was 86,585. Read per-request sizes from the transcript.</li>
+<li><strong>A new turn's first request isn't a test.</strong> See
+section 3.</li>
+<li><strong>Check your filler generator.</strong> Mine ran past the end
+of its word list and padded the second half of large files with spaces,
+which made the bytes-to-tokens ratio look wildly inconsistent until I
+found it.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-i-couldnt-pin-down">
+<p class="section-kicker">Open questions</p>
+<h2>What I couldn't pin down</h2>
+<ul>
+<li><strong>The exact threshold.</strong> One run with the same 100K
+window compacted at 67,038 tokens, below the 72,456 tokens that did not
+compact in the runs above. A single fixed threshold can't explain both,
+and I don't know what can. Logging the debug line on every request is my
+next step.</li>
+<li><strong>Why <code>/context</code> shows a 33k buffer.</strong> It
+doesn't match the effective window of the setting minus 20,000, or where
+compaction actually fired.</li>
+<li><strong><code>CLAUDE_AUTOCOMPACT_PCT_OVERRIDE</code>.</strong> I
+tried 1, 5, 10, 50 and 80 and none caused a compaction. But those runs
+relied on a new turn, so they never exercised a checked request. They
+don't show anything yet. The <a
+href="https://code.claude.com/docs/en/env-vars">docs</a> also say the
+variable applies only in sessions that compact before the model's
+context limit.</li>
+<li><strong>Compaction duration.</strong> Similar amounts of summarized
+text took 48 seconds once and 11 minutes another time.</li>
+<li><strong>Idle compaction.</strong> I haven't observed it in local
+sessions yet.</li>
+</ul>
+<p>If you run coding agents on local models and have measured any of
+this differently, I would like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
