@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<title>Running a 9B model on a 6 GB laptop GPU: finding the real context cliff | Toney</title>
+<title>When VRAM overflows: a 9B agent model on a 6 GB laptop GPU | Toney</title>
 <meta name="description" content="Measured with LM Studio on an RTX 2060 6 GB: where VRAM overflow into shared memory makes a 9B model fall off a speed cliff, why short test prompts put that cliff 20K tokens too high, and how to find yours with a real agent prompt.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Running a 9B model on a 6 GB laptop GPU: finding the real context cliff">
+<meta property="og:title" content="When VRAM overflows: a 9B agent model on a 6 GB laptop GPU">
 <meta property="og:description" content="Where VRAM overflow makes a local 9B model fall off a speed cliff, why short test prompts overestimate it by 20K tokens, and how to find the real one.">
 <meta property="og:url" content="https://toney.pro/notes/9b-model-on-6gb-gpu.html">
 <meta property="article:published_time" content="2026-12-12">
@@ -162,8 +162,8 @@
   <section class="post-hero" aria-labelledby="post-title">
     <div class="post-hero-inner">
       <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
-      <h1 id="post-title">Running a 9B model on a 6 GB laptop GPU</h1>
-      <p class="post-subtitle">Finding the real context cliff for a local agent</p>
+      <h1 id="post-title">When VRAM overflows</h1>
+      <p class="post-subtitle">A 9B agent model on a 6 GB laptop GPU</p>
       <ul class="post-meta" aria-label="Article details">
         <li><time datetime="2026-12-12">December 2026</time></li>
         <li>LM Studio (llama.cpp, CUDA)</li>
