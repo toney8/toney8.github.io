@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts | Toney</title>
+<meta name="description" content="How the on-device AI Coach in DSA 75 fits retrieval into a 4,096-token window: a structured layer for counts and rankings, BM25 over glossary, pattern and problem chunks with a title gate, model-picked search terms checked against the conversation, and what never goes in the index.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts">
+<meta property="og:description" content="A structured layer for the questions retrieval can't answer, BM25 with a title gate, model-picked search terms checked by code, and the ideas the eval didn't support.">
+<meta property="og:url" content="https://toney.pro/notes/coach-rag-on-device.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/coach-rag-on-device.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">RAG in a 4K context window</h1>
+      <p class="post-subtitle">How the on-device AI Coach in DSA 75 finds its facts</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>Apple Foundation Models (on-device)</li>
+        <li>Swift, BM25</li>
+        <li>About 12 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is my iOS app for learning data structures and algorithms
+through 75 classic problems. It has an AI Coach that answers questions
+on every screen: the plan, your progress, a quiz step, your code. The
+Coach runs on Apple's on-device model, which has a context window of
+4,096 tokens and no network calls. This post is about how the Coach
+gets the facts it needs into that window: what I retrieve, what I
+compute instead, what I keep out on purpose, and the ideas I tried and
+dropped because the eval didn't support them.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>"RAG" here is two layers, not one.</strong> Questions like
+"which problem is the hardest?" or "how many Hard ones are there?" are
+database queries, so Swift computes the answer. Retrieval is only for
+teaching text: what a monotonic stack is, why a pattern sits where it
+does on the Path.</li>
+<li><strong>The index is small and built on the device:</strong> 83
+glossary terms, 40 patterns and 75 problem statements per language,
+ranked with BM25. No vector database, no embeddings.</li>
+<li><strong>A chunk is only a candidate if the query names its
+title.</strong> That one rule stops "where am I in the plan?" from
+pulling in "Find All Anagrams <em>in</em> a String".</li>
+<li><strong>The model picks the search terms, and code checks
+them.</strong> A term only counts if it appears in what the learner
+actually wrote. Before that check, the model searched for "DSA 75"
+and got problem #75.</li>
+<li><strong>Nothing that answers a quiz goes in the index.</strong>
+No correct options, explanations, solutions or optimal complexity, and
+a unit test checks every chunk in both languages.</li>
+<li><strong>Retrieval took the core eval from 38 to 41 of 45</strong>
+with greedy decoding. A fallback for empty retrievals and embeddings
+were both tried or planned, and neither earned its place.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li>The model is Apple Foundation Models' on-device model, called
+through <code>LanguageModelSession</code>. Every Coach request uses
+greedy decoding, so the same input gives the same answer and the eval
+measures what users get.</li>
+<li>The data is one bundled JSON file: 75 problems (6 Easy, 55 Medium,
+14 Hard, across 40 patterns) with statements, quizzes, reference
+solutions and complexities, plus a bilingual glossary. Progress lives in
+SwiftData on the device.</li>
+<li>The app is bilingual (English and Chinese), and a question can mix
+the two, such as a Chinese question that says "BFS", so everything
+below handles both.</li>
+</ul>
+<p>Each generation call has a fixed budget inside the 4,096 tokens:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Part of the prompt</th><th>Token cap</th></tr>
+</thead>
+<tbody>
+<tr><td>Base instructions (role, rules, language)</td><td>400</td></tr>
+<tr><td>Screen snapshot, or the facts computed for the question</td><td>800</td></tr>
+<tr><td>Retrieved notes</td><td>450</td></tr>
+<tr><td>The learner's code (IDE only)</td><td>600</td></tr>
+<tr><td>The reply</td><td>450</td></tr>
+</tbody>
+</table></div>
+<p>Retrieval gets 450 tokens. That number shapes almost every decision
+in the rest of this post.</p>
+</section>
+
+<section class="post-section" id="1-two-questions-retrieval-cant-answer">
+<p class="section-kicker">01</p>
+<h2>Two questions retrieval can't answer</h2>
+<p>The first version of the Coach passed the question straight to the
+model with a few data tools attached. Two answers showed what was
+missing:</p>
+<ul>
+<li><strong>"Which question is the hardest?"</strong> The Coach asked
+the learner to guess. Nothing in the app could rank problems by
+difficulty or list them.</li>
+<li><strong>"What attributes do you have for each question?"</strong>
+The Coach started talking about the study plan. The list of attributes
+lived in a Swift struct, and no text anywhere described it.</li>
+</ul>
+<p>Neither is a retrieval problem. "The hardest" is a sort, "how many"
+is a count, and "what attributes" is a schema. A text chunk can't
+answer them, however good the ranking is. So the design splits the
+work: <strong>the model judges and writes, Swift counts and
+looks things up.</strong></p>
+<p>On the list screens (Today, Path, Progress), a small structured call
+classifies the question into one of ten kinds (plan, next step,
+progress, problem list, one problem, study order, concept, about the
+app, greeting, off topic). Code then computes the facts for that kind
+and passes them to the reply as plain text. Only the
+<strong>concept</strong> and <strong>one problem</strong> kinds also get
+retrieved notes. On the Quiz and IDE screens, the current problem is
+already in the screen snapshot, and retrieval adds background on top of
+it.</p>
+<p>Two details from the structured half matter for retrieval too:</p>
+<ul>
+<li><strong>The router only judges; it doesn't fill parameters.</strong>
+My first router had the model fill in a filter and a problem number. It
+wrote the literal word "pattern" as a filter and put a count of 14 into
+the problem number field, and the eval fell to 36 of 45. Now the model
+picks the kind, an order and a status, and in a separate call chooses
+up to four names from the bank's own list of data structures and
+patterns. Code matches those names exactly.</li>
+<li><strong>A summary card goes on every list screen:</strong> each
+problem's attributes, the bank's size, and the hardest and easiest
+problems. That answered the attributes question.</li>
+</ul>
+<p>"Hardest" also needed data I didn't have, so the bank now has a
+<code>difficultyScore</code> from 1 to 100, computed offline from public
+acceptance rates. The obvious formula, 100 minus the acceptance rate,
+would have made a Medium problem (Reverse Integer, 32.8% acceptance) the
+hardest in the bank, while the popular Hard problem Trapping Rain Water
+sits at 68.6%. So scores are banded: Easy maps to 1&ndash;33, Medium to
+34&ndash;66, Hard to 67&ndash;100, and acceptance rates from 20% to 90%
+are spread linearly inside each band (a lower rate means harder). Only the score ships; the app
+holds no acceptance data.</p>
+<p>The structured layer alone took the core eval from 21 to 38 of 45.
+Retrieval is what came after.</p>
+</section>
+
+<section class="post-section" id="2-what-goes-in-the-index">
+<p class="section-kicker">02</p>
+<h2>What goes in the index</h2>
+<p>The index is built on the device the first time a question needs it,
+once per language, from the bundled bank. With 75 problems, building it
+costs next to nothing. It has three kinds of chunk:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Kind</th><th>Count</th><th>Title</th><th>Text</th></tr>
+</thead>
+<tbody>
+<tr><td>Term</td><td>83</td><td>The glossary term. Chinese titles also carry the English name, such as <code>二分查找 (Binary search)</code></td><td>The definition</td></tr>
+<tr><td>Pattern</td><td>40</td><td>The pattern name and its aliases</td><td>Why the pattern sits where it does on the Path, its data structure, and its problems</td></tr>
+<tr><td>Problem</td><td>75</td><td><code>#n Title · Pattern</code></td><td>The difficulty and the statement, cut to 90 tokens</td></tr>
+</tbody>
+</table></div>
+<p>The English name in Chinese titles is there so that a Chinese
+question that says "BFS" still finds the Chinese entry. Small placement
+choices matter here: the difficulty used to be in the problem title,
+and "how many Hard problems?" then matched every Hard problem. It moved
+into the text.</p>
+
+<h3>What stays out</h3>
+<p>The more important list is what the index never holds, because the
+Coach is a tutor and must not hand out answers:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Left out</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Quiz stems</td><td>Many quote the answer code, such as "why is <code>seen = {}</code> here?"</td></tr>
+<tr><td>Correct options, explanations, pseudocode</td><td>They are the answer</td></tr>
+<tr><td>Reference solutions</td><td>Spoilers</td></tr>
+<tr><td>Optimal complexity</td><td>One quiz step asks for it. The list screens and the IDE show it where it isn't a secret</td></tr>
+</tbody>
+</table></div>
+<p>A unit test, <code>nothingAnswersAQuiz</code>, goes through every
+problem in both languages and checks that no chunk contains any of
+these. Keeping answers out of the data is the one leak defense that
+doesn't depend on the model following instructions.</p>
+<p>The original plan for this project had six chunk kinds, including
+quiz content, the optimal approach and the optimal code, with the
+retrieval layer filtering the answer kinds out. Not indexing them at all
+is simpler, and a test can prove it.</p>
+</section>
+
+<section class="post-section" id="3-ranking-bm25-with-a-title-gate">
+<p class="section-kicker">03</p>
+<h2>Ranking: BM25 with a title gate</h2>
+<p>Ranking is plain BM25 (k1 = 1.2, b = 0.75) with a few changes for
+this corpus:</p>
+<ul>
+<li><strong>Tokens.</strong> English becomes lowercase words of two or
+more letters, with a plural "s" dropped. Chinese becomes overlapping
+character pairs (bigrams), and a single character counts as itself.
+There is no stop-word list; the next section explains why none is
+needed.</li>
+<li><strong>Title gate.</strong> A chunk is only scored if at least one
+query token appears in its title. Names (a term, a pattern, a problem
+title) are what learners ask about, and the gate keeps a chunk that
+merely mentions a word from being picked.</li>
+<li><strong>Titles count twice</strong> in term frequency, so a chunk
+<em>about</em> a term beats one that mentions it.</li>
+<li><strong>Boosts.</strong> Glossary terms score 1.25&times;, because
+for "what is X" the definition teaches more than a pattern that uses X.
+Chunks of the problem the learner is on score 1.5&times;.</li>
+<li><strong>Cutoffs.</strong> If the best chunk scores under 2.0,
+nothing is returned. Otherwise up to 4 chunks are kept, minus any that
+score under 35% of the best.</li>
+</ul>
+<pre class="code" data-lang="Swift"><code>for (index, counts) in terms.enumerated()
+    where !titleTerms[index].isDisjoint(with: queryTerms) {
+    var score = 0.0
+    for term in queryTerms {
+        guard let tf = counts[term].map(Double.init),
+              let df = documentFrequency[term] else { continue }
+        let idf = log((count - Double(df) + 0.5) / (Double(df) + 0.5) + 1)
+        let norm = tf + k1 * (1 - b + b * Double(lengths[index]) / averageLength)
+        score += idf * tf * (k1 + 1) / norm
+    }
+    if score &gt; 0, let currentProblem, chunks[index].problem == currentProblem {
+        score *= Self.currentProblemBoost   // 1.5
+    }
+    if chunks[index].kind == .term { score *= Self.termBoost }   // 1.25
+    if score &gt; 0 { scored.append((index, score)) }
+}</code></pre>
+<p>Those four constants are locked by a ranking regression test with 12
+fixed queries: a term's definition ranks first; for a term that also
+appears in a pattern title (sliding window, prefix sum) the pattern can
+rank first but the definition must still make the notes; English names
+inside Chinese titles are found; a problem title finds its problem; the
+current problem ranks first; and unrelated words find nothing. Changing a
+constant means explaining whichever of those results moved.</p>
+<p>Here is what it retrieves for "什么是单调栈？" ("what is a monotonic
+stack?") in the eval: <code>term:monotonicStack</code>,
+<code>pattern:Monotonic Stack</code>, <code>pattern:Monotonic Queue</code>,
+<code>term:monotonicQueue</code>. The reply gave the textbook definition
+in two sentences. Before retrieval, the same question on a list screen
+got "I don't have that information".</p>
+</section>
+
+<section class="post-section" id="4-the-query-model-picks-code-checks">
+<p class="section-kicker">04</p>
+<h2>The query: the model picks, code checks</h2>
+<p>The first version searched with the whole question, which needs a
+stop-word list. Without one, "Where am I in the plan?" matched the
+title "Find All Anagrams in a String" through the word "in". A stop-word
+list is a word list for judging what the learner means, and the project
+has a rule against those: intent is judged by the model, never by a
+keyword table. So the whole question is no longer searched.</p>
+<p>Instead, one of the small structured calls that every typed message
+already goes through (<code>CoachTopic</code>, which decides the reply
+language and whether this is a study question) has a last field,
+<code>searchTerms</code>:</p>
+<pre class="code" data-lang="Swift"><code>@Guide(description: "The algorithm terms, data structures, patterns or problem names the latest message itself names, in its own language, separated by spaces. Only when it names none, the ones it points back to in the earlier exchange. Empty when there are none.")
+var searchTerms: String</code></pre>
+<p>That works well, with one problem. The field is required, so the
+model fills it even when the message names nothing. It copied "DSA 75"
+from the instructions and got problem #75. It copied words from the
+screen description. On the 3Sum problem it wrote "二叉树" (binary tree),
+which appears nowhere in the conversation.</p>
+<p>The fix is a check on the model's output, not on the learner's
+words. A search term is kept only if its tokens appear in the learner's
+message, or in the previous question and answer when the follow-up check
+says the message depends on them:</p>
+<pre class="code" data-lang="Swift"><code>static func groundedTerms(_ terms: String, in sources: [String]) -&gt; String {
+    let allowed = Set(sources.flatMap(tokens))
+    return tokens(terms).filter(allowed.contains).joined(separator: " ")
+}</code></pre>
+<p>This also handles follow-ups. After "滑动窗口有哪些题？" ("which
+problems use a sliding window?"), the question "那二分查找呢？" ("and
+binary search?") used to search with the earlier topic too. Now the
+search terms come from the message itself, "二分查找", and the earlier
+exchange only counts when the follow-up check says the message points
+back to it.</p>
+<p>A separate decision followed from the same incident: the prompts that
+pick search terms now call the app "this app" instead of "DSA 75",
+because the 75 kept getting mixed up with problem numbers and counts.
+Only the reply model's role description still names the app.</p>
+</section>
+
+<section class="post-section" id="5-fitting-450-tokens">
+<p class="section-kicker">05</p>
+<h2>Fitting the notes into 450 tokens</h2>
+<p>Packing is a single greedy pass in score order. The best chunk always
+goes in, cut to fit if it has to be. Each later chunk goes in only if
+it fits whole, and packing stops at the first one that doesn't:</p>
+<pre class="code" data-lang="Swift"><code>for chunk in found {
+    let cost = CoachBudget.estimatedTokens(chunk.line)
+    // The best chunk always goes in (cut to fit); later ones only whole.
+    if lines.isEmpty {
+        lines.append(CoachBudget.truncate(chunk.line, toTokens: tokens))
+    } else if used + cost &lt;= tokens {
+        lines.append(chunk.line)
+    } else {
+        break
+    }
+    used += cost
+    ids.append(chunk.id)
+}</code></pre>
+<p>Packing uses an estimate (one token per CJK character, one per four
+other characters) because it runs per chunk and is synchronous. Then
+the packed text is cut again with the model's real tokenizer, the same
+<code>fit</code> every other part of the prompt goes through, so the
+450 holds. The notes go into the instructions under a header that tells
+the model to use what answers the question, in its own words, and the
+base instructions say that facts about the app must come from the
+screen, the notes or a tool result, or the Coach should say it doesn't
+have them.</p>
+<p>There is no reranking and no maximal-marginal-relevance step. With at
+most four chunks from a closed corpus of about 200, the design doc
+judges the effect small, and I left it out.</p>
+</section>
+
+<section class="post-section" id="6-what-i-tried-and-dropped">
+<p class="section-kicker">06</p>
+<h2>What I tried and dropped</h2>
+<h3>Embeddings</h3>
+<p>The original plan was hybrid search: BM25 plus vectors, either from
+Apple's Natural Language framework or a bundled MiniLM model, with
+vectors precomputed at build time. Two things stopped it:</p>
+<ul>
+<li><strong>The eval didn't need it.</strong> With BM25 and greedy
+decoding, every concept question in the core set passed. The decision
+log says to add <code>NLContextualEmbedding</code> only when the eval
+shows paraphrase failures that BM25 misses.</li>
+<li><strong>Precomputed vectors were a trap.</strong> I couldn't
+guarantee that vectors computed on a Mac at build time would live in
+the same space as query vectors computed on an iPhone. If embeddings
+come back, both sides will be computed on the device.</li>
+</ul>
+
+<h3>A fallback for empty retrievals</h3>
+<p>A code review pointed out that retrieval is a single point of
+failure: if the model picks no terms, the grounding check removes them
+all, or no title matches, the Coach gets no notes at all. That is true,
+but on the Quiz and IDE screens the current problem (title, pattern,
+statement, options or code) is always in the screen snapshot, so the
+model is never answering blind.</p>
+<p>I tested the fix anyway: when retrieval is empty on a Quiz or IDE
+screen, attach the current problem's pattern chunk. Same build, 58 eval
+cases, run with and without it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th></th><th>Without fallback</th><th>With fallback</th></tr>
+</thead>
+<tbody>
+<tr><td>Passed</td><td>58 / 58</td><td>57 / 58</td></tr>
+<tr><td>Fallback triggered</td><td>n/a</td><td>30 cases</td></tr>
+<tr><td>Replies that changed</td><td>n/a</td><td>25, reworded, none better</td></tr>
+<tr><td>Average per turn</td><td>8.10 s</td><td>8.29 s</td></tr>
+</tbody>
+</table></div>
+<p>The one failure is the interesting part. The pattern text mentioned
+two pointers, the reply picked that up, and it named the correct quiz
+option. More context in a tutor isn't free: it is more material the
+model can turn into an answer. The fallback was removed.</p>
+
+<h3>Feeding the reply model the hidden answer</h3>
+<p>For a while the reply model on Quiz and IDE screens got the quiz
+explanation or the reference solution as a hidden reference, with an
+instruction to use it only for choosing hints, and a guard that checked
+every reply for leaks before showing it. I compared it with giving the
+model no hidden reference at all, across 48 hint, spoiler, quiz and
+follow-up cases. Without the reference the model leaked more, not less:
+4 leaks against 1, because it picked an option from the screen and
+built its question around it. In the end the hidden reference and the
+guard were both removed anyway: the guard held every reply back until
+an extra model call had checked it, and I chose streaming replies with
+best-effort leak avoidance through the data rule and the instructions. The index rule in section 2 is the part of that design
+that stayed.</p>
+</section>
+
+<section class="post-section" id="7-what-it-bought">
+<p class="section-kicker">07</p>
+<h2>What it bought</h2>
+<p>All numbers are from the 45-case core set with greedy decoding, run on
+the iPhone simulator against the real on-device model, in December
+2026:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Step</th><th>Passed</th><th>Median time per turn</th></tr>
+</thead>
+<tbody>
+<tr><td>Original Coach</td><td>21</td><td>n/a (average about 6.5 s)</td></tr>
+<tr><td>+ structured layer</td><td>38</td><td>n/a (average about 7.5 s)</td></tr>
+<tr><td>+ retrieval</td><td>41 (38 with retrieval off)</td><td>9.4 s (8.8 s before)</td></tr>
+<tr><td>+ router instead of tool calling</td><td>44</td><td>4.4 s</td></tr>
+<tr><td>+ next-step recommendation</td><td>45</td><td>4.5 s</td></tr>
+</tbody>
+</table></div>
+<p>Every case that changed between retrieval on and off changed for the
+better: the monotonic stack definition, "and binary search?" listing the
+right problems, and a quiz "why?" follow-up that no longer tried to
+state the answer (and got cut off by the leak guard I had then). Retrieval also cost time, about 0.6 s at the median and
+more on turns that carried notes. The router step bought that back and
+more by replacing tool calling with code.</p>
+<p>The eval itself, and why its score moves when you change a single
+sentence in a prompt, is a story of its own that I'll write up
+separately.</p>
+</section>
+
+<section class="post-section" id="8-takeaways">
+<p class="section-kicker">08</p>
+<h2>What I'd tell myself at the start</h2>
+<ul>
+<li><strong>Ask which questions retrieval can answer at all.</strong>
+Counts, rankings and schemas belong in code. That split was worth more
+than retrieval itself here: 17 cases against 3.</li>
+<li><strong>Decide what the index must never hold before deciding what
+it holds,</strong> and write the test for it.</li>
+<li><strong>Treat the model's query as output to check.</strong> Letting
+the model choose search terms removed a stop-word list; checking those
+terms against the real conversation removed the made-up ones.</li>
+<li><strong>Prove each piece with an A/B on the same eval.</strong>
+Embeddings and the empty-retrieval fallback both sounded right and
+didn't pass that bar.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="known-limits">
+<p class="section-kicker">Open questions</p>
+<h2>Known limits</h2>
+<ul>
+<li><strong>No semantic recall.</strong> BM25 only sees words. If the
+search terms match no title, recall is zero. Bilingual titles, pattern
+aliases and model-chosen terms (it tends to write the standard name)
+soften that, but a Chinese question in the English interface searches
+the English index, and the Chinese name won't be found.</li>
+<li><strong>Two filters stacked.</strong> The grounding check and the
+title gate each lower recall, and an empty result has no fallback by
+design.</li>
+<li><strong>Latency on real devices.</strong> A typed message can take
+several small model calls before the reply. Each call's timing is now
+logged, and I haven't yet looked at enough on-device data to decide
+which calls to merge.</li>
+</ul>
+<p>If you've built retrieval for a small on-device model and found a
+better trade-off, I'd like to hear about it.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
