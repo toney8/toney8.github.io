@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Running a 9B model on a 6 GB laptop GPU: finding the real context cliff | Toney</title>
+<meta name="description" content="Measured with LM Studio on an RTX 2060 6 GB: where VRAM overflow into shared memory makes a 9B model fall off a speed cliff, why short test prompts put that cliff 20K tokens too high, and how to find yours with a real agent prompt.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Running a 9B model on a 6 GB laptop GPU: finding the real context cliff">
+<meta property="og:description" content="Where VRAM overflow makes a local 9B model fall off a speed cliff, why short test prompts overestimate it by 20K tokens, and how to find the real one.">
+<meta property="og:url" content="https://toney.pro/notes/9b-model-on-6gb-gpu.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/9b-model-on-6gb-gpu.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">Running a 9B model on a 6 GB laptop GPU</h1>
+      <p class="post-subtitle">Finding the real context cliff for a local agent</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>LM Studio (llama.cpp, CUDA)</li>
+        <li>Qwen 3.5 9B on an RTX 2060 6 GB</li>
+        <li>About 10 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>I wanted a Windows laptop to run the Hermes agent against a local
+model. The laptop is an Asus StudioBook W700 with an RTX 2060 (6 GB of
+VRAM) and 32 GB of RAM. The model is Qwen 3.5 9B in LM Studio. A 9B
+model at 4-bit fits in 6 GB, but an agent needs a long context, and the
+context is where the trouble starts. This post covers where speed falls
+off a cliff, why my first measurements of that cliff were off by about
+20,000 tokens, and how I find it now.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>There is a context cliff, not a slope.</strong> Below it,
+prompt processing runs at 700 to 900 tokens per second. A step past it,
+it drops to 70 to 200.</li>
+<li><strong>The cause is VRAM overflowing into system RAM.</strong>
+With NVIDIA's default driver setting, allocations that don't fit in VRAM
+silently land in "Shared GPU memory", which the GPU reaches over
+PCIe.</li>
+<li><strong>Short test prompts put the cliff too high.</strong> With a
+2.8K-token prompt, 64K context looked fine and the cliff seemed to be
+near 73K. With Hermes's real 47K-token first request, the cliff was
+between 53,248 and 55,296, and 64K took about 15 minutes to process
+the prompt.</li>
+<li><strong>What else eats VRAM matters as much as the weights.</strong>
+One IQ4_XS build loads a speculative-decoding (MTP) draft context,
+which used up the space its smaller weights saved.</li>
+<li><strong>Generation also slows as the context fills:</strong> about
+33 tokens per second with an empty context, about 21 with 47K tokens
+in it.</li>
+<li><strong>My setting:</strong> unsloth IQ4_XS, all layers on the GPU,
+context 53,248.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li>Asus StudioBook W700: RTX 2060 with 6 GB of VRAM, 32 GB of RAM,
+Windows.</li>
+<li>LM Studio, which runs llama.cpp with CUDA. Flash attention on, K
+and V cache both at Q8_0.</li>
+<li>Qwen 3.5 9B in three 4-bit builds: lmstudio-community Q4_K_M,
+bartowski IQ4_XS and unsloth IQ4_XS.</li>
+<li>The client is the Hermes agent. Its first request in my sessions was
+47,303 tokens, so a 32K context rejects it outright. The LM Studio log
+says so: <code>request (47303 tokens) exceeds the available context size
+(32768 tokens)</code>.</li>
+</ul>
+<p>Every speed below comes from the LM Studio server logs (the
+<code>print_timing</code> lines llama.cpp writes). Prefill means prompt
+processing in tokens per second; generation means output tokens per
+second. Shared GPU memory figures come from Windows Task Manager. Where I
+am inferring a cause, I say so.</p>
+</section>
+
+<section class="post-section" id="1-what-happens-when-vram-runs-out">
+<p class="section-kicker">01</p>
+<h2>What happens when VRAM runs out</h2>
+<p>NVIDIA's Windows driver has a "CUDA Sysmem Fallback Policy". On
+<strong>Driver Default</strong>, when an allocation doesn't fit in VRAM,
+the driver puts it in system RAM and the GPU reads it over PCIe. That is
+an order of magnitude slower than VRAM, so whatever lands there becomes
+the bottleneck. Nothing errors. The model just gets slow, and Task
+Manager shows "Shared GPU memory" in use.</p>
+<p>The obvious fix is <strong>Prefer No Sysmem Fallback</strong>, so
+overflow fails loudly instead. On this card that backfired:</p>
+<ul>
+<li>Even 32K failed to load, and LM Studio's error didn't point at
+memory clearly. The logs of those failed loads show the real reason, a
+<code>cudaMalloc failed: out of memory</code> while allocating the KV
+cache or the compute buffers.</li>
+<li><strong>A successful load is not a successful run.</strong> With no
+fallback, bartowski IQ4_XS loaded at a context of 22,528 and then failed
+on the first request. The log shows that even at load time one MTP
+buffer didn't fit and was moved to host memory. My guess is that some
+working memory is only allocated when the first request runs, so a load
+test alone proves little.</li>
+</ul>
+<p>So I went back to Driver Default and treated the fallback as a speed
+problem to measure, not an error to avoid. A small amount of shared
+memory turned out to be fine. What matters is whether data the GPU
+touches on every step ends up there.</p>
+<p>One small detail: llama.cpp rounds the context up to a multiple of
+256. I typed 73,618 in LM Studio, and the log shows
+<code>n_ctx_slot = 73728</code>. When you binary-search a cliff, search
+in steps of 256.</p>
+</section>
+
+<section class="post-section" id="2-where-the-vram-goes">
+<p class="section-kicker">02</p>
+<h2>Where the VRAM goes</h2>
+<p>Six GB has to hold the weights, the KV cache for the whole context,
+the compute buffers, and anything else the build loads. Two things
+surprised me:</p>
+<ul>
+<li><strong>Download sizes include the vision encoder.</strong> LM
+Studio's sizes for these builds include the mmproj file, about 0.92 GB.
+Text-only, bartowski Q4_K_M is 6.17 GB (7.09 with mmproj) and IQ4_XS is
+5.50 GB (6.42). If you don't send images, the encoder isn't the problem,
+and in my tests it wasn't loaded anyway, so dropping it saved
+little.</li>
+<li><strong>The bartowski IQ4_XS build loads an MTP draft
+context.</strong> The log shows <code>creating MTP draft context</code>
+on every load. MTP is speculative decoding: a small extra head guesses
+ahead and the main model checks the guesses. It needs its own VRAM. In
+my tests that cancelled out the 0.67 GB saved on weights, and this build
+hit the cliff in about the same place as Q4_K_M.</li>
+</ul>
+<p>MTP does pay off in generation. At 16K and 32K contexts the bartowski
+build generated 29 to 34 tokens per second with 36% to 52% of draft
+tokens accepted, against 27 for Q4_K_M at 32K. But for an agent, context
+length matters more to me than a few tokens per second. The unsloth
+IQ4_XS build has no MTP context, and it is the one I kept.</p>
+</section>
+
+<section class="post-section" id="3-the-cliff-with-a-short-prompt">
+<p class="section-kicker">03</p>
+<h2>The cliff, measured with a short prompt</h2>
+<p>My first method: load the model at a given context, send the same
+2.8K-token prompt, and read the prefill speed. All layers on the GPU,
+Driver Default.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Context</th>
+<th>Prefill (tok/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Q4_K_M</td><td>32,768</td><td>856</td></tr>
+<tr><td>Q4_K_M</td><td>40,192</td><td>686</td></tr>
+<tr><td>Q4_K_M</td><td>41,216</td><td>449 to 468</td></tr>
+<tr><td>Q4_K_M</td><td>41,472</td><td>142</td></tr>
+<tr><td>Q4_K_M</td><td>65,536</td><td>77</td></tr>
+<tr><td>bartowski IQ4_XS (MTP)</td><td>32,768</td><td>857</td></tr>
+<tr><td>bartowski IQ4_XS (MTP)</td><td>65,536</td><td>70</td></tr>
+<tr><td>unsloth IQ4_XS</td><td>43,008</td><td>903 to 936</td></tr>
+<tr><td>unsloth IQ4_XS</td><td>65,536</td><td>473 to 477</td></tr>
+<tr><td>unsloth IQ4_XS</td><td>73,728</td><td>79</td></tr>
+</tbody>
+</table></div>
+<p>For Q4_K_M the cliff is sharp: one step of 256 tokens, from 41,216 to
+41,472, cut prefill to about a third. Generation survived that step (it
+was still about 29 tokens per second at 41,472) but at 64K it was down to
+about 12.</p>
+<p>The unsloth IQ4_XS build looked much better. At 64K it used about
+0.5 GB of shared memory and still ran at 475 tokens per second, with
+generation around 33. The cliff appeared at 73,728. So I planned to run
+it at 60K to 64K. That plan was wrong.</p>
+</section>
+
+<section class="post-section" id="4-the-cliff-with-a-real-agent-prompt">
+<p class="section-kicker">04</p>
+<h2>The cliff, measured with a real agent prompt</h2>
+<p>Next I pointed Hermes at the unsloth IQ4_XS build and let it send its
+real first request, about 47,300 tokens, at several context sizes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Prefill</th>
+<th>First request</th>
+<th>Generation</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>49,152</td><td>691 tok/s</td><td>68 s</td><td>21 tok/s</td></tr>
+<tr><td>53,248</td><td>684 tok/s</td><td>69 s</td><td>21 tok/s</td></tr>
+<tr><td>55,296</td><td>about 200 from the first chunk</td><td>stopped early</td><td>n/a</td></tr>
+<tr><td>57,344</td><td>about 200 from the first chunk</td><td>stopped early</td><td>n/a</td></tr>
+<tr><td>65,536</td><td>548, falling to about 26</td><td>about 18 min</td><td>21 tok/s</td></tr>
+</tbody>
+</table></div>
+<p>At 64K, prefill started at 548 tokens per second for the first
+2,048-token chunk and fell with every chunk after that. By 42,605 tokens
+the running average was under 50, and the latest chunk had taken 77
+seconds, about 26 tokens per second. After about 15 minutes, at 90% of
+the prompt, Hermes's connection dropped and it sent the request again.
+llama.cpp reused the 44,653 tokens it had already processed, finished
+the rest at about 21 tokens per second, and the first reply came about
+18 minutes after the original request.</p>
+<p>So the real cliff for this workload is between 53,248 and 55,296,
+about 20,000 tokens below what the short prompt suggested. 53,248 leaves
+about 6,000 tokens of room after Hermes's first request.</p>
+</section>
+
+<section class="post-section" id="5-why-short-prompts-lie">
+<p class="section-kicker">05</p>
+<h2>Why the short prompt lied</h2>
+<p>The KV cache is allocated for the whole context at load time, but a
+request only reads the part that holds tokens. With a 2.8K prompt, only
+the first few thousand positions are ever touched. If the part of the
+cache that overflowed into system RAM sits further out, a short test
+never reads it, and 64K looks as fast as 40K.</p>
+<p>A real 47K prompt fills those positions, and from then on every chunk
+of prefill has to read them over PCIe. That fits the 64K run: fast at
+first, slower with every chunk as more of the cache came into use.</p>
+<p>This is my inference from the timing, not something the logs state.
+It also doesn't explain everything: at 55,296 and 57,344, prefill was
+already slow on the first chunk. Where the driver puts each allocation
+seems to change with the total size. The practical lesson holds either
+way: <strong>measure the cliff with a prompt as long as the one you will
+really send.</strong></p>
+</section>
+
+<section class="post-section" id="6-generation-slows-as-the-context-fills">
+<p class="section-kicker">06</p>
+<h2>Generation slows as the context fills</h2>
+<p>With the unsloth build fully on the GPU, generation was 33 to 35
+tokens per second with an empty context and about 21 with 47K tokens in
+it, even well below the cliff. Every new token attends to every token
+before it, so each step reads the whole KV cache. Plan agent speed
+around the full context, not the empty one.</p>
+</section>
+
+<section class="post-section" id="7-how-to-find-your-cliff">
+<p class="section-kicker">07</p>
+<h2>How to find your cliff</h2>
+<ol type="1">
+<li>Leave the NVIDIA fallback policy on Driver Default. With fallback
+off, loads fail well below the point where speed falls apart, and a
+load that succeeds can still fail on the first request.</li>
+<li>Capture a real first request from your client. For an agent that is
+the system prompt plus all tool definitions, which for Hermes is 47K
+tokens. Check the server log for its size.</li>
+<li>Load the model at a context size, send that request, and read the
+prefill speed of each chunk in the log, not just the average. A cliff
+shows as a low first chunk, or as speed that keeps falling chunk after
+chunk.</li>
+<li>Binary-search the context size in steps of 256 until you have the
+last fast size and the first slow one.</li>
+<li>Watch "Shared GPU memory" in Task Manager while you test. Zero
+means everything fits. A few hundred MB can still be fast, so treat it
+as a hint, not a verdict.</li>
+<li>Run below the last fast size, with enough room above your first
+request for the conversation to grow.</li>
+</ol>
+</section>
+
+<section class="post-section" id="8-what-i-run-now">
+<p class="section-kicker">08</p>
+<h2>What I run now</h2>
+<ul>
+<li><strong>Model:</strong> Qwen 3.5 9B, unsloth IQ4_XS, text-only, all
+layers on the GPU.</li>
+<li><strong>Context:</strong> 53,248.</li>
+<li><strong>Cache:</strong> flash attention on, K and V at Q8_0.</li>
+<li><strong>Driver:</strong> CUDA Sysmem Fallback Policy on Driver
+Default.</li>
+<li><strong>Result with Hermes:</strong> first request in about 69
+seconds, generation about 21 tokens per second with the context
+filled.</li>
+</ul>
+<p>Offloading fewer layers to the GPU frees VRAM for the cache, but in my
+tests it didn't fix 64K and 4-bit weights were already the smallest I
+wanted to go.</p>
+</section>
+
+<section class="post-section" id="9-other-choices-i-made">
+<p class="section-kicker">09</p>
+<h2>Other choices I made</h2>
+<ul>
+<li><strong>I stayed at 4-bit.</strong> Quality falls off noticeably
+below Q4, more so for small models, and IQ3_M would only have saved
+about 0.5 GB.</li>
+<li><strong>I kept the K cache at Q8_0.</strong> Keys are more sensitive
+to quantization than values, and mixing K and V cache types can run into
+flash attention limits.</li>
+<li><strong>9B over 4B.</strong> For an agent, reliable tool calls
+matter more than speed, and the 9B is the better tool caller of the
+two.</li>
+<li><strong>Reasoning effort.</strong> Hermes asked for reasoning
+effort "high", and LM Studio fell back to "on", because this model only
+supports on and off. LM Studio on Windows has no setting for a thinking
+token budget. llama.cpp's own server has
+<code>--reasoning-budget</code>, which I haven't tried yet.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-i-couldnt-pin-down">
+<p class="section-kicker">Open questions</p>
+<h2>What I couldn't pin down</h2>
+<ul>
+<li><strong>Why 55,296 was slow from the first chunk</strong> while
+65,536 started fast and then sank. My explanation in section 5 covers the
+second case, not the first.</li>
+<li><strong>The real cliff for Q4_K_M and the bartowski build.</strong>
+I only measured those with the short prompt, so their true cliffs are
+probably lower than 41K as well.</li>
+<li><strong>How the cliff moves as a conversation grows.</strong> I
+measured the first request. Later requests are longer and mostly come
+from the cache, and I haven't timed a long session at 53,248 yet.</li>
+</ul>
+<p>If you run agents on small GPUs and have measured this differently, I
+would like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
