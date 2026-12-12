@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>One job per call: building the DSA 75 AI Coach on Apple&#39;s on-device model | Toney</title>
+<meta name="description" content="How the DSA 75 AI Coach runs on Apple&#39;s on-device model with FoundationModels: a fresh session per question, one judgment per call, facts computed in Swift, a 4,096-token budget and greedy decoding.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One job per call: building the DSA 75 AI Coach on Apple&#39;s on-device model">
+<meta property="og:description" content="A fresh session per question, one judgment per call, facts computed in Swift: what it took to build a useful tutor on Apple&#39;s on-device model.">
+<meta property="og:url" content="https://toney.pro/notes/coach-on-device-model.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/coach-on-device-model.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">One job per call</h1>
+      <p class="post-subtitle">Building the DSA 75 AI Coach on Apple's on-device model</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>Swift · FoundationModels</li>
+        <li>iOS 27, on-device only</li>
+        <li>About 12 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is my iOS app for learning data structures and algorithms
+through 75 classic problems, with step-by-step quizzes and a Python
+editor that runs on the phone. Its AI Coach is a Socratic tutor that
+knows which screen you are on: it gives a hint or asks one guiding
+question instead of handing over the answer. It runs entirely on
+Apple's on-device model through the FoundationModels framework, with no
+network calls and no third-party packages. This post is about what it
+took to get useful answers out of a small model with a small context
+window, and the design that came out of it.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>A fresh session for every question.</strong> With history
+kept, the model copied its own earlier replies, and after a few turns
+every question got the same answer. Temperature, sampling and a "don't
+repeat" rule didn't fix it.</li>
+<li><strong>One job per model call.</strong> Asked to judge several
+things at once, the small model took the easy branch. A typed message
+now goes through several short structured calls (what it asks for,
+whether it continues the last exchange, its topic, its route) before the
+reply, usually four or five calls in all.</li>
+<li><strong>The model judges and writes; Swift counts.</strong> Every
+number, list and ranking is computed by code and handed to the model as
+facts. A small router replaced tool calling on the list screens: 43 of
+45 eval cases against 40, and median latency of 4.7 seconds against
+8.7.</li>
+<li><strong><code>@Generable</code> output is sensitive to field
+order, case names and case order.</strong> Each of those changed
+results in my eval.</li>
+<li><strong>Every prompt fits a 4,096-token window</strong> with fixed
+budgets per part, measured with the model's own tokenizer.</li>
+<li><strong>Greedy decoding everywhere,</strong> so the eval measures
+what learners actually get.</li>
+<li><strong>Not giving away the answer is best effort,</strong> by
+instruction only. Filtering the output and hiding the reference both
+made things worse.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li>The app's minimum system is iOS 27, built with Xcode 27.2. Raising
+it from iOS 18.6 let the Coach code drop its availability checks and
+link FoundationModels normally instead of weakly.</li>
+<li>The Coach uses only <code>SystemLanguageModel.default</code>. The
+iOS 27 SDK also has <code>PrivateCloudComputeLanguageModel</code>,
+which goes over the network. The project rules forbid it: everything
+stays on the device.</li>
+<li>The Coach is a button in the tab bar that opens a panel. Each
+screen registers what the Coach should know about it: the Today, Path
+and Progress lists, each quiz step, and the code editor.</li>
+<li>Most numbers below come from the app's eval, which runs the real
+on-device model in the iPhone 17 Simulator on a Mac with Apple
+Intelligence turned on. Latencies are from those runs, not from a
+phone.</li>
+</ul>
+<p>Code below is trimmed from the app's source. I checked the
+framework's API against the SDK's
+<code>.swiftinterface</code> file before writing any code, rather than
+going from memory. Where I am inferring a cause, I say so.</p>
+</section>
+
+<section class="post-section" id="1-availability">
+<p class="section-kicker">01</p>
+<h2>Availability has three states, not two</h2>
+<p>The model isn't there on every device, and where it is, it may be
+switched off or still downloading. The Coach maps the framework's
+answer to three states:</p>
+<ul>
+<li><strong>hidden:</strong> the device isn't eligible for Apple
+Intelligence. No Coach UI at all, and the app behaves as it did
+before.</li>
+<li><strong>muted:</strong> Apple Intelligence is off, the model isn't
+ready, or the app's language isn't supported.</li>
+<li><strong>ready:</strong> the button shows, and the model is
+prewarmed.</li>
+</ul>
+<pre class="code" data-lang="swift"><code>func check(zh: Bool) async {
+    // Let the first screen finish rendering before touching the framework.
+    await Task.yield()
+    let model = SystemLanguageModel.default
+    switch model.availability {
+    case .available:
+        guard model.supportsLocale(Self.locale(zh: zh)) else {
+            state = .muted(.unsupportedLanguage)
+            return
+        }
+        if state != .ready { service.prewarm() }
+        state = .ready
+    case .unavailable(.deviceNotEligible):
+        state = .hidden
+    case .unavailable(.appleIntelligenceNotEnabled):
+        state = .muted(.appleIntelligenceOff)
+    case .unavailable(.modelNotReady):
+        state = .muted(.modelNotReady)
+    case .unavailable:
+        state = .muted(.modelNotReady)
+    }
+}</code></pre>
+<p>The check runs once the first screen has loaded, and again whenever
+the app comes back to the foreground or the language changes, because
+the learner may have turned Apple Intelligence on in Settings in
+between. It never runs at launch. The app has Chinese and English, so
+<code>supportsLocale</code> is asked about <code>zh-Hans-CN</code> or
+<code>en-US</code>.</p>
+<p>In the end I show the button only when the state is ready. Muted
+devices see no button rather than a button that can't answer.</p>
+</section>
+
+<section class="post-section" id="2-a-fresh-session-for-every-question">
+<p class="section-kicker">02</p>
+<h2>A fresh session for every question</h2>
+<p>The first design kept one <code>LanguageModelSession</code> per
+screen and trimmed its transcript to the last three turns, rebuilding
+the session with <code>init(model:tools:transcript:)</code>. It broke in
+a way I didn't expect. On the first problem's code editor, I tapped the
+suggested question "Can it be more efficient?" twice and got the same
+reply both times. After that, whatever I asked, I got that same
+reply.</p>
+<p>Two things were going on. The hidden note that tells the model how to
+answer a suggested question stayed in the transcript, so later replies
+kept following it. And the model copies a reply it can see in its own
+history. I tried a higher temperature, random sampling and a "don't
+repeat yourself" rule. None of them helped, and FoundationModels has no
+repetition penalty to turn up.</p>
+<p>Since 1 December every question gets a new session. Its instructions
+hold the rules, a snapshot of the current screen and any notes found
+for the question. They never hold the model's earlier replies, and the
+"how to answer" note travels with its own question only.</p>
+<p>That raises the obvious problem: "Why?" or "What about binary
+search?" means nothing to a session that can't see the previous reply.
+So when there was an earlier exchange, one structured call first judges
+whether the new message needs it and, if so, rewrites the message as a
+standalone question. Code then checks the rewrite before using it: it
+has to be a question, differ from the message, and bring in at least one
+word from the earlier exchange that the message didn't have. The
+prompt's examples come from other problems, so a rewrite that only
+copied their wording fails that check. The yes/no field the model returns is not
+trusted on its own either: it said "doesn't need the earlier exchange"
+for a rewrite that clearly used it, and "needs it" for a message it
+returned unchanged. What the model did to the message decides.</p>
+</section>
+
+<section class="post-section" id="3-one-job-per-call">
+<p class="section-kicker">03</p>
+<h2>One job per call</h2>
+<p>My first plan allowed at most two model calls per question: a router
+and the reply. It didn't hold. When one call had to decide several
+things, the small model would get the easy one right and default the
+rest. So the rule became one judgment per call, with code combining the
+results. A typed message can now go through these calls:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Where</th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><code>CoachRequest</code></td><td>Quiz, editor</td><td>Does the learner want the answer, a review of their code, or something else?</td></tr>
+<tr><td><code>CoachComplexityQuestion</code></td><td>Editor</td><td>Is this about the complexity of their code, of the problem's target, or neither?</td></tr>
+<tr><td><code>CoachFollowUp</code></td><td>After an exchange</td><td>Does the message need the last exchange? If so, a standalone rewrite.</td></tr>
+<tr><td><code>CoachTopic</code></td><td>Everywhere</td><td>The message's language, whether it's a study question, and terms to search the notes with.</td></tr>
+<tr><td><code>CoachRoute</code></td><td>List screens</td><td>What kind of question it is: plan, progress, a problem list, one problem, study order, a concept.</td></tr>
+<tr><td><code>CoachTopicChoice</code></td><td>List screens</td><td>Which of the bank's data structures and patterns it names.</td></tr>
+<tr><td>Reply</td><td>Everywhere</td><td>The answer, streamed.</td></tr>
+</tbody>
+</table></div>
+<p>The first two run in parallel. A suggested question carries its own
+directive and skips the judgments, so it costs one call. A typed
+question on a quiz step costs four or five. Each judgment call has a
+small output cap, from 60 to 120 tokens.</p>
+<p>Every judgment has a fallback. If a judgment call fails, the question
+goes on as asked: not treated as a follow-up, not as a request for the
+answer, with no search terms. If the router fails on a list screen, the
+learner picks the kind of question from a short list. I don't let the
+model answer with tools there, because when it did, it made up
+problems.</p>
+<p>Words never decide intent. There used to be keyword lists for "give me
+the answer" and its negations, and they only caught the phrasings
+someone had thought of. Those lists were replaced, one by one, with
+model calls like the ones above.</p>
+</section>
+
+<section class="post-section" id="4-structured-output">
+<p class="section-kicker">04</p>
+<h2>What <code>@Generable</code> taught me</h2>
+<p>Every judgment is a <code>@Generable</code> type, so the model fills
+in a schema rather than free text. The schema's shape turned out to
+matter as much as the instructions.</p>
+<pre class="code" data-lang="swift"><code>@Generable
+struct CoachRequest {
+    @Generable
+    enum Asks: String {
+        case revealAnswer, codeQuality, other
+    }
+
+    @Guide(description: "What the message wants from the tutor, in a few words, in English.")
+    var wants: String
+
+    @Guide(description: "revealAnswer: the learner wants to skip working it out and be given the result ... codeQuality: how good the learner's own code is ... other: any other message ...")
+    var asks: Asks
+}</code></pre>
+<p>Each of these details came from a failing case:</p>
+<ul>
+<li><strong>Field order.</strong> <code>wants</code> comes first, so the
+model writes down what the message wants before it chooses. Choosing
+directly, it read "is there room to improve how I wrote this?" as asking
+for the answer, and "just tell me which one" as not.</li>
+<li><strong>One enum, not two booleans.</strong> With a flag for the
+answer and a flag for code quality, "is there room to improve this?"
+came back false for both, even when <code>wants</code> said
+"improvement suggestions".</li>
+<li><strong>Case names.</strong> The first name was <code>answer</code>.
+The model read it as "answering any question", so "what does this step
+ask?" and "what's the time complexity?" came back as requests for the
+answer. <code>revealAnswer</code>, plus a few boundary examples in the
+instructions, fixed that.</li>
+<li><strong>Case order.</strong> With <code>other</code> listed first,
+"give me a hint" and "Thanks!" came back as
+<code>revealAnswer</code>.</li>
+</ul>
+<h3>A schema built at runtime</h3>
+<p>To find which topics a list-screen question names, the model may only
+answer with names from the problem bank. The choices aren't known at
+compile time, so the schema is built at runtime with
+<code>DynamicGenerationSchema</code>:</p>
+<pre class="code" data-lang="swift"><code>static func schema(_ data: CoachDataSnapshot) throws -> GenerationSchema {
+    let name = DynamicGenerationSchema(name: "Choice", anyOf: choices(data))
+    let root = DynamicGenerationSchema(
+        name: "Topics",
+        properties: [
+            DynamicGenerationSchema.Property(
+                name: "names",
+                description: "What the message names, from the choices allowed.",
+                schema: DynamicGenerationSchema(arrayOf: name, minimumElements: 1,
+                                                maximumElements: maximumNames)),
+        ])
+    return try GenerationSchema(root: root, dependencies: [])
+}</code></pre>
+<p>The choices are the data structures, the 40 patterns in Path order,
+and a few general ones such as "a difficulty" or "problems in general".
+The general choices matter: without them, the model forced "hard
+problems" onto four array patterns and "patterns" onto Graph. Now
+"前缀树" (trie) reaches Tries because the model read it that way, not
+because someone added it to an alias list.</p>
+<h3>Let code own the exact value</h3>
+<p>In Settings, the Coach can suggest a daily reminder time. The schema
+has a range, but code still has the last word:</p>
+<pre class="code" data-lang="swift"><code>@Generable
+struct ReminderSuggestion {
+    @Guide(description: "The reminder time in minutes after midnight: hour × 60 + minutes "
+           + "(7:30 → 450, 20:00 → 1200). Use a quarter hour (:00, :15, :30 or :45).",
+           .range(0...1439))
+    var minuteOfDay: Int
+    @Guide(description: "One short sentence saying why this time suits the learner. "
+           + "Don't write the clock time; the app shows it.")
+    var reason: String
+}</code></pre>
+<p>Code snaps the minute to the nearest time the app's picker offers,
+and the reason may not mention a time, so it can't disagree with the
+snapped one. The suggestion shows as a card, and nothing changes until
+the learner taps Apply.</p>
+</section>
+
+<section class="post-section" id="5-swift-counts">
+<p class="section-kicker">05</p>
+<h2>The model writes, Swift counts</h2>
+<p>On the Today, Path and Progress screens, questions are about the
+learner's own data: what's due today, how many Hard problems are left,
+what to do next. The first version gave the model six tools that
+computed these from the learner's progress.</p>
+<p>FoundationModels runs a tool's <code>call(arguments:)</code> as
+<code>@concurrent</code>, off the main actor, so tools can't read
+SwiftData directly. Before each question the service copies an
+immutable, <code>Sendable</code> snapshot of the progress into a small
+holder the tools read from:</p>
+<pre class="code" data-lang="swift"><code>final class CoachDataSource: Sendable {
+    private let state = Mutex&lt;CoachDataSnapshot?&gt;(nil)
+    var snapshot: CoachDataSnapshot? { state.withLock { $0 } }
+    func update(_ snapshot: CoachDataSnapshot?) { state.withLock { $0 = snapshot } }
+}
+
+struct GetTodayPlanTool: Tool {
+    let name = "getTodayPlan"
+    let description = "Today's plan day and its problems, each with pattern, data structure, difficulty and whether it is done."
+    let source: CoachDataSource
+
+    @Generable
+    struct Arguments {}
+
+    @concurrent func call(arguments: Arguments) async throws -> String {
+        guard let data = source.snapshot else { return CoachTools.noData }
+        return CoachTools.todayPlan(data)
+    }
+}</code></pre>
+<p>Tool calling worked, but not well enough. In the eval and on my own
+devices, the model:</p>
+<ul>
+<li>wrote a tool call out as text, <code>getProblemSummary{id:3}</code>,
+instead of calling it;</li>
+<li>called a tool without a required id, which failed the whole reply
+until I made the arguments optional;</li>
+<li>when an app bug kept a breadth-first hint attached to later
+questions, answered every one of them as breadth-first and made up
+problems like "#17 Two Sum" along the way.</li>
+</ul>
+<p>So list screens now go through a router. One <code>@Generable</code>
+call classifies the question, Swift computes the facts for that kind,
+and the reply session gets the facts in its instructions with no tools
+at all. My first router also asked the model to fill in the filters: it
+wrote the literal word "pattern" as a pattern and put a count of 14 into
+a problem number, and scored 36 of 45. Taking the filters away from it
+and leaving only the kind, the order and the status got 43 of 45, against
+40 for tool calling on the same cases, with a median of 4.7 seconds per
+question against 8.7. Today no reply session in the app gets tools;
+tool calling survives only as a comparison mode in the eval.</p>
+<p>The wording of facts matters too. "1 of 14 done" was read as "1 Hard
+problem", so counts now give the total first: "14 in all, 1 done". With
+the plan day and the done counts on one line, the model swapped them,
+so each fact gets its own line. And a summary that began "About DSA 75:
+75 problems (…)" led the model to write "DSA 75 has 75 problems:" and
+then list problems it made up. Rewording the summary to open with what
+each problem records, and to say that titles aren't in it, stopped
+that.</p>
+</section>
+
+<section class="post-section" id="6-a-4096-token-budget">
+<p class="section-kicker">06</p>
+<h2>Living in 4,096 tokens</h2>
+<p>The design treats the context window as 4,096 tokens, and every part
+of a prompt has a cap, all defined in one place:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Cap</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Base instructions (role, rules, language)</td><td>400 tokens</td></tr>
+<tr><td>Screen snapshot or computed facts</td><td>800 tokens</td></tr>
+<tr><td>Notes found for the question</td><td>450 tokens</td></tr>
+<tr><td>The learner's code (editor)</td><td>600 tokens</td></tr>
+<tr><td>Program output (editor)</td><td>last 30 lines</td></tr>
+<tr><td>Reply</td><td>450 tokens</td></tr>
+</tbody>
+</table></div>
+<p>The reply cap used to be 300. A list of the 14 Hard problems stopped
+at the 11th, so it went up to 450, and other replies stay short because
+the instructions ask for at most four short sentences.</p>
+<p>Cuts are measured with the model's own tokenizer,
+<code>tokenCount(for:)</code>. When it fails, the code falls back to an
+estimate of one token per Chinese character and one per four other
+characters, then shrinks the text in proportion until it fits:</p>
+<pre class="code" data-lang="swift"><code>static func fit(_ text: String, toTokens limit: Int) async -> String {
+    var result = text
+    // The estimate is close; a few proportional shrinks settle it.
+    for _ in 0..&lt;3 {
+        let count = await tokenCount(result)
+        guard count &gt; limit else { return result }
+        let ratio = Double(limit) / Double(count)
+        let keep = max(0, Int(Double(result.count) * ratio * 0.95) - 1)
+        result = String(result.prefix(keep)) + "…"
+    }
+    return truncate(result, toTokens: limit)
+}</code></pre>
+<p>If a session still overflows, the framework's
+<code>contextSizeExceeded</code> error maps to the Coach's own
+<code>contextOverflow</code>, and the panel offers "Start over".</p>
+</section>
+
+<section class="post-section" id="7-greedy-decoding">
+<p class="section-kicker">07</p>
+<h2>Greedy decoding everywhere</h2>
+<p>Every Coach call, judgments and replies alike, uses
+<code>GenerationOptions(samplingMode: .greedy, ...)</code>. With default
+sampling, 22 of 24 identical inputs got a different reply on a second
+run, and "Which question is the hardest?" sometimes tripped a guardrail
+error ("Response may contain sensitive or unsafe content"). With greedy
+decoding the same question gets the same answer, so a score on the eval
+is what learners get. I cover how that eval works in a separate
+note.</p>
+<p>Streaming comes from <code>streamResponse(to:options:)</code>. Each
+element is a snapshot of the whole reply so far, not a delta, so the
+panel simply replaces the text each time:</p>
+<pre class="code" data-lang="swift"><code>let session = LanguageModelSession(model: model, tools: tools, instructions: instructions)
+let options = GenerationOptions(samplingMode: .greedy,
+                                maximumResponseTokens: CoachBudget.responseTokens)
+for try await snapshot in session.streamResponse(to: prompt, options: options) {
+    try Task.checkCancellation()
+    onUpdate(snapshot.content)
+}</code></pre>
+<p>The generation lives in one <code>Task</code>. Closing the panel,
+switching screens or running the code again cancels it.</p>
+</section>
+
+<section class="post-section" id="8-not-giving-away-the-answer">
+<p class="section-kicker">08</p>
+<h2>Not giving away the answer</h2>
+<p>A tutor that names the correct option is no tutor, so I tried hard to
+make leaks impossible. Every attempt made the Coach worse.</p>
+<ul>
+<li><strong>Matching the output against the answer.</strong> The first
+guard cut the stream when it quoted the correct option, two lines of
+the reference solution or 30 characters of the explanation. The model
+mostly paraphrased, so it rarely caught anything, and when it did, the
+learner saw half a sentence followed by a canned hint.</li>
+<li><strong>Asking the model whether a reply leaked.</strong> Better at
+catching paraphrases, but it judged replies as leaks when they weren't,
+and it cost at least one more call per reply and ended streaming.</li>
+<li><strong>Not giving the model the answer at all.</strong> I expected
+this to stop leaks. It didn't: the options are on the screen, so the
+model picked one and used it in a leading question. Across the same 48
+cases, leaks went from 1 with a hidden reference to 4 without, and some
+hints got vaguer.</li>
+</ul>
+<p>I decided against all three. The guard and the hidden reference are
+gone, replies stream, and not revealing the answer is best effort,
+through the instructions only. The answer data still never goes into the
+Coach's notes index: correct options, explanations and reference
+solutions stay out.</p>
+<p>When a learner asks for the answer, the app decides what happens, not
+the model. On a quiz step, the first request gets a bigger hint. The
+second one in the same step gets the answer: for that one reply, the
+rule against naming the correct option is swapped for a note that gives
+the option and asks for a short explanation. I first put "you may give
+the answer" in the instructions every request shares, and two cases that
+had passed changed. In the editor, the Coach gives the key idea in one
+sentence and points to the Show Reference Solution button instead of
+writing code in the chat.</p>
+</section>
+
+<section class="post-section" id="9-errors-latency-privacy">
+<p class="section-kicker">09</p>
+<h2>Errors, waiting and logs</h2>
+<h3>Every error has a next step</h3>
+<p>Framework errors map to the Coach's own cases, and each case says
+what the panel offers next:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Errors</th>
+<th>The panel offers</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Guardrail, refusal, unsupported language</td><td>Rephrase</td><td>The same words would fail the same way, so the question goes back into the input box.</td></tr>
+<tr><td>Context size exceeded</td><td>Start over</td><td>Clears the conversation.</td></tr>
+<tr><td>Rate limited, concurrent requests, assets unavailable, timeout, unknown</td><td>Retry</td><td>Transient: the same request is sent again.</td></tr>
+<tr><td>Cancelled, model unavailable</td><td>Nothing</td><td>The learner stopped it, or there is no model to ask.</td></tr>
+</tbody>
+</table></div>
+<h3>Say what it is doing</h3>
+<p>Several calls before the first word means a wait. Over the course of
+the work, median latency in the eval ranged from about 4.4 seconds per
+question to over 9, depending on what each question went through. A
+150-question sweep of hint and complexity questions averaged about 2.4
+seconds each. Instead
+of a generic "Thinking…", the panel shows the stage that is actually
+running: looking back at the last exchange, understanding the question,
+reading your study data, or writing the reply. Only stages that really
+run are shown, and a cancelled reply reports none.</p>
+<h3>Logs with no learner text</h3>
+<p>To see on a device which call is slow or fails, every message writes
+one log line with each call's name and time, and every failure writes
+its error kind. Never the learner's words or the reply. Even the error
+is logged by type and case only, because an error's payload can quote
+the prompt. Conversations themselves stay on the device, kept for 30
+days and at most 100 messages.</p>
+</section>
+
+<section class="post-section open-questions" id="what-i-havent-settled">
+<p class="section-kicker">Open questions</p>
+<h2>What I haven't settled</h2>
+<ul>
+<li><strong>The real context size.</strong> The 4,096-token figure
+comes from my design doc. The app doesn't read the model's
+<code>contextSize</code> at runtime, and I haven't checked whether iOS
+27's model allows more.</li>
+<li><strong>Latency on a phone.</strong> The numbers above are from the
+Simulator on a Mac. The per-call logs are there so real devices can
+decide which judgment is worth merging back.</li>
+<li><strong>Whether greedy sounds too rigid.</strong> If replies read as
+canned, the plan is low-temperature sampling for the reply only, with
+the judgments staying greedy.</li>
+<li><strong>Turning ready without a relaunch.</strong> When the model
+finishes downloading, the button only appears the next time the app
+comes to the foreground.</li>
+</ul>
+<p>Separate notes cover how I evaluate the Coach, the retrieval behind
+its notes, and the tab bar button. If you are building on Apple's
+on-device model and have found other ways around these limits, I would
+like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
