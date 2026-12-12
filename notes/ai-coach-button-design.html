@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>One button, four tab bars: the DSA 75 AI Coach button | Toney</title>
+<meta name="description" content="How the DSA 75 AI Coach button ended up as a never-selected .search tab on iPhone and iPhone Duo and a navigation-bar item on iPad: measuring where the tab bar is, re-anchoring a popover across folds, and the Apple hover-highlight bug that cost the iPad its icon.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One button, four tab bars: the DSA 75 AI Coach button">
+<meta property="og:description" content="Placing one AI Coach button on bottom, top and side Liquid Glass tab bars, the iPhone Duo fold, a tap problem only real iPads showed, and an Apple bug that changed the icon.">
+<meta property="og:url" content="https://toney.pro/notes/ai-coach-button-design.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/ai-coach-button-design.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">One button, four tab bars</h1>
+      <p class="post-subtitle">Placing the DSA 75 AI Coach button on iPhone, iPad, Mac and the foldable iPhone Duo</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>SwiftUI and UIKit, iOS 27</li>
+        <li>Liquid Glass tab bars</li>
+        <li>About 14 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is my iOS app for learning data structures and algorithms. Its
+AI Coach is a chat panel that runs on Apple's on-device model, and it
+needs one button that opens it from every screen. That button took more
+work than any other piece of the app's UI. The same SwiftUI
+<code>TabView</code> puts its tab bar at the bottom on an iPhone, at the
+top on an iPad and on a Mac, and down the side on the foldable iPhone
+Duo, and the Duo moves the bar again every time it folds or rotates.
+On top of that, one Apple bug and one problem I could only reproduce on
+a real iPad changed the design late. This post walks through each step,
+what broke, and what I gave up.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>The Coach is a tab that is never selected.</strong> On a
+bottom or side tab bar it is a fifth tab with
+<code>role: .search</code>, the only role iOS 27 draws as a separate
+glass button beside the bar. A delegate proxy refuses its selection and
+opens the panel instead.</li>
+<li><strong>Size classes can't tell where the tab bar is.</strong> An
+unfolded iPhone Duo is regular width but puts its bar on the side, and a
+large iPhone in landscape keeps it at the bottom. The app measures the
+tab content's top safe area instead.</li>
+<li><strong>A popover on a <code>.search</code> tab points at the wrong
+place.</strong> It aims at a hidden placeholder, not at the tab drawn in
+the bar. On the Duo, after a fold or rotation, the panel covered the
+bar. The app now finds the visible Coach tab itself and anchors the
+popover to a 1-point strip on the bar's edge.</li>
+<li><strong>On iPad, I gave up my custom button for a standard
+one.</strong> A glass button floating over the <code>TabView</code> lost
+many taps on a real iPad, and nothing in the simulator or UI tests
+reproduced it. It is now an ordinary navigation-bar item.</li>
+<li><strong>The Apple bug cost the iPad its icon.</strong> The pointer
+hover highlight follows the symbol's shape while the glass circle
+centres on its frame, so lopsided symbols get an off-centre highlight.
+Apple has acknowledged it as a known issue. The iPad button now uses a
+plain <code>text.bubble</code>, while the iPhone keeps
+<code>text.bubble.badge.sparkles</code>.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li><strong>The app:</strong> SwiftUI, minimum iOS 27.0, a
+<code>TabView</code> with four tabs (Today, Path, Progress, Settings).
+The system draws the tab bar in Liquid Glass.</li>
+<li><strong>The Coach:</strong> a chat panel that answers questions
+about the plan, the problems and the learner's code. It is only offered
+when the on-device model is ready, so the button appears and disappears
+with that state.</li>
+<li><strong>Where the tab bar lives:</strong> at the bottom on iPhone;
+at the top on iPad and on the Mac (the iPad app running on a Mac). On
+the iPhone Duo it depends on the display, the fold and the rotation:
+unfolded, it is a vertical bar along the side, and the outer display
+rotated to landscape also puts it on the side. The side bar shows icons
+only.</li>
+<li><strong>iPhone Duo:</strong> the foldable iPhone simulator in
+Xcode. Hinge APIs need iOS 27.1. Everything about the Duo in this post
+was tested in the simulator, with a small script that sets the hinge
+angle and rotates the device from the command line.</li>
+</ul>
+<p>Every detail below comes from the app's changelog, my design notes
+and the code comments in the repository. Where I'm guessing at a cause,
+I say so.</p>
+</section>
+
+<section class="post-section" id="1-from-a-bubble-to-a-tab">
+<p class="section-kicker">01</p>
+<h2>From a floating bubble to a tab</h2>
+<p>The first Coach button was a round bubble floating above the tab bar.
+The learner could drag it, it snapped to an edge, and it hid while the
+keyboard was up. It still covered things: the buttons at the bottom of a
+quiz and the lower-right corner of the code editor. Quiz lists even got
+64 points of extra bottom padding just to stay clear of it.</p>
+<p>So I moved it into the tab bar, the way the Apple Store app puts a
+separate button beside its tabs. SwiftUI has no "action tab", so the
+Coach became a fifth <code>Tab</code>. Which role it gets decides how it
+is drawn:</p>
+<ul>
+<li><strong><code>.prominent</code></strong> still draws the tab inside
+the bar on iOS 27.</li>
+<li><strong><code>.search</code></strong> is the only role the system
+draws as a separate Liquid Glass button at the trailing end of the bar.
+Without <code>.searchable</code> no search field appears, so the role is
+only borrowed for its look.</li>
+</ul>
+<pre class="code" data-lang="swift"><code>if coachInTabBar {
+    Tab(value: Self.coachTab, role: .search) {
+        Color.clear
+    } label: {
+        // Outlined, filled while the panel is open (the system
+        // bar can't tint this button).
+        Label(DsaText.coachBubbleLabel.string(zh: zh), systemImage: Self.coachSymbol)
+            .environment(\.symbolVariants, showCoachPanel ? .fill : .none)
+    }
+    .badge(coachNudgePending ? Text(verbatim: "?") : nil)
+}</code></pre>
+<p>The bubble used to bounce when the learner picked a wrong answer or a
+run failed. The system tab bar doesn't play <code>symbolEffect</code>
+animations (I checked a screen recording frame by frame), so that nudge
+became a "?" badge that clears when the panel opens.</p>
+</section>
+
+<section class="post-section" id="2-a-tab-that-is-never-selected">
+<p class="section-kicker">02</p>
+<h2>A tab that is never selected</h2>
+<p>A tap on a tab selects it. Putting the old selection back in a
+binding works, but too late: the highlight has already flashed on the
+Coach, and on iPad the selection pill slides across the whole bar.</p>
+<p>Under SwiftUI's <code>TabView</code> is a
+<code>UITabBarController</code>, so <code>CoachTabGuard</code> sits in
+front of SwiftUI's own delegate. It answers
+<code>shouldSelectTab</code> with false for the Coach, opens the panel
+instead, and forwards every other call to SwiftUI unchanged:</p>
+<pre class="code" data-lang="swift"><code>func tabBarController(_ tabBarController: UITabBarController,
+                      shouldSelectTab tab: UITab) -&gt; Bool {
+    if coachTitles.contains(tab.title) {
+        onTap()
+        return false
+    }
+    return original?.tabBarController?(tabBarController, shouldSelectTab: tab) ?? true
+}</code></pre>
+<p>That stopped the flash but not the Liquid Glass selection lens.
+<code>shouldSelectTab</code> runs when the finger lifts, and by then
+the bar's own gesture has already started sliding the lens toward the
+touch (and slides it back on refusal). So the guard also adds a tap
+recognizer that only accepts touches on the Coach tab and on the bar's
+empty area, and the bar's gestures are made to wait for it to fail. A
+tap on the Coach never moves the lens.</p>
+<p>Two details came from the iPhone Duo and the iPad:</p>
+<ul>
+<li><strong>The recognizer sits on the controller's root view, not on
+<code>UITabBar</code>.</strong> On the Duo, the vertical side bar is a
+separate floating piece of glass that isn't inside
+<code>UITabBar</code>.</li>
+<li><strong>Tabs are found by their titles.</strong> Climbing up from
+the touched view, the first ancestor that shows only the Coach's title
+is the Coach tab, and one that shows two or more tab titles is the bar
+itself. An icon-only item is matched by its accessibility label.</li>
+</ul>
+<p>This depends on SwiftUI keeping a <code>UITabBarController</code>
+underneath. If the guard can't find one, the app falls back to undoing
+the selection in the binding. It still works, with a brief flash.</p>
+</section>
+
+<section class="post-section" id="3-where-is-the-tab-bar">
+<p class="section-kicker">03</p>
+<h2>Where is the tab bar?</h2>
+<p>The design needs to know whether the bar is at the top, because a
+top bar handles the Coach differently (more on that in section 6). The
+obvious test is <code>horizontalSizeClass</code>, and it is wrong in
+both directions:</p>
+<ul>
+<li>An unfolded iPhone Duo is regular width, but its bar is a vertical
+side bar, not a top bar.</li>
+<li>A large iPhone in landscape keeps the bar at the bottom.</li>
+</ul>
+<p>What works is a measurement. A top tab bar pushes the tab content's
+top safe area well below the window's own:</p>
+<pre class="code" data-lang="swift"><code>/// The tab bar is at the top (iPad) when it pushes the tab content's top
+/// safe area well below the window's own. Size classes can't tell: a
+/// regular-width iPhone Duo puts it in a vertical side bar, a large
+/// iPhone in landscape keeps it at the bottom.
+private var tabBarOnTop: Bool { tabContentTop - windowTop &gt; 40 }</code></pre>
+<p>Measurements have their own surprises. On iPad, right after a cold
+launch, the Settings tab can report a top inset of 10 points instead of
+74, which made the app decide the bar was at the bottom: the Coach
+jumped into the top bar and stopped opening. Now only the three tabs
+that require an unlocked app take the measurement. The Coach only
+exists when they're unlocked, so they have always been measured by
+then. On a Mac, a pushed quiz's navigation bar absorbs the top tab bar
+and the inset drops to the window's, which also read as a bottom bar;
+that drop is ignored on a regular-width Mac.</p>
+</section>
+
+<section class="post-section" id="4-the-popover-and-the-hidden-placeholder">
+<p class="section-kicker">04</p>
+<h2>The popover and the hidden placeholder</h2>
+<p>The panel used to be a sheet that slid up from the bottom. I wanted
+it to come from the button, with an arrow, so it became a system
+popover attached to the Coach tab, with
+<code>presentationCompactAdaptation(.popover)</code> so an iPhone also
+shows a popover rather than a sheet. Before that, I tried an overlay
+card that positioned itself. Its position was wrong with a top bar, with
+an iPad window offset on screen, and with the Duo's side bar, so I
+dropped it and let the system place the popover.</p>
+<p>On the iPhone Duo, the system placed it wrongly too. The panel
+covered the tab bar: almost all of it in portrait, half of it in
+landscape and on the outer display. A popover on a
+<code>.search</code> tab points at a hidden placeholder that the system
+keeps for a separate search button. The Coach is actually drawn inside
+the bar, and after a fold or rotation the two no longer line up.</p>
+<p>So the app works out the anchor itself.
+<code>CoachTabGuard.coachAnchor</code> finds the Coach tab that is
+actually on screen, stretches it across the bar's thickness, and returns
+a 1-point strip along the bar's outer edge. A popover lands over its
+anchor rather than beside it, so a thin strip keeps the panel clear of
+the bar. Beside a side bar it also sets the arrow edge, because left to
+choose, the system put a narrow panel above the Coach tab, on top of the
+bar. A clear view on that strip carries the popover:</p>
+<pre class="code" data-lang="swift"><code>Color.clear
+    .frame(width: rect.width, height: rect.height)
+    .popover(isPresented: $showCoachPanel, arrowEdge: anchor.arrowEdge) {
+        coachPanelPopover(room: anchor.panelRoom)
+    }
+    .position(x: rect.midX - origin.x, y: rect.midY - origin.y)</code></pre>
+<p>Then the fold. On the unfolded inner display in landscape, the panel
+spanned the crease. Folding moved it whole into the half with the tab
+bar without shrinking it, so it covered part of the bar. Now, on a
+device with a hinge and a landscape window, the panel is sized for half
+the display from the start, and the usable area is clipped at the fold
+using <code>reservedRegions(kind: .division)</code> (iOS 27.1). Portrait
+unfolded is unaffected.</p>
+<p>Two more Duo bugs came out of rotating it in the simulator:</p>
+<ul>
+<li><strong>Invisible titles.</strong> The side bar shows icons only,
+and keeps its tab titles at alpha 0. My search skipped views with alpha
+0, so after a rotation it couldn't find the Coach and fell back to the
+placeholder, and the panel covered the bar again. Now it only skips
+views that are <code>isHidden</code>.</li>
+<li><strong>Same size, other side.</strong> Turning from one landscape
+to the other keeps the window size and only swaps the left and right
+safe areas, which moves the bar to the other edge. The panel was only
+re-aimed on size changes; now it is also re-aimed when the safe area
+changes.</li>
+</ul>
+<p>I checked the final version step by step in the simulator: open on
+the outer display in portrait, rotate four times, unfold, rotate four
+times, fold to 120 degrees, rotate four times. The panel never covered
+the bar, and the arrow always pointed at the AI Coach.</p>
+</section>
+
+<section class="post-section" id="5-a-popover-that-doesnt-get-in-the-way">
+<p class="section-kicker">05</p>
+<h2>A popover that doesn't get in the way</h2>
+<p>A UIKit popover swallows the first tap outside it to close itself.
+With the Coach open next to the code editor, pressing Run took two
+taps. SwiftUI has no passthrough option for popovers, so
+<code>CoachPopoverPassthrough</code> is a small UIKit view placed behind
+the panel. It walks up the responder chain to the popover's presentation
+controller and adds the app's view to <code>passthroughViews</code>.
+SwiftUI empties that list whenever it updates the popover, for example
+while a reply streams in, so the view watches the list with
+key-value observation and adds itself back.</p>
+<p>Whether an outside tap should also close the panel depends on how
+much of the screen it covers. On iPad, on a Mac and on the Duo's inner
+display, the panel sits beside the app and stays open. On an iPhone and
+on the Duo's outer display, it covers most of the screen, so the same
+tap reaches the app and also closes the panel.</p>
+</section>
+
+<section class="post-section" id="6-ipad-giving-up-the-custom-button">
+<p class="section-kicker">06</p>
+<h2>iPad: giving up the custom button</h2>
+<p>The top tab bar on iPad had its own problem. Any item in it, even one
+that is never selected, plays the bar's press animation: the selection
+pill slides over and back. So on iPad the Coach left the bar and became
+a separate 44-point Liquid Glass circle in the window's top-right
+corner, level with the tab bar. It looked right in full screen and in a
+window. The floating bar's view spans the whole window width, so the
+corner button sits over its empty area, and the tap guard from section 2
+had to cover that case too.</p>
+<h3>Taps that never arrived</h3>
+<p>On a real iPad mini, the button often didn't open, on every screen.
+The device logs showed that the missed taps went to the system views
+under the button (a quiz's navigation bar, a list) and never reached it.
+Rebuilding it as a UIKit glass button changed nothing except that the
+glass wobbled. Neither XCUITest (in the simulator or on the device) nor
+system-level clicks in the simulator reproduced it. Only real fingers on
+a real device did.</p>
+<p>I don't know the root cause. Rather than keep fighting the hit
+testing of a view floating over the <code>TabView</code>, I chose the
+standard control: a <code>ToolbarItem</code> in each screen's
+navigation bar, which the bar hit-tests itself, like the back
+button.</p>
+<pre class="code" data-lang="swift"><code>ToolbarItem(placement: .topBarTrailing) {
+    // A plain Label, so the bar draws its standard glass and
+    // pointer hover (a custom label got an icon-shaped one).
+    Button { hook.toggle(id) } label: {
+        Label(hook.label, systemImage: Self.symbol)
+            .symbolVariant(hook.isOpen ? .fill : .none)
+    }
+    .badge(hook.nudgePending ? Text(verbatim: "?") : nil)
+}</code></pre>
+<p>That fixed the taps and cost several things I had designed:</p>
+<ul>
+<li><strong>Tab roots grew a navigation bar.</strong> Today, Path and
+Progress hide theirs, because the tab bar names the tab and the list has
+its own header. With the Coach on iPad, they show an empty bar with no
+title, only to hold the button.</li>
+<li><strong>The button is no longer one button.</strong> Each screen has
+its own, so a pushed page needs the item too. On Settings' pushed pages
+(language, subscription, acknowledgements) it disappeared until I added
+it there, because a navigation bar only shows the top page's items.</li>
+<li><strong>The open state looks like the system's.</strong> While the
+popover is open, the system dims the bar button, the standard popover
+behaviour, instead of the blue fill I had. The icon also switches to its
+filled variant on every Coach button, since a bar item isn't told again
+when a pop reveals it.</li>
+<li><strong>The anchor still needs a lookup.</strong> A popover attached
+to the bar item covered the item, so it hangs on a clear view over the
+button's frame. The bar draws the button natively, so SwiftUI can't
+measure it. The app takes the trailing-most control inside the visible
+navigation bar. Accessibility labels would be easier, but on a device
+they're empty unless an accessibility feature is on.</li>
+</ul>
+</section>
+
+<section class="post-section" id="7-the-apple-bug">
+<p class="section-kicker">07</p>
+<h2>The Apple bug: a hover highlight that misses the icon</h2>
+<p>With a mouse or trackpad on iPad, hovering over a bar button lights
+up a highlight. The system draws that highlight
+following the symbol's own shape, while the round glass behind it is
+centred on the symbol's frame. For a symmetric symbol the two line up.
+For a lopsided one they don't: <code>text.bubble.badge.sparkles</code>,
+the Coach's icon, and plain <code>sparkles</code> both got a highlight
+visibly off the centre of the circle.</p>
+<p>It's a known issue that Apple has acknowledged, in
+<a href="https://developer.apple.com/forums/thread/800215" target="_blank" rel="noopener noreferrer">Developer Forums thread 800215</a>
+(see also thread 815596). The workaround mentioned there, writing the
+label as <code>Label { } icon: { }</code>, made no difference for me. I
+couldn't wait for a fix, so the iPad and Mac button uses
+<code>text.bubble</code>, which I confirmed on a real device is
+centred:</p>
+<pre class="code" data-lang="swift"><code>/// A symbol that fills its frame evenly: the bar's pointer highlight
+/// follows the glyph's shape while its round glass centres on the frame,
+/// so lopsided symbols ("text.bubble.badge.sparkles", "sparkles") got
+/// an off-centre highlight on iPad.
+/// Its label form (closure or not) made no difference; see Apple
+/// Developer Forums 800215 and 815596.
+static let symbol = "text.bubble"</code></pre>
+<p>The iPhone's tab keeps <code>text.bubble.badge.sparkles</code>, so
+the same feature now has two icons depending on the device. That was
+the price of a highlight that sits where the glass is.</p>
+</section>
+
+<section class="post-section" id="8-where-it-ended-up">
+<p class="section-kicker">08</p>
+<h2>Where it ended up</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Device and layout</th>
+<th>Coach button</th>
+<th>Panel</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>iPhone, bottom bar</td><td><code>.search</code> tab beside the bar, sparkles icon</td><td>Popover above the bar; an outside tap closes it</td></tr>
+<tr><td>iPad and Mac, top bar</td><td>Navigation-bar item, <code>text.bubble</code></td><td>Popover below the button; stays open beside the app</td></tr>
+<tr><td>iPhone Duo, outer display</td><td><code>.search</code> tab in the bar, wherever it is</td><td>Anchored to the visible tab, sized to fit; an outside tap closes it</td></tr>
+<tr><td>iPhone Duo, inner display</td><td><code>.search</code> tab in the side bar</td><td>Beside the bar, half the display in landscape; stays open</td></tr>
+</tbody>
+</table></div>
+<p>The panel is ideally 400 by 560 points, at most 420 by 640, and
+shrinks to the room the anchor reports. Six UI tests in
+<code>CoachPanelTests</code> open it from Today and from inside a quiz,
+including from the Path, in landscape, from the button's edge and with
+it already open. They pass in the iPad and iPhone simulators; the one
+that taps a problem with the panel open only runs on iPad.</p>
+<p>What I'd take from this to the next app:</p>
+<ul>
+<li><strong>Don't infer layout from size classes.</strong> Measure what
+the system actually did, and re-measure on folds, rotations and safe
+area changes, not only on size changes.</li>
+<li><strong>Anchor to what is drawn, not to what is declared.</strong>
+The <code>.search</code> tab's popover anchor and the bar item's frame
+both needed a look at the real view hierarchy.</li>
+<li><strong>Real fingers on real hardware.</strong> The iPad tap problem
+didn't exist in any automated test. A standard control beat a better
+looking custom one.</li>
+<li><strong>Every workaround on private structure has a
+fallback.</strong> The tab guard, the anchor search and the bar-button
+lookup all fall back to plain SwiftUI behaviour when they can't find
+what they're looking for.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-i-couldnt-pin-down">
+<p class="section-kicker">Open questions</p>
+<h2>What I couldn't pin down</h2>
+<ul>
+<li><strong>Why the floating iPad button lost taps.</strong> I worked
+around it with a standard control and never found the cause, or whether
+it's a system bug.</li>
+<li><strong>Whether a later iOS fixes the hover highlight.</strong> I
+don't know yet, so I don't know when the sparkles icon can come back on
+iPad.</li>
+<li><strong>A real foldable.</strong> All of the Duo work was done in
+the simulator. In the simulator, opening the inner display with the
+app in front crashed SpringBoard, though the app process didn't
+crash. I haven't yet checked whether that happens with another app in
+front.</li>
+<li><strong>How long the view-hierarchy lookups last.</strong> They rely
+on a <code>UITabBarController</code> under the <code>TabView</code> and
+on how the system lays out its bars. A future iOS could change
+either.</li>
+</ul>
+<p>If you've built an action button into a Liquid Glass tab bar another
+way, I would like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
