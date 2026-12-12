@@ -381,8 +381,8 @@ picks a set of experts while it reads the prompt and re-picks them only
 now and then. Each use case gets a fixed size between 1 and 4B active
 parameters.</p>
 <p>That is my laptop lesson, solved at the design stage. On the laptop,
-the cliff came when data the GPU touched on every step landed in the
-slower pool. Apple decides up front which weights are hot, and leaves
+speed fell off a cliff once some of the weights and KV cache that the GPU
+reads on every step spilled into slower shared memory. Apple decides up front which weights are hot, and leaves
 only the cold ones in the slow tier.</p>
 </section>
 
