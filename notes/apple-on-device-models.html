@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Why Apple runs a 3B model when my 6 GB laptop GPU runs a 9B | Toney</title>
+<meta name="description" content="Apple's on-device model has stayed near 3B for three years. What Apple has published on bandwidth, shared memory, a 4K context, power and weights in flash, compared with a 9B agent model measured on an RTX 2060.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why Apple runs a 3B model when my 6 GB laptop GPU runs a 9B">
+<meta property="og:description" content="Why Apple's on-device model stays near 3B: bandwidth, shared memory, a 4K context and power, compared with a 9B agent model on a 6 GB laptop GPU.">
+<meta property="og:url" content="https://toney.pro/notes/apple-on-device-models.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/apple-on-device-models.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">Why Apple runs a 3B model</h1>
+      <p class="post-subtitle">When my 6 GB laptop GPU runs a 9B: bandwidth, shared memory and a 4K context</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>Apple Foundation Models</li>
+        <li>On-device LLMs</li>
+        <li>About 9 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>In my <a href="9b-model-on-6gb-gpu.html">last note</a> I ran Qwen 3.5
+9B on a laptop RTX 2060 with 6 GB of VRAM, with a 53,248-token context
+for the Hermes agent. An iPhone 17 Pro has 12 GB of memory, twice that.
+Yet Apple's on-device model has stayed at about 3 billion parameters
+for three years. So why is Apple so conservative, if memory isn't the
+limit? This note goes through what Apple has published, and compares it
+with what I measured on the laptop. My short answer: memory size is the
+least of Apple's problems. Bandwidth, sharing memory with the rest of
+the phone, power, and latency are what keep the model small.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Apple kept the size and squeezed the bits.</strong> The
+dense on-device model has been about 3B since 2024. What changed is
+compression: from an average of 3.7 bits per weight in 2024 to 2 bits
+in 2025, plus an 8-bit KV cache.</li>
+<li><strong>Apple names bandwidth as the reason.</strong> Generation
+reads every active weight for every token. A leaked spec sheet puts the
+iPhone 17 Pro at about 76 GB/s of memory bandwidth, roughly a quarter
+of a desktop RTX 2060. By that arithmetic my 9B would top out around
+14 tokens per second on the phone.</li>
+<li><strong>Developers get a 4,096-token context on device.</strong>
+Hermes's first request alone is 47,305 tokens. The KV cache is the
+wall on both devices; Apple hits it much earlier.</li>
+<li><strong>Apple's way past the wall is flash, not DRAM.</strong> Its
+2026 model, AFM 3 Core Advanced, has 20B parameters stored in flash and
+loads only 1 to 4B of them per request.</li>
+<li><strong>Google is in the same place.</strong> Gemini Nano was 1.8B
+and 3.25B, and Gemma 4's on-device models have 2.3B and 4.5B effective
+parameters.</li>
+</ul>
+</section>
+
+<section class="post-section" id="sources-and-caveats">
+<p class="section-kicker">Context</p>
+<h2>What this is based on</h2>
+<p>Apple's figures come from its machine learning research posts, its
+2025 tech report and its developer documentation, all linked at the
+end. Apple does not publish iPhone memory or memory bandwidth, so those
+come from third parties, and I say so where I use them. My laptop
+numbers come from the LM Studio logs in the previous note. Where a number
+is my own arithmetic or a cause is my inference, I say that too.</p>
+</section>
+
+<section class="post-section" id="1-what-apple-ships">
+<p class="section-kicker">01</p>
+<h2>What Apple ships on the device</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Model</th>
+<th>Parameters</th>
+<th>Weights</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>2024</td><td>On-device model</td><td>About 3B</td><td>Mixed 2 and 4 bit, 3.7 bits per weight on average</td><td>Grouped-query attention, 49K vocabulary, LoRA adapters of tens of MB</td></tr>
+<tr><td>2025</td><td>On-device model</td><td>About 3B</td><td>2 bits per weight (QAT), embeddings 4 bit, KV cache 8 bit</td><td>Two blocks; the second reuses the first's KV cache</td></tr>
+<tr><td>2026</td><td>AFM 3 Core</td><td>About 3B, dense</td><td>Quantization-aware training, bit width not given</td><td>Successor to the 2025 model</td></tr>
+<tr><td>2026</td><td>AFM 3 Core Advanced</td><td>20B, sparse, 1 to 4B active</td><td>Quantization-aware training, bit width not given</td><td>Weights stored in flash; multimodal</td></tr>
+</tbody>
+</table></div>
+<p>Every year Apple spent its effort on making the same 3B cheaper, not
+bigger. The 2025 tech report shows the price it was willing to pay:
+going from 16 bits to 2 bits per weight dropped MMLU from 67.8 to 64.4
+and IFEval from 85.1 to 82.3, and Apple added adapters to win some of
+that back.</p>
+<p>By my arithmetic, 3B at 2 bits is about 0.75 GB of weights, and
+about 1.4 GB at 3.7 bits. My 9B at IQ4_XS is 5.5 GB. Apple's resident
+model is four to seven times smaller.</p>
+</section>
+
+<section class="post-section" id="2-bandwidth">
+<p class="section-kicker">02</p>
+<h2>Bandwidth: the reason Apple gave</h2>
+<p>When Apple limited Apple Intelligence to the iPhone 15 Pro in 2024,
+John Giannandrea explained it as "a combination of bandwidth in the
+device, it's the size of the Apple Neural Engine". Older phones could
+run the models in theory, he said, but "it would be so slow that it
+would not be useful".</p>
+<p>That matches the laptop. Generating one token means reading every
+active weight once, so tokens per second can't exceed memory bandwidth
+divided by the bytes read per token:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Read per token</th>
+<th>Bandwidth</th>
+<th>Ceiling</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>My 9B IQ4_XS on an RTX 2060</td><td>5.5 GB</td><td>336 GB/s</td><td>About 61 tok/s</td></tr>
+<tr><td>The same 9B on an iPhone 17 Pro</td><td>5.5 GB</td><td>About 76 GB/s</td><td>About 14 tok/s</td></tr>
+<tr><td>Apple's 3B at 2 bits</td><td>About 0.75 GB</td><td>About 76 GB/s</td><td>About 100 tok/s</td></tr>
+</tbody>
+</table></div>
+<p>The 336 GB/s is the desktop RTX 2060 as reviewed by TechPowerUp; the
+laptop chip may be clocked differently. The 76 GB/s comes from a leaked
+A19 Pro spec table (LPDDR5X at 9,600 MT/s) reported by Wccftech, since
+Apple doesn't publish it. The ceilings are my arithmetic and ignore the
+KV cache, which only makes things worse.</p>
+<p>On the laptop I measured 33 tokens per second with an empty context,
+about half the ceiling. If the phone got the same fraction, the 9B would
+generate around 7 tokens per second, and slower again as the context
+filled. Apple reported 30 tokens per second for its 2024 model on an
+iPhone 15 Pro, before speculative decoding. The 3B is the size that
+keeps generation at reading speed.</p>
+</section>
+
+<section class="post-section" id="3-shared-memory">
+<p class="section-kicker">03</p>
+<h2>Memory the model has to share</h2>
+<p>On the laptop the model has 6 GB of VRAM to itself. On a phone, the
+same pool holds iOS, the app in front of you and the camera. Apple
+Intelligence has needed at least 8 GB of RAM from the start. In 2026,
+the most capable on-device model in iOS 27 needs an iPhone 17 Pro, 17
+Pro Max or iPhone Air, and iPads and Macs with at least 12 GB of
+unified memory, according to MacRumors. MacRumors found 12 GB in Xcode
+for the iPhone 18 Pro as well. Apple doesn't list RAM itself.</p>
+<p>Apple's 2024 post hints at the pressure: adapters are "dynamically
+loaded, temporarily cached in memory, and swapped" so the model doesn't
+hurt the responsiveness of the operating system. The model is a guest in
+someone else's memory.</p>
+<p>This is where my laptop result doesn't carry over. On Windows, when
+VRAM ran out, the driver spilled into system RAM and the model got
+slow. On a phone there is no slower pool to spill into; going over
+means pushing other apps out of memory. My inference is that this is why
+Apple compresses the KV cache as hard as the weights.</p>
+</section>
+
+<section class="post-section" id="4-context">
+<p class="section-kicker">04</p>
+<h2>Context: 4K on the phone, 47K for my agent</h2>
+<p>The biggest gap isn't model size. Apple's technote TN3193 says the
+on-device model "has a context window of 4096 tokens per language model
+session", counting instructions, prompts, tool definitions and the
+model's own output. Its reason: "An on-device LLM running on your iPhone
+needs a relatively small context window to run efficiently."</p>
+<p>Hermes's first request was 47,305 tokens, mostly its system prompt and
+tool definitions. That is more than eleven times Apple's limit. An agent
+like Hermes simply doesn't fit on Apple's on-device model; the technote
+instead suggests splitting work across sessions, asking for shorter
+output and giving the model three to five tools at most.</p>
+<p>It is the same wall I hit. On the laptop the weights fitted easily;
+the KV cache for a long context is what pushed past 6 GB, and past
+53,248 tokens the speed collapsed. Apple attacks the same cost three
+ways at once: an 8-bit KV cache, a second block that reuses the first
+block's cache (37.5% less KV memory and about 37.5% faster time to
+first token, per the tech report), and a short context.</p>
+<p>Latency points the same way. Apple's 2024 figure is about 0.6 ms per
+prompt token on an iPhone 15 Pro, which works out to roughly 2.5
+seconds for a full 4K prompt. My laptop took about 68 seconds for the
+47K Hermes request. That's fine for an agent I start and leave, and not
+for summarizing a notification.</p>
+</section>
+
+<section class="post-section" id="5-power">
+<p class="section-kicker">05</p>
+<h2>Power and heat</h2>
+<p>My laptop runs on wall power with a fan. A phone has a battery and no
+fan. One reviewer, S. White, measured the whole A18 Pro chip at about
+11.5 W in a GPU stress test, as reported by Wccftech. LTT Labs found
+that in a 20-minute stress test both the iPhone 17 Pro and 18 Pro
+settle at about 66 to 69% of their peak performance.</p>
+<p>Apple says its 2024 quantization was chosen to meet "memory, power,
+and performance requirements", and that a tool called Talaria picked
+the bit rate per operation using latency and power. Reading fewer bytes
+per token saves bandwidth and energy at the same time. A bigger model
+would be slower, hotter and harder on the battery, all at once.</p>
+</section>
+
+<section class="post-section" id="6-flash">
+<p class="section-kicker">06</p>
+<h2>Apple's way past the wall: weights in flash</h2>
+<p>Apple isn't standing still. Its 2023 paper "LLM in a flash" kept
+roughly half of a 7B model in DRAM and the rest in flash storage. With
+activation prediction, a sliding window over recently used neurons and
+bundled reads, it ran models up to twice the size of available DRAM, 4
+to 5 times faster than naive loading on CPU and 20 to 25 times on GPU.
+The same paper measured the M1 Max SSD at about 6.1 GB/s for large
+sequential reads and only 1.25 GB/s for small scattered ones, and noted
+that reloading from flash costs more energy than reading from DRAM.</p>
+<p>AFM 3 Core Advanced, announced in June 2026, puts that into a
+product. The full 20B model lives in flash. Apple says reading from
+flash is too slow to swap experts for every token the way a normal
+mixture-of-experts model does, so a small dense block picks a set of
+experts while it processes the prompt and re-picks them only now and
+then during generation. Shared experts stay in DRAM; routed experts are
+loaded when needed. Each use case gets a fixed number of active
+parameters, between 1 and 4B.</p>
+<p>That is the lesson from my laptop, solved at the design stage. On the
+laptop, the cliff came when data the GPU touched on every step landed in
+the slower pool. Apple's answer is to decide up front, per request,
+which weights are hot, and to leave only the cold ones in the slow
+tier.</p>
+</section>
+
+<section class="post-section" id="7-google">
+<p class="section-kicker">07</p>
+<h2>Google ended up in the same place</h2>
+<ul>
+<li><strong>Gemini Nano (2023):</strong> two versions, 1.8B and 3.25B,
+"targeting low and high memory devices", distilled from larger Gemini
+models and 4-bit quantized.</li>
+<li><strong>Gemma 4 E2B and E4B (2026):</strong> 2.3B and 4.5B effective
+parameters, 5.1B and 8B including embeddings. Per-layer embeddings are
+large lookup tables, so the parameters doing the math are far fewer than
+the total. Google says Gemma 4 is the base for the next Gemini
+Nano.</li>
+</ul>
+<p>Google's pitch for Gemma 4 on Android is "up to 4x faster" and "up to
+60% lower battery usage", not a bigger model. Two companies with
+different hardware landed on 2 to 4B active parameters and the same
+trick of making the total bigger than what's active.</p>
+</section>
+
+<section class="post-section open-questions" id="8-lora-comparison">
+<p class="section-kicker">08 · Draft placeholder</p>
+<h2>[Pending] My LoRA comparison</h2>
+<p><strong>Placeholder, not for publishing.</strong> This section waits for
+the results of my LoRA training run and its comparison data. What it
+compares, the setup and the numbers go here once the run is done.</p>
+</section>
+
+<section class="post-section" id="9-what-this-means">
+<p class="section-kicker">09</p>
+<h2>What this means if you run models locally</h2>
+<ol type="1">
+<li><strong>Do the bandwidth arithmetic first.</strong> Bandwidth
+divided by the size of the active weights gives a hard ceiling on
+generation speed. Real numbers land well below it.</li>
+<li><strong>Budget for the KV cache, not just the weights.</strong> On
+both the laptop and the phone, the context is what runs out first.</li>
+<li><strong>Know your slow tier.</strong> For a laptop GPU it is system
+RAM over PCIe; for a phone it is flash. Keep anything read on every step
+out of it.</li>
+<li><strong>Match the model to the job.</strong> A summary that must
+appear in a second and an agent that can take a minute are different
+workloads. Apple optimizes for the first; my laptop setup is built for
+the second.</li>
+</ol>
+</section>
+
+<section class="post-section open-questions" id="what-i-couldnt-pin-down">
+<p class="section-kicker">Open questions</p>
+<h2>What I couldn't pin down</h2>
+<ul>
+<li><strong>Bit widths and context for AFM 3.</strong> Apple's 2026
+post doesn't give bits per weight, memory use, context length or speed
+for either model.</li>
+<li><strong>Whether the context has grown in iOS 27.</strong> I found
+only third-party claims of a larger window, so I kept to Apple's
+documented 4,096 tokens.</li>
+<li><strong>Power on my laptop.</strong> I haven't measured what the
+RTX 2060 draws during prefill, so the power comparison here is about the
+phone only.</li>
+<li><strong>Real 3B speed on a Mac.</strong> Running the Foundation
+Models framework on my own Mac would turn some of the arithmetic above
+into measurements.</li>
+</ul>
+</section>
+
+<section class="post-section" id="sources">
+<p class="section-kicker">Sources</p>
+<h2>Sources</h2>
+<ul>
+<li>Apple: <a href="https://machinelearning.apple.com/research/introducing-apple-foundation-models" target="_blank" rel="noopener noreferrer">Introducing Apple's On-Device and Server Foundation Models</a> (2024)</li>
+<li>Apple: <a href="https://machinelearning.apple.com/research/apple-foundation-models-2025-updates" target="_blank" rel="noopener noreferrer">Updates to Apple's On-Device and Server Foundation Language Models</a> (2025)</li>
+<li>Apple: <a href="https://arxiv.org/abs/2507.13575" target="_blank" rel="noopener noreferrer">Apple Intelligence Foundation Language Models Tech Report 2025</a></li>
+<li>Apple: <a href="https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models" target="_blank" rel="noopener noreferrer">Introducing the third generation of Apple Foundation Models</a> (June 2026)</li>
+<li>Apple: <a href="https://arxiv.org/abs/2312.11514" target="_blank" rel="noopener noreferrer">LLM in a flash: Efficient Large Language Model Inference with Limited Memory</a></li>
+<li>Apple Developer: <a href="https://developer.apple.com/documentation/technotes/tn3193-managing-the-on-device-foundation-model-s-context-window" target="_blank" rel="noopener noreferrer">TN3193: Managing the on-device foundation model's context window</a></li>
+<li>MacRumors: <a href="https://www.macrumors.com/2024/06/19/apple-iphone-15-pro-requirement-apple-intelligence" target="_blank" rel="noopener noreferrer">Apple Explains iPhone 15 Pro Requirement for Apple Intelligence</a></li>
+<li>MacRumors: <a href="https://www.macrumors.com/2026/06/08/most-powerful-on-device-ai-now-requires-iphone-17-pro-or-air/" target="_blank" rel="noopener noreferrer">Apple's Most Powerful On-Device AI Now Requires iPhone 17 Pro or iPhone Air</a></li>
+<li>MacRumors: <a href="https://macrumors.com/2026/09/09/iphone-18-pro-and-pro-max-ram/" target="_blank" rel="noopener noreferrer">iPhone 18 Pro and Pro Max RAM</a></li>
+<li>Wccftech: <a href="https://wccftech.com/a19-pro-vs-a19-in-depth-specifications-differences-table" target="_blank" rel="noopener noreferrer">A19 Pro vs A19 specifications</a> (leaked spec table)</li>
+<li>Wccftech: <a href="https://wccftech.com/a18-pro-vs-a17-pro-13-percent-faster-in-gfxbench-aztec-ruins-but-higher-power-draw/" target="_blank" rel="noopener noreferrer">A18 Pro vs A17 Pro power draw</a> (measurements by S. White)</li>
+<li>LTT Labs: <a href="https://www.lttlabs.com/articles/2026/09/24/iphone-18-pro-series-test-results" target="_blank" rel="noopener noreferrer">iPhone 18 Pro series test results</a></li>
+<li>TechPowerUp: <a href="https://techpowerup.com/review/nvidia-geforce-rtx-2060-founders-edition/single-page.html" target="_blank" rel="noopener noreferrer">NVIDIA GeForce RTX 2060 Founders Edition review</a></li>
+<li>Google: <a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener noreferrer">Gemini: A Family of Highly Capable Multimodal Models</a></li>
+<li>Google: <a href="https://ai.google.dev/gemma/docs/core/model_card_4" target="_blank" rel="noopener noreferrer">Gemma 4 model card</a></li>
+<li>Android Developers Blog: <a href="https://developer.android.com/blog/posts/announcing-gemma-4-in-the-ai-core-developer-preview" target="_blank" rel="noopener noreferrer">Gemma 4 in the AICore Developer Preview</a></li>
+</ul>
+</section>
+  </article>
+
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
