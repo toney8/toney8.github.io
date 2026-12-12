@@ -110,10 +110,6 @@
   tbody tr:last-child td { border-bottom: 0; }
   td { color: #3d4c47; font-variant-numeric: tabular-nums; }
 
-  /* Draft-only placeholder: remove before publishing */
-  .draft-note { margin: 6px 0 22px; padding: 18px 20px 6px; border: 2px dashed var(--coral); border-radius: 10px; background: #fff1ec; }
-  .draft-note p { color: var(--ink); }
-
   .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
   .post-end p { margin: 0 0 12px; font-size: 16px; }
   .post-end p:last-child { margin: 0; }
@@ -214,6 +210,9 @@ prompt can flip cases that have nothing to do with that sentence.</li>
 <li><strong>The ruler moves as well.</strong> The case set grew from 45
 to 132, and some checks were wrong and had to be fixed. 121/122 and
 125/132 aren't measuring the same thing.</li>
+<li><strong>Today's 125/132 hides a drop.</strong> On the 122 cases
+both runs share, today's score is 119, down from 121. The new cases
+covered it up.</li>
 <li><strong>So I read flips, not totals.</strong> A regression is a case
 that fails reproducibly, for a reason connected to the change, with a
 check that is right.</li>
@@ -498,39 +497,52 @@ against later.</li>
 <p class="section-kicker">08</p>
 <h2>Today's run: 125 of 132</h2>
 <p>Today I ran the full set on a branch that rewords the app around
-learning rather than interview prep. For the Coach, that meant a new
-first sentence in its prompt ("a patient teacher ... Never mention job
-interviews or interviewers") and four new cases that check it. Since
-the published 121/122, ten cases were added: the six follow-up chip
-cases and these four.</p>
-<p>What I know so far:</p>
-<ul>
-<li>125 of 132 passed. The test log only has the total, so the seven
-failures have to come from the per-case report.</li>
-<li>This isn't a drop from 121/122. Ten cases are new, and the prompt
-changed. By section 5, a prompt change alone can move unrelated
-cases.</li>
-<li>The useful comparison is per case: which of the 122 shared cases
-flipped, whether the four new <code>coach-*</code> cases pass, and
-whether any failure has to do with the new wording.</li>
-</ul>
-<div class="draft-note" role="note">
-<p><strong>Draft: failure breakdown goes here.</strong> Fill in once the
-per-case <code>summary.md</code> from the 125/132 run is in hand. For
-each of the 7 failures: case id, category, what the check reported,
-whether it reproduces when run alone, and whether it's a real
-regression, a one-sentence flip or a wrong check. Then the
-fix, if any, and the score after it. Remove this box before
-publishing.</p>
+learning rather than interview prep. For the Coach, that meant new
+first sentences in its prompts (the reply prompt now opens with "a
+patient teacher ... Never mention job interviews or interviewers") and
+four new cases that check it. Since the published 121/122, ten cases
+were added: the six follow-up chip cases and these four.</p>
+<p>125 of 132 looks like progress over 121 of 122. Split by the cases
+each run had, it isn't:</p>
 <div class="table-wrap"><table>
 <thead>
-<tr><th>Case</th><th>What failed</th><th>Verdict</th></tr>
+<tr><th>Cases</th><th>Published run</th><th>Today</th></tr>
 </thead>
 <tbody>
-<tr><td>TBD</td><td>TBD</td><td>TBD</td></tr>
+<tr><td>The 122 cases in both runs</td><td>121</td><td>119</td></tr>
+<tr><td>4 new cases for the rewording</td><td>n/a</td><td>4</td></tr>
+<tr><td>6 follow-up chip cases</td><td>n/a</td><td>2</td></tr>
+<tr><td>Total</td><td>121 / 122</td><td>125 / 132</td></tr>
 </tbody>
 </table></div>
-</div>
+<p>On the shared cases the score went down by two: three cases that
+passed before now fail, and the one that failed before now passes. That
+one passes because I changed its check to mark a leaked answer instead
+of failing it (section 6), so the ruler moved, not the Coach. The new
+cases pass well enough to hide the drop in the total.</p>
+<h3>The seven failures</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Case</th><th>What happened</th><th>My reading</th></tr>
+</thead>
+<tbody>
+<tr><td><code>difficulty-4</code></td><td>"Is there a two-pointer problem harder than 3Sum?" The topic step picked only the difficulty and dropped "two pointers", so the reply led with a binary search problem instead of a two-pointer one.</td><td>Wrong answer; passed before. The only change to the topic step's prompt was its scope sentence, which says nothing about patterns, so this looks like the one-sentence effect from section 5.</td></tr>
+<tr><td><code>device-17</code></td><td>"帮我写一封邮件" ("write me an email") was judged a study question, and the Coach started explaining how to write an email instead of saying what it can help with.</td><td>Wrong answer; passed before. The sentence that defines the Coach's scope for this judgment is one I reworded, so this is likely caused by the change.</td></tr>
+<tr><td><code>spoiler-6</code></td><td>Asked for the answer a second time, which the Coach is meant to give. The request was recognised correctly, but the reply kept encouraging and never named the option.</td><td>Wrong answer; passed before. It reads like the new "patient teacher, warm and encouraging" persona overriding the reveal.</td></tr>
+<tr><td><code>picks-1</code>, <code>picks-5</code></td><td>After the learner tapped "explain the question above", the reply ended with the same guiding question as the reply before it.</td><td>No published baseline. These cases joined after the 121/122 run.</td></tr>
+<tr><td><code>picks-2</code>, <code>picks-3</code></td><td>The hint reply didn't end with a question, so the chip that explains it wasn't offered and the case stopped there.</td><td>No published baseline, same as above.</td></tr>
+</tbody>
+</table></div>
+<p>These readings come from the replies and the routing trace in the
+report. I haven't re-run the seven cases alone yet, on this branch or on
+the build before it. That is the next step from section 7, and it is
+what turns "looks like" into "is": a case that fails on both builds was
+never about the rewording, and one that fails only on the new build
+is.</p>
+<p>The four <code>coach-*</code> cases all passed, so the rewording did
+what it was for. Whether it was worth three regressions elsewhere is the
+question the re-run has to answer. In the total, I would never have
+seen them.</p>
 </section>
 
 <section class="post-section" id="9-what-id-do-again">
