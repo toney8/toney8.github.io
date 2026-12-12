@@ -212,8 +212,8 @@ advantages.</li>
 model that Apple says is not for general world knowledge, Apple
 Intelligence devices only, and, as of OS 27, no custom adapters.</li>
 <li><strong>My laptop and a phone are not like for like.</strong> The
-laptop's graphics chip alone is rated at 65 to 90 W; a whole phone chip
-was measured at about 11.5 W. The comparison shows why the phone makes
+laptop's graphics chip alone runs at an 80 W power limit; a whole phone
+chip was measured at about 11.5 W. The comparison shows why the phone makes
 different choices, not which device is better.</li>
 <li><strong>Developers have other options</strong>, each with a cost:
 Apple's Private Cloud Compute (32K context, free for small developers),
@@ -237,13 +237,16 @@ say that too.</p>
 <p class="section-kicker">Read this first</p>
 <h2>A 2019 laptop GPU against a recent phone is not a fair fight</h2>
 <p>My laptop is not new. NVIDIA announced the laptop RTX 2060, a Turing
-chip made on a 12 nm process, in January 2019. Notebookcheck reviewed the
+chip made on a 12 nm process, in January 2019. Notebookcheck reviewed an
 RTX 2060 version of this 17-inch StudioBook (sold as the H700GV, which
-it calls a near twin of the W700) in 2020, with an RTX 2060 Max-Q, 32 GB
-of RAM and a weight of 2.39 kg.</p>
-<p>Power is the bigger difference. Notebookcheck lists the RTX 2060
-Max-Q at 65 W and the full laptop RTX 2060 at 80 to 90 W, for the
-graphics chip alone, on a machine with fans and a power brick. On a
+it calls a near twin of the W700) in 2020, with 32 GB of RAM and a
+weight of 2.39 kg. That review unit had the lower-power Max-Q chip, but
+mine does not: <code>nvidia-smi</code> on my laptop reports a default
+power limit of 80 W, a maximum of 90 W and a top memory clock of 7001
+MHz, which for GDDR6 is 14 Gbps. That is the full laptop RTX 2060.</p>
+<p>Power is the bigger difference. My graphics chip alone is allowed
+80 W by default, on a machine with fans and a power brick; Notebookcheck
+lists the full laptop RTX 2060 at 80 to 90 W. On a
 phone, one reviewer measured the whole A18 Pro chip, CPU and GPU
 together, at about 11.5 W in a GPU stress test, and LTT Labs found iPhone
 17 Pro and 18 Pro settle at 66 to 69% of their peak after 20 minutes.
@@ -251,8 +254,8 @@ The laptop also gives the model 6 GB that nothing else uses; the phone
 shares its memory with everything else.</p>
 <p>So when I say my laptop runs a 9B and the phone runs a 3B, that is not
 evidence that Apple's chips are weak. By my arithmetic the laptop GPU's
-power budget is five to eight times what a whole phone chip draws at
-full load. The comparison is useful because it shows which limits change
+power limit is about seven times what a whole phone chip draws at full
+load. The comparison is useful because it shows which limits change
 when you move from one device class to the other.</p>
 </section>
 
@@ -304,18 +307,18 @@ read per token:</p>
 </tr>
 </thead>
 <tbody>
-<tr><td>My 9B IQ4_XS on a laptop RTX 2060 Max-Q</td><td>5.5 GB</td><td>About 264 GB/s</td><td>About 48 tok/s</td></tr>
+<tr><td>My 9B IQ4_XS on a laptop RTX 2060</td><td>5.5 GB</td><td>About 336 GB/s</td><td>About 61 tok/s</td></tr>
 <tr><td>The same 9B on an iPhone 17 Pro</td><td>5.5 GB</td><td>About 76 GB/s</td><td>About 14 tok/s</td></tr>
 <tr><td>Apple's 3B at 2 bits</td><td>About 0.75 GB</td><td>About 76 GB/s</td><td>About 100 tok/s</td></tr>
 </tbody>
 </table></div>
-<p>The 264 GB/s is my arithmetic from the 192-bit bus and 11 Gbps memory
-Notebookcheck lists for the RTX 2060 Max-Q; the full laptop RTX 2060, at
-14 Gbps, would be about 336 GB/s and a 61 tok/s ceiling. The 76 GB/s comes from a leaked
+<p>The 336 GB/s is my arithmetic from the 192-bit bus Notebookcheck lists
+for the laptop RTX 2060 and the 14 Gbps memory my own
+<code>nvidia-smi</code> reports. The 76 GB/s comes from a leaked
 A19 Pro spec table reported by Wccftech, since Apple doesn't publish it.
 The ceilings are my arithmetic and ignore the KV cache. On the laptop I
-measured 33 tokens per second with an empty context, about two thirds
-of the Max-Q ceiling. Apple reported 30 tokens per second for its 2024 model on an
+measured 33 tokens per second with an empty context, a little over half
+the ceiling. Apple reported 30 tokens per second for its 2024 model on an
 iPhone 15 Pro, before speculative decoding. The 3B is the size that
 keeps generation at reading speed.</p>
 </section>
@@ -334,8 +337,8 @@ of memory so the operating system stays responsive.</p>
 the model got slow. My inference is that a phone has no such pool to
 spill into; going over means pushing other apps out of memory.</p>
 <p>Power points the same way. As the section above says, a whole phone
-chip runs at around a sixth of what my laptop's graphics chip alone is
-rated for, and it throttles under sustained load (measurements by S.
+chip runs at around a seventh of what my laptop's graphics chip alone is
+allowed, and it throttles under sustained load (measurements by S.
 White, reported by Wccftech, and by LTT Labs). Apple says its 2024
 quantization was chosen to meet "memory, power, and performance
 requirements". Reading fewer bytes per token saves bandwidth and battery
@@ -535,10 +538,9 @@ found only third-party claims of a larger window, so I kept to Apple's
 documented 4,096 tokens.</li>
 <li><strong>Private Cloud Compute limits.</strong> Apple mentions a daily
 limit per user, higher with iCloud+, but gives no numbers.</li>
-<li><strong>Which RTX 2060 my laptop has.</strong> I took the Max-Q
-figures from Notebookcheck's review of the RTX 2060 StudioBook 17; I
-haven't read the power limit or memory clock off my own machine, or
-measured what it draws while running the model.</li>
+<li><strong>What my laptop GPU draws while running the model.</strong>
+I have its power limit (80 W) from <code>nvidia-smi</code>, but I haven't
+logged its actual draw during a Hermes run.</li>
 </ul>
 </section>
 
