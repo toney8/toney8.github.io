@@ -168,7 +168,7 @@
         <li><time datetime="2026-12-12">December 2026</time></li>
         <li>SwiftUI and UIKit, iOS 27</li>
         <li>Liquid Glass tab bars</li>
-        <li>About 14 min read</li>
+        <li>About 19 min read</li>
       </ul>
     </div>
   </section>
@@ -206,6 +206,12 @@ place.</strong> It aims at a hidden placeholder, not at the tab drawn in
 the bar. On the Duo, after a fold or rotation, the panel covered the
 bar. The app now finds the visible Coach tab itself and anchors the
 popover to a 1-point strip on the bar's edge.</li>
+<li><strong>The iPhone Duo was the hardest part.</strong> Three hinge
+states, two displays, a fold that splits the inner one without changing
+the window size, and rotation in every state broke nine separate
+things. All of it was built and tested in the simulator, which only
+became practical once a command-line hinge tool let my AI agent fold
+it.</li>
 <li><strong>On iPad, I gave up my custom button for a standard
 one.</strong> A glass button floating over the <code>TabView</code> lost
 many taps on a real iPad, and nothing in the simulator or UI tests
@@ -238,8 +244,7 @@ rotated to landscape also puts it on the side. The side bar shows icons
 only.</li>
 <li><strong>iPhone Duo:</strong> the foldable iPhone simulator in
 Xcode. Hinge APIs need iOS 27.1. Everything about the Duo in this post
-was tested in the simulator, with a small script that sets the hinge
-angle and rotates the device from the command line.</li>
+was tested in the simulator (section 5 covers how).</li>
 </ul>
 <p>Every detail below comes from the app's changelog, my design notes
 and the code comments in the repository. Where I'm guessing at a cause,
@@ -329,7 +334,7 @@ the selection in the binding. It still works, with a brief flash.</p>
 <p class="section-kicker">03</p>
 <h2>Where is the tab bar?</h2>
 <p>The design needs to know whether the bar is at the top, because a
-top bar handles the Coach differently (more on that in section 6). The
+top bar handles the Coach differently (more on that in section 7). The
 obvious test is <code>horizontalSizeClass</code>, and it is wrong in
 both directions:</p>
 <ul>
@@ -386,34 +391,152 @@ bar. A clear view on that strip carries the popover:</p>
         coachPanelPopover(room: anchor.panelRoom)
     }
     .position(x: rect.midX - origin.x, y: rect.midY - origin.y)</code></pre>
-<p>Then the fold. On the unfolded inner display in landscape, the panel
-spanned the crease. Folding moved it whole into the half with the tab
-bar without shrinking it, so it covered part of the bar. Now, on a
-device with a hinge and a landscape window, the panel is sized for half
-the display from the start, and the usable area is clipped at the fold
-using <code>reservedRegions(kind: .division)</code> (iOS 27.1). Portrait
-unfolded is unaffected.</p>
-<p>Two more Duo bugs came out of rotating it in the simulator:</p>
-<ul>
-<li><strong>Invisible titles.</strong> The side bar shows icons only,
-and keeps its tab titles at alpha 0. My search skipped views with alpha
-0, so after a rotation it couldn't find the Coach and fell back to the
-placeholder, and the panel covered the bar again. Now it only skips
-views that are <code>isHidden</code>.</li>
-<li><strong>Same size, other side.</strong> Turning from one landscape
-to the other keeps the window size and only swaps the left and right
-safe areas, which moves the bar to the other edge. The panel was only
-re-aimed on size changes; now it is also re-aimed when the safe area
-changes.</li>
-</ul>
-<p>I checked the final version step by step in the simulator: open on
-the outer display in portrait, rotate four times, unfold, rotate four
-times, fold to 120 degrees, rotate four times. The panel never covered
-the bar, and the arrow always pointed at the AI Coach.</p>
+<p>The anchor fixed the placeholder problem everywhere. On the iPhone
+Duo it was only the first of many fixes, which get their own
+section.</p>
 </section>
 
-<section class="post-section" id="5-a-popover-that-doesnt-get-in-the-way">
+<section class="post-section" id="5-the-iphone-duo">
 <p class="section-kicker">05</p>
+<h2>The iPhone Duo: not an iPhone, not an iPad</h2>
+<p>Most of the code in this post exists because of the iPhone Duo. It
+is the hardest layout I have adapted to. Its UI doesn't behave like
+any other iPhone's or like an iPad's. It has three hinge states, two
+displays of different sizes, a fold that splits one of them, and every
+state can be rotated. Honestly, I wished Apple had just made it an
+iPad.</p>
+
+<h3>Three states, two displays</h3>
+<p>The app reads the hinge with a <code>UIHingeInteraction</code>,
+because SwiftUI's <code>onHingeChange</code> doesn't report the
+starting state. It only reacts when the hinge opens, closes or starts
+folding, not on every angle change:</p>
+<pre class="code" data-lang="swift"><code>/// How far a device's hinge is open. Closed, iPhone Duo shows the app on
+/// its outer display.
+enum HingePosture: Equatable {
+    case closed
+    case partiallyOpen
+    case fullyOpen
+    case unknown
+}</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hinge</th>
+<th>Where the app is</th>
+<th>Coach panel</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Closed</td><td>The outer display. Rotating it moves the tab bar to an icon-only side bar.</td><td>At most half the display, whichever way up; an outside tap closes it</td></tr>
+<tr><td>Partly open</td><td>The inner display, split at the fold. The window keeps its size.</td><td>Kept inside the half the tab bar is in; stays open</td></tr>
+<tr><td>Fully open</td><td>The inner display, regular width, with a vertical side bar</td><td>Normal size in portrait, half the display in landscape; stays open</td></tr>
+</tbody>
+</table></div>
+<p>The middle row is the strange one. Folding the inner display doesn't
+change the window's size, so nothing that watches the size notices. The
+hinge posture is what tells the app to refit an open panel to its
+half.</p>
+
+<h3>Everything the Duo broke</h3>
+<p>Each of these looked fine on an iPhone and on an iPad:</p>
+<ul>
+<li><strong>The status bar moves to the side.</strong> On the outer
+display, in both orientations, and on the inner display in landscape,
+the status bar sits at the side and the top safe area is 0. The tab
+roots hide their navigation bar, so the first row of each list touched
+the top edge of the screen. A small modifier now tops the list's top
+margin up to 16 points whenever the safe area is smaller. It only looks
+at the safe area, so it fixed ordinary iPhones in landscape too.</li>
+<li><strong>Size classes lie about the bar.</strong> Unfolded, the Duo
+is regular width like an iPad, but its bar is on the side, not on top.
+That is why the app measures where the bar is (section 3).</li>
+<li><strong>The side bar isn't a <code>UITabBar</code>.</strong> It is a
+separate floating piece of glass. The tap guard had to sit on the tab
+bar controller's root view to see it (section 2), and the UI tests
+can't find it as a tab bar either: on wide windows they look up each
+tab button by its SF Symbol name.</li>
+<li><strong>The popover pointed at a placeholder.</strong> After a fold
+or rotation the panel covered the bar, almost all of it in portrait and
+half of it in landscape and on the outer display (section 4).</li>
+<li><strong>The panel spanned the crease.</strong> Unfolded in
+landscape, the panel sat across the middle of the inner display.
+Folding pushed it whole into the half with the tab bar without
+shrinking it, so it covered part of the bar. Now, on any device with a
+hinge and a landscape window, the panel is sized for half the display
+from the start, so folding has nothing left to change. The usable area
+is clipped at the fold with
+<code>reservedRegions(kind: .division)</code>, which needs iOS 27.1.
+The fold's region reads as inactive even while folded, so the app
+includes inactive regions. Portrait unfolded is unaffected.</li>
+<li><strong>The titles are invisible, not gone.</strong> The icon-only
+side bar keeps its tab titles at alpha 0. My search for the Coach tab
+skipped views with alpha 0, so after a rotation it found nothing, fell
+back to the placeholder, and the panel covered the bar again. Now it
+only skips views that are <code>isHidden</code>.</li>
+<li><strong>Same size, other side.</strong> Turning from one landscape
+to the other keeps the window size and only swaps the left and right
+safe areas, which moves the bar to the opposite edge. The panel was only
+re-aimed on size changes; now it is also re-aimed when the safe area
+changes.</li>
+<li><strong>The bar is still moving when you look.</strong> Right after
+a fold or rotation the Coach tab can't always be found, because the bar
+is mid-animation. The app tries again every 300 milliseconds, up to
+five times, and keeps the last anchor in the meantime so the panel
+doesn't jump back to the placeholder.</li>
+<li><strong>Half a screen is still too wide beside a side bar.</strong>
+On the outer display and when partly folded, the panel is capped at
+half the display. Beside a side bar, even that crowded the bar, so the
+width is also capped at 280 points there.</li>
+</ul>
+<p>Whether an outside tap closes the panel also follows the hinge. On
+the outer display the panel covers most of the screen, as on an iPhone,
+so a tap outside closes it. On the inner display, open or folded, it
+sits beside the app as on an iPad, and stays open.</p>
+
+<h3>Testing a foldable in a simulator</h3>
+<p>All of this was built and checked in Xcode's iPhone Duo simulator. I
+didn't have a real one. The simulator itself was part of the problem:
+Device Hub's support for the hinge is thin, and its hinge slider is
+hidden (you hold Option to see it). I knew of no way to fold it from a
+script, so the AI coding agent I work with couldn't fold it or see the
+result. At first I folded and rotated it by hand, took screenshots
+and gave them to the agent, one state at a time.</p>
+<p>That changed when I found <code>hinge</code>
+(<code>artemnovichkov/hinge</code> on GitHub), a small command-line tool
+that sends the same event as that hidden slider. It can set the hinge
+angle, read the posture, rotate the device and screenshot whichever
+display is active. On November 29, the day after the Coach moved into
+the tab bar, I added it to the repository as an agent skill, with notes
+on its requirements. From then on the agent could fold, rotate and
+screenshot the simulator itself, and the loop got much faster. It is
+simulator-only and relies on an undocumented protocol. A few things I
+learned using it:</p>
+<ul>
+<li>Setting the angle and switching the display are separate. The
+display takes 1 to 2.5 seconds to follow, and in-between angles depend
+on the path the hinge took.</li>
+<li>Sometimes the simulator stops following the hinge while still
+reporting new angles. Only a shutdown and boot fixes it, so always
+check which display is active instead of assuming.</li>
+<li>Plain <code>simctl io … screenshot</code> fails on a foldable
+unless you name the display.</li>
+<li>Rotation only sticks when it comes through Device Hub's own event;
+<code>devicectl</code> reports success and is reverted.</li>
+<li>With the app in front, opening the inner display crashed the
+simulator's SpringBoard. The app's process didn't crash, and its
+configuration checks out (launch screen, all four iPad orientations,
+no <code>UIRequiresFullScreen</code>, a standard
+<code>WindowGroup</code>).</li>
+</ul>
+<p>The final check was one long sequence: open on the outer display in
+portrait, rotate four times, unfold, rotate four times, fold to 120
+degrees, rotate four times. After every step the panel stayed clear of
+the bar and its arrow pointed at the AI Coach.</p>
+</section>
+
+<section class="post-section" id="6-a-popover-that-doesnt-get-in-the-way">
+<p class="section-kicker">06</p>
 <h2>A popover that doesn't get in the way</h2>
 <p>A UIKit popover swallows the first tap outside it to close itself.
 With the Coach open next to the code editor, pressing Run took two
@@ -431,8 +554,8 @@ on the Duo's outer display, it covers most of the screen, so the same
 tap reaches the app and also closes the panel.</p>
 </section>
 
-<section class="post-section" id="6-ipad-giving-up-the-custom-button">
-<p class="section-kicker">06</p>
+<section class="post-section" id="7-ipad-giving-up-the-custom-button">
+<p class="section-kicker">07</p>
 <h2>iPad: giving up the custom button</h2>
 <p>The top tab bar on iPad had its own problem. Any item in it, even one
 that is never selected, plays the bar's press animation: the selection
@@ -488,8 +611,8 @@ they're empty unless an accessibility feature is on.</li>
 </ul>
 </section>
 
-<section class="post-section" id="7-the-apple-bug">
-<p class="section-kicker">07</p>
+<section class="post-section" id="8-the-apple-bug">
+<p class="section-kicker">08</p>
 <h2>The Apple bug: a hover highlight that misses the icon</h2>
 <p>With a mouse or trackpad on iPad, hovering over a bar button lights
 up a highlight. The system draws that highlight
@@ -532,8 +655,8 @@ the same feature now has two icons depending on the device. That was
 the price of a highlight that sits where the glass is.</p>
 </section>
 
-<section class="post-section" id="8-where-it-ended-up">
-<p class="section-kicker">08</p>
+<section class="post-section" id="9-where-it-ended-up">
+<p class="section-kicker">09</p>
 <h2>Where it ended up</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -585,10 +708,8 @@ it's a system bug.</li>
 don't know yet, so I don't know when the sparkles icon can come back on
 iPad.</li>
 <li><strong>A real foldable.</strong> All of the Duo work was done in
-the simulator. In the simulator, opening the inner display with the
-app in front crashed SpringBoard, though the app process didn't
-crash. I haven't yet checked whether that happens with another app in
-front.</li>
+the simulator, and I haven't yet checked whether the SpringBoard crash
+from section 5 also happens with another app in front.</li>
 <li><strong>How long the view-hierarchy lookups last.</strong> They rely
 on a <code>UITabBarController</code> under the <code>TabView</code> and
 on how the system lays out its bars. A future iOS could change
