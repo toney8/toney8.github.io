@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<title>Why Apple runs a 3B model when my 6 GB laptop GPU runs a 9B | Toney</title>
-<meta name="description" content="Apple's on-device model has stayed near 3B for three years. What Apple has published on bandwidth, shared memory, a 4K context, power and weights in flash, compared with a 9B agent model measured on an RTX 2060.">
+<title>The best AI is the one with you: why Apple's on-device model stays at 3B | Toney</title>
+<meta name="description" content="Why Apple keeps its on-device model near 3B, whether that means Apple is far behind, and what an app developer can use for better results, with DSA 75 as the case and a 9B laptop setup for comparison.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Why Apple runs a 3B model when my 6 GB laptop GPU runs a 9B">
-<meta property="og:description" content="Why Apple's on-device model stays near 3B: bandwidth, shared memory, a 4K context and power, compared with a 9B agent model on a 6 GB laptop GPU.">
+<meta property="og:title" content="The best AI is the one with you: why Apple's on-device model stays at 3B">
+<meta property="og:description" content="Why Apple's on-device model stays near 3B, whether Apple is behind, and the options for app developers who want better results.">
 <meta property="og:url" content="https://toney.pro/notes/apple-on-device-models.html">
 <meta property="article:published_time" content="2026-12-12">
 <meta name="twitter:card" content="summary">
@@ -162,13 +162,13 @@
   <section class="post-hero" aria-labelledby="post-title">
     <div class="post-hero-inner">
       <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
-      <h1 id="post-title">Why Apple runs a 3B model</h1>
-      <p class="post-subtitle">When my 6 GB laptop GPU runs a 9B: bandwidth, shared memory and a 4K context</p>
+      <h1 id="post-title">The best AI is the one with you</h1>
+      <p class="post-subtitle">Why Apple keeps its on-device model at 3B, whether that means Apple is behind, and what an app developer can use instead</p>
       <ul class="post-meta" aria-label="Article details">
         <li><time datetime="2026-12-12">December 2026</time></li>
         <li>Apple Foundation Models</li>
         <li>On-device LLMs</li>
-        <li>About 9 min read</li>
+        <li>About 12 min read</li>
       </ul>
     </div>
   </section>
@@ -177,38 +177,47 @@
   <article class="post-body">
     <div class="post-intro">
 <p>In my <a href="9b-model-on-6gb-gpu.html">last note</a> I ran Qwen 3.5
-9B on a laptop RTX 2060 with 6 GB of VRAM, with a 53,248-token context
-for the Hermes agent. An iPhone 17 Pro has 12 GB of memory, twice that.
-Yet Apple's on-device model has stayed at about 3 billion parameters
-for three years. So why is Apple so conservative, if memory isn't the
-limit? This note goes through what Apple has published, and compares it
-with what I measured on the laptop. My short answer: memory size is the
-least of Apple's problems. Bandwidth, sharing memory with the rest of
-the phone, power, and latency are what keep the model small.</p>
+9B on an Asus StudioBook W700, a 17-inch mobile workstation from the
+2019 to 2020 generation with a laptop RTX 2060 and 6 GB of VRAM, with a
+53,248-token context for the Hermes agent. An iPhone 17 Pro has 12 GB of memory. Yet Apple's
+on-device model has stayed at about 3 billion parameters for three
+years. That made me ask two questions. Is Apple far behind everyone
+else? Or is a small model that is always on the phone the way LLMs
+become part of the phone itself?</p>
+<p>Photographers say the best camera is the one you have with you. My
+thesis for this note is that in the AI era, the best AI may be the model
+that is always with you. Below I check that thesis against what Apple
+has published, against my laptop numbers, and against my own app,
+DSA 75, which has an AI coach.</p>
     </div>
 
 <section class="post-section tldr" id="tldr">
 <p class="section-kicker">Summary</p>
 <h2>TL;DR</h2>
 <ul>
-<li><strong>Apple kept the size and squeezed the bits.</strong> The
-dense on-device model has been about 3B since 2024. What changed is
-compression: from an average of 3.7 bits per weight in 2024 to 2 bits
-in 2025, plus an 8-bit KV cache.</li>
-<li><strong>Apple names bandwidth as the reason.</strong> Generation
-reads every active weight for every token. A leaked spec sheet puts the
-iPhone 17 Pro at about 76 GB/s of memory bandwidth, roughly a quarter
-of a desktop RTX 2060. By that arithmetic my 9B would top out around
-14 tokens per second on the phone.</li>
-<li><strong>Developers get a 4,096-token context on device.</strong>
-Hermes's first request alone is 47,305 tokens. The KV cache is the
-wall on both devices; Apple hits it much earlier.</li>
-<li><strong>Apple's way past the wall is flash, not DRAM.</strong> Its
-2026 model, AFM 3 Core Advanced, has 20B parameters stored in flash and
-loads only 1 to 4B of them per request.</li>
-<li><strong>Google is in the same place.</strong> Gemini Nano was 1.8B
-and 3.25B, and Gemma 4's on-device models have 2.3B and 4.5B effective
-parameters.</li>
+<li><strong>The small size is a choice forced by the phone, not by
+memory size.</strong> Bandwidth, memory shared with the rest of the
+phone, power and latency keep the resident model near 3B. Apple itself
+named bandwidth as the reason.</li>
+<li><strong>Within its class, Apple isn't far behind.</strong> Apple's
+own human evaluations put its on-device model ahead of Qwen-2.5-3B and
+level with Qwen-3-4B and Gemma-3-4B in English. Google's on-device
+models are in the same 2 to 4B range. The big gap is with cloud models,
+which is a different category.</li>
+<li><strong>The thesis mostly holds.</strong> The model is already on
+the device, costs the developer nothing, works offline, keeps data on
+the phone and answers in seconds. For an app like DSA 75 those are real
+advantages.</li>
+<li><strong>The limits still bite.</strong> A 4,096-token context, a
+model that Apple says is not for general world knowledge, Apple
+Intelligence devices only, and, as of OS 27, no custom adapters.</li>
+<li><strong>My laptop and a phone are not like for like.</strong> The
+laptop's graphics chip alone is rated at 65 to 90 W; a whole phone chip
+was measured at about 11.5 W. The comparison shows why the phone makes
+different choices, not which device is better.</li>
+<li><strong>Developers have other options</strong>, each with a cost:
+Apple's Private Cloud Compute (32K context, free for small developers),
+cloud APIs, a bundled open model, and Gemini Nano on Android.</li>
 </ul>
 </section>
 
@@ -216,11 +225,35 @@ parameters.</li>
 <p class="section-kicker">Context</p>
 <h2>What this is based on</h2>
 <p>Apple's figures come from its machine learning research posts, its
-2025 tech report and its developer documentation, all linked at the
-end. Apple does not publish iPhone memory or memory bandwidth, so those
-come from third parties, and I say so where I use them. My laptop
-numbers come from the LM Studio logs in the previous note. Where a number
-is my own arithmetic or a cause is my inference, I say that too.</p>
+2025 tech report, its developer documentation and WWDC sessions, all
+linked at the end. Apple does not publish iPhone memory or memory
+bandwidth, so those come from third parties, and I say so where I use
+them. My laptop numbers come from the LM Studio logs in the previous
+note. Where a number is my own arithmetic or a cause is my inference, I
+say that too.</p>
+</section>
+
+<section class="post-section" id="not-like-for-like">
+<p class="section-kicker">Read this first</p>
+<h2>A 2019 laptop GPU against a recent phone is not a fair fight</h2>
+<p>My laptop is not new. NVIDIA announced the laptop RTX 2060, a Turing
+chip made on a 12 nm process, in January 2019. Notebookcheck reviewed the
+RTX 2060 version of this 17-inch StudioBook (sold as the H700GV, which
+it calls a near twin of the W700) in 2020, with an RTX 2060 Max-Q, 32 GB
+of RAM and a weight of 2.39 kg.</p>
+<p>Power is the bigger difference. Notebookcheck lists the RTX 2060
+Max-Q at 65 W and the full laptop RTX 2060 at 80 to 90 W, for the
+graphics chip alone, on a machine with fans and a power brick. On a
+phone, one reviewer measured the whole A18 Pro chip, CPU and GPU
+together, at about 11.5 W in a GPU stress test, and LTT Labs found iPhone
+17 Pro and 18 Pro settle at 66 to 69% of their peak after 20 minutes.
+The laptop also gives the model 6 GB that nothing else uses; the phone
+shares its memory with everything else.</p>
+<p>So when I say my laptop runs a 9B and the phone runs a 3B, that is not
+evidence that Apple's chips are weak. By my arithmetic the laptop GPU's
+power budget is five to eight times what a whole phone chip draws at
+full load. The comparison is useful because it shows which limits change
+when you move from one device class to the other.</p>
 </section>
 
 <section class="post-section" id="1-what-apple-ships">
@@ -246,24 +279,21 @@ is my own arithmetic or a cause is my inference, I say that too.</p>
 <p>Every year Apple spent its effort on making the same 3B cheaper, not
 bigger. The 2025 tech report shows the price it was willing to pay:
 going from 16 bits to 2 bits per weight dropped MMLU from 67.8 to 64.4
-and IFEval from 85.1 to 82.3, and Apple added adapters to win some of
-that back.</p>
-<p>By my arithmetic, 3B at 2 bits is about 0.75 GB of weights, and
-about 1.4 GB at 3.7 bits. My 9B at IQ4_XS is 5.5 GB. Apple's resident
-model is four to seven times smaller.</p>
+and IFEval from 85.1 to 82.3. By my arithmetic, 3B at 2 bits is about
+0.75 GB of weights. My 9B at IQ4_XS is 5.5 GB.</p>
 </section>
 
 <section class="post-section" id="2-bandwidth">
 <p class="section-kicker">02</p>
-<h2>Bandwidth: the reason Apple gave</h2>
+<h2>Why it stays small: bandwidth</h2>
 <p>When Apple limited Apple Intelligence to the iPhone 15 Pro in 2024,
 John Giannandrea explained it as "a combination of bandwidth in the
 device, it's the size of the Apple Neural Engine". Older phones could
 run the models in theory, he said, but "it would be so slow that it
 would not be useful".</p>
-<p>That matches the laptop. Generating one token means reading every
-active weight once, so tokens per second can't exceed memory bandwidth
-divided by the bytes read per token:</p>
+<p>Generating one token means reading every active weight once, so
+tokens per second can't exceed memory bandwidth divided by the bytes
+read per token:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -274,156 +304,223 @@ divided by the bytes read per token:</p>
 </tr>
 </thead>
 <tbody>
-<tr><td>My 9B IQ4_XS on an RTX 2060</td><td>5.5 GB</td><td>336 GB/s</td><td>About 61 tok/s</td></tr>
+<tr><td>My 9B IQ4_XS on a laptop RTX 2060 Max-Q</td><td>5.5 GB</td><td>About 264 GB/s</td><td>About 48 tok/s</td></tr>
 <tr><td>The same 9B on an iPhone 17 Pro</td><td>5.5 GB</td><td>About 76 GB/s</td><td>About 14 tok/s</td></tr>
 <tr><td>Apple's 3B at 2 bits</td><td>About 0.75 GB</td><td>About 76 GB/s</td><td>About 100 tok/s</td></tr>
 </tbody>
 </table></div>
-<p>The 336 GB/s is the desktop RTX 2060 as reviewed by TechPowerUp; the
-laptop chip may be clocked differently. The 76 GB/s comes from a leaked
-A19 Pro spec table (LPDDR5X at 9,600 MT/s) reported by Wccftech, since
-Apple doesn't publish it. The ceilings are my arithmetic and ignore the
-KV cache, which only makes things worse.</p>
-<p>On the laptop I measured 33 tokens per second with an empty context,
-about half the ceiling. If the phone got the same fraction, the 9B would
-generate around 7 tokens per second, and slower again as the context
-filled. Apple reported 30 tokens per second for its 2024 model on an
+<p>The 264 GB/s is my arithmetic from the 192-bit bus and 11 Gbps memory
+Notebookcheck lists for the RTX 2060 Max-Q; the full laptop RTX 2060, at
+14 Gbps, would be about 336 GB/s and a 61 tok/s ceiling. The 76 GB/s comes from a leaked
+A19 Pro spec table reported by Wccftech, since Apple doesn't publish it.
+The ceilings are my arithmetic and ignore the KV cache. On the laptop I
+measured 33 tokens per second with an empty context, about two thirds
+of the Max-Q ceiling. Apple reported 30 tokens per second for its 2024 model on an
 iPhone 15 Pro, before speculative decoding. The 3B is the size that
 keeps generation at reading speed.</p>
 </section>
 
-<section class="post-section" id="3-shared-memory">
+<section class="post-section" id="3-shared-memory-and-power">
 <p class="section-kicker">03</p>
-<h2>Memory the model has to share</h2>
+<h2>A guest in shared memory, on a battery</h2>
 <p>On the laptop the model has 6 GB of VRAM to itself. On a phone, the
 same pool holds iOS, the app in front of you and the camera. Apple
 Intelligence has needed at least 8 GB of RAM from the start. In 2026,
-the most capable on-device model in iOS 27 needs an iPhone 17 Pro, 17
-Pro Max or iPhone Air, and iPads and Macs with at least 12 GB of
-unified memory, according to MacRumors. MacRumors found 12 GB in Xcode
-for the iPhone 18 Pro as well. Apple doesn't list RAM itself.</p>
-<p>Apple's 2024 post hints at the pressure: adapters are "dynamically
-loaded, temporarily cached in memory, and swapped" so the model doesn't
-hurt the responsiveness of the operating system. The model is a guest in
-someone else's memory.</p>
-<p>This is where my laptop result doesn't carry over. On Windows, when
-VRAM ran out, the driver spilled into system RAM and the model got
-slow. On a phone there is no slower pool to spill into; going over
-means pushing other apps out of memory. My inference is that this is why
-Apple compresses the KV cache as hard as the weights.</p>
+MacRumors reported that the most capable on-device model in iOS 27 needs
+an iPhone 17 Pro, 17 Pro Max or iPhone Air, or an iPad or Mac with at
+least 12 GB. Apple's 2024 post says its adapters are swapped in and out
+of memory so the operating system stays responsive.</p>
+<p>On Windows, when VRAM ran out, the driver spilled into system RAM and
+the model got slow. My inference is that a phone has no such pool to
+spill into; going over means pushing other apps out of memory.</p>
+<p>Power points the same way. As the section above says, a whole phone
+chip runs at around a sixth of what my laptop's graphics chip alone is
+rated for, and it throttles under sustained load (measurements by S.
+White, reported by Wccftech, and by LTT Labs). Apple says its 2024
+quantization was chosen to meet "memory, power, and performance
+requirements". Reading fewer bytes per token saves bandwidth and battery
+at the same time.</p>
 </section>
 
 <section class="post-section" id="4-context">
 <p class="section-kicker">04</p>
 <h2>Context: 4K on the phone, 47K for my agent</h2>
-<p>The biggest gap isn't model size. Apple's technote TN3193 says the
-on-device model "has a context window of 4096 tokens per language model
-session", counting instructions, prompts, tool definitions and the
-model's own output. Its reason: "An on-device LLM running on your iPhone
-needs a relatively small context window to run efficiently."</p>
-<p>Hermes's first request was 47,305 tokens, mostly its system prompt and
-tool definitions. That is more than eleven times Apple's limit. An agent
-like Hermes simply doesn't fit on Apple's on-device model; the technote
-instead suggests splitting work across sessions, asking for shorter
-output and giving the model three to five tools at most.</p>
-<p>It is the same wall I hit. On the laptop the weights fitted easily;
-the KV cache for a long context is what pushed past 6 GB, and past
-53,248 tokens the speed collapsed. Apple attacks the same cost three
-ways at once: an 8-bit KV cache, a second block that reuses the first
-block's cache (37.5% less KV memory and about 37.5% faster time to
-first token, per the tech report), and a short context.</p>
-<p>Latency points the same way. Apple's 2024 figure is about 0.6 ms per
-prompt token on an iPhone 15 Pro, which works out to roughly 2.5
-seconds for a full 4K prompt. My laptop took about 68 seconds for the
-47K Hermes request. That's fine for an agent I start and leave, and not
-for summarizing a notification.</p>
+<p>Apple's technote TN3193 says the on-device model "has a context
+window of 4096 tokens per language model session", counting
+instructions, prompts, tool definitions and the model's own output. Its
+reason: "An on-device LLM running on your iPhone needs a relatively
+small context window to run efficiently."</p>
+<p>Hermes's first request was 47,305 tokens, more than eleven times
+that. It is the same wall I hit on the laptop: the weights fitted, and
+the KV cache for a long context pushed past 6 GB. Apple attacks the same
+cost with an 8-bit KV cache, a second block that reuses the first
+block's cache (37.5% less KV memory and about 37.5% faster time to first
+token, per the tech report), and a short context.</p>
+<p>The short context buys latency. Apple's 2024 figure is about 0.6 ms
+per prompt token on an iPhone 15 Pro, roughly 2.5 seconds for a full 4K
+prompt by my arithmetic. My laptop took about 68 seconds for the 47K
+Hermes request. That's fine for an agent I start and leave, and not for
+anything a user is waiting on.</p>
 </section>
 
-<section class="post-section" id="5-power">
+<section class="post-section" id="5-flash">
 <p class="section-kicker">05</p>
-<h2>Power and heat</h2>
-<p>My laptop runs on wall power with a fan. A phone has a battery and no
-fan. One reviewer, S. White, measured the whole A18 Pro chip at about
-11.5 W in a GPU stress test, as reported by Wccftech. LTT Labs found
-that in a 20-minute stress test both the iPhone 17 Pro and 18 Pro
-settle at about 66 to 69% of their peak performance.</p>
-<p>Apple says its 2024 quantization was chosen to meet "memory, power,
-and performance requirements", and that a tool called Talaria picked
-the bit rate per operation using latency and power. Reading fewer bytes
-per token saves bandwidth and energy at the same time. A bigger model
-would be slower, hotter and harder on the battery, all at once.</p>
-</section>
-
-<section class="post-section" id="6-flash">
-<p class="section-kicker">06</p>
 <h2>Apple's way past the wall: weights in flash</h2>
-<p>Apple isn't standing still. Its 2023 paper "LLM in a flash" kept
-roughly half of a 7B model in DRAM and the rest in flash storage. With
-activation prediction, a sliding window over recently used neurons and
-bundled reads, it ran models up to twice the size of available DRAM, 4
-to 5 times faster than naive loading on CPU and 20 to 25 times on GPU.
-The same paper measured the M1 Max SSD at about 6.1 GB/s for large
-sequential reads and only 1.25 GB/s for small scattered ones, and noted
-that reloading from flash costs more energy than reading from DRAM.</p>
-<p>AFM 3 Core Advanced, announced in June 2026, puts that into a
-product. The full 20B model lives in flash. Apple says reading from
-flash is too slow to swap experts for every token the way a normal
-mixture-of-experts model does, so a small dense block picks a set of
-experts while it processes the prompt and re-picks them only now and
-then during generation. Shared experts stay in DRAM; routed experts are
-loaded when needed. Each use case gets a fixed number of active
-parameters, between 1 and 4B.</p>
-<p>That is the lesson from my laptop, solved at the design stage. On the
-laptop, the cliff came when data the GPU touched on every step landed in
-the slower pool. Apple's answer is to decide up front, per request,
-which weights are hot, and to leave only the cold ones in the slow
-tier.</p>
+<p>Apple's 2023 paper "LLM in a flash" kept about half of a 7B model in
+DRAM and the rest in flash storage, and ran models up to twice the size
+of available DRAM. AFM 3 Core Advanced, announced in June 2026, puts
+that into a product. The full 20B model lives in flash. Apple says flash
+is too slow to swap experts for every token, so a small dense block
+picks a set of experts while it reads the prompt and re-picks them only
+now and then. Each use case gets a fixed size between 1 and 4B active
+parameters.</p>
+<p>That is my laptop lesson, solved at the design stage. On the laptop,
+the cliff came when data the GPU touched on every step landed in the
+slower pool. Apple decides up front which weights are hot, and leaves
+only the cold ones in the slow tier.</p>
 </section>
 
-<section class="post-section" id="7-google">
-<p class="section-kicker">07</p>
-<h2>Google ended up in the same place</h2>
+<section class="post-section" id="6-is-apple-behind">
+<p class="section-kicker">06</p>
+<h2>Is Apple far behind?</h2>
+<p>It depends on what you compare it with.</p>
 <ul>
-<li><strong>Gemini Nano (2023):</strong> two versions, 1.8B and 3.25B,
-"targeting low and high memory devices", distilled from larger Gemini
-models and 4-bit quantized.</li>
-<li><strong>Gemma 4 E2B and E4B (2026):</strong> 2.3B and 4.5B effective
-parameters, 5.1B and 8B including embeddings. Per-layer embeddings are
-large lookup tables, so the parameters doing the math are far fewer than
-the total. Google says Gemma 4 is the base for the next Gemini
-Nano.</li>
+<li><strong>Against other small models, no.</strong> In Apple's 2025
+human evaluations, its on-device model "performs favorably against the
+slightly larger Qwen-2.5-3B across all languages" and "is competitive
+against the larger Qwen-3-4B and Gemma-3-4B in English". These are
+Apple's own evaluations, so treat them with care.</li>
+<li><strong>Against other phone makers, no.</strong> Google's Gemini
+Nano was 1.8B and 3.25B, 4-bit quantized. Gemma 4 E2B and E4B, the base
+for the next Gemini Nano, have 2.3B and 4.5B effective parameters.
+Google's pitch for Gemma 4 on Android is "up to 4x faster" and "up to
+60% lower battery usage", not a bigger model.</li>
+<li><strong>Against frontier cloud models, yes, by a wide
+margin.</strong> Apple says plainly that the on-device model is "not
+designed to be a chatbot for general world knowledge". No 3B model is a
+replacement for a large cloud model.</li>
 </ul>
-<p>Google's pitch for Gemma 4 on Android is "up to 4x faster" and "up to
-60% lower battery usage", not a bigger model. Two companies with
-different hardware landed on 2 to 4B active parameters and the same
-trick of making the total bigger than what's active.</p>
+<p>Apple's answer to that last gap is not a bigger phone model. It is
+routing. In 2026 the Foundation Models framework can call Apple's own
+Private Cloud Compute model, which Apple describes as "a much bigger
+model than the on-device models" with a 32,000-token context and
+reasoning, and it can also call cloud models such as Claude and Gemini
+through the same API. My reading is that Apple treats the on-device
+model as the always-there first layer and the cloud as the
+escalation.</p>
 </section>
 
-<section class="post-section open-questions" id="8-lora-comparison">
-<p class="section-kicker">08 · Draft placeholder</p>
+<section class="post-section" id="7-the-best-ai">
+<p class="section-kicker">07</p>
+<h2>The best AI is the one with you</h2>
+<p>Here is where my thesis holds, and where it doesn't.</p>
+<h3>Where it holds</h3>
+<ul>
+<li><strong>Availability:</strong> the model ships with the OS. An app
+doesn't download weights; on a supported device it is just there.</li>
+<li><strong>Privacy and confidentiality:</strong> on-device inference
+means the prompt, the user's data and the answer never leave the
+phone.</li>
+<li><strong>Offline:</strong> it works on a plane or in a subway, with
+no API key, account or network.</li>
+<li><strong>Latency:</strong> a few seconds for a full prompt, with no
+network round trip.</li>
+<li><strong>Cost:</strong> Apple describes on-device inference as "free
+of cost" for developers. There is no per-token bill that grows with
+users.</li>
+</ul>
+<h3>Where it bites</h3>
+<ul>
+<li><strong>4,096 tokens per session.</strong> Long documents, long
+chats and agents with many tools don't fit. Apple's technote suggests
+splitting work across sessions and giving the model three to five
+tools at most.</li>
+<li><strong>3B of knowledge.</strong> It is good at tasks over text you
+give it, not at knowing things.</li>
+<li><strong>Not every iPhone.</strong> Only Apple Intelligence devices
+run it, and only 12 GB devices run the most capable model.</li>
+<li><strong>No custom adapters from OS 27.</strong> On OS 26, Apple
+offered an adapter training toolkit: about 160 MB per adapter, retrained
+for every new base model version. Apple's toolkit page says version
+26.0.0 is the last release and is not compatible with OS 27, and an Apple
+staff reply in the developer forums says "we're no longer supporting
+adapters as of OS 27".</li>
+</ul>
+</section>
+
+<section class="post-section" id="8-options">
+<p class="section-kicker">08</p>
+<h2>If you want better results: the options</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What you get</th>
+<th>What it costs you</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Apple on-device model</td><td>Free, offline, private, already installed</td><td>4K context, 3B, Apple Intelligence devices only</td></tr>
+<tr><td>Apple model plus a custom adapter</td><td>Behaviour tuned to your task</td><td>OS 26 only; about 160 MB per adapter; retrain for each model version; entitlement needed</td></tr>
+<tr><td>Apple Private Cloud Compute</td><td>Much bigger model, 32K context, reasoning, no API keys; Apple says prompts are never stored</td><td>Needs a network; entitlement; free only for small developers (Small Business Program, under 2 million first-time downloads); daily limits per user</td></tr>
+<tr><td>Cloud APIs (Claude, Gemini and others)</td><td>Frontier quality, long context</td><td>Per-token bills, network, user data leaves the device</td></tr>
+<tr><td>An open model bundled in the app</td><td>Your choice of model, your own LoRA, any iPhone with enough memory</td><td>App size, memory and battery are yours to manage, and you inherit the bandwidth limits in section 02</td></tr>
+<tr><td>Gemini Nano on Android (ML Kit Prompt API)</td><td>Google's on-device model, offline</td><td>Alpha as of October 2025, best on Pixel 10; a separate code path</td></tr>
+</tbody>
+</table></div>
+<p>The framework blurs the lines: the same Swift API can now talk to the
+on-device model, Private Cloud Compute or a cloud provider. My inference
+is that the practical design is to start on device and escalate only
+the requests that need more.</p>
+</section>
+
+<section class="post-section" id="9-dsa-75">
+<p class="section-kicker">09</p>
+<h2>The case I care about: DSA 75</h2>
+<p><a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>
+is my iOS app for learning data structures and algorithms through 75
+problems, with an on-device AI coach that asks Socratic questions
+instead of handing out answers. It is close to the ideal workload for
+Apple's model:</p>
+<ul>
+<li><strong>Short, bounded context.</strong> One problem, the user's
+Python code and a short exchange fit within 4K far more easily than an
+agent's 47K.</li>
+<li><strong>Offline and private.</strong> Learners can practise on the
+train, and their code and mistakes stay on their phone.</li>
+<li><strong>No per-user bill.</strong> A free coach for every user
+would be expensive on a cloud API.</li>
+<li><strong>Instant.</strong> A hint has to appear while the learner is
+still thinking about the problem.</li>
+</ul>
+<p>The limits are real too. The coach only runs on Apple Intelligence
+devices. A long debugging conversation will run into 4K. And the
+obvious way to make a 3B model a better tutor, a custom adapter, is
+closed from OS 27. That leaves prompting, splitting sessions, Private
+Cloud Compute for the harder questions, or a bundled open model I can
+fine-tune myself.</p>
+</section>
+
+<section class="post-section open-questions" id="10-lora-comparison">
+<p class="section-kicker">10 · Draft placeholder</p>
 <h2>[Pending] My LoRA comparison</h2>
 <p><strong>Placeholder, not for publishing.</strong> This section waits for
 the results of my LoRA training run and its comparison data. What it
 compares, the setup and the numbers go here once the run is done.</p>
 </section>
 
-<section class="post-section" id="9-what-this-means">
-<p class="section-kicker">09</p>
-<h2>What this means if you run models locally</h2>
-<ol type="1">
-<li><strong>Do the bandwidth arithmetic first.</strong> Bandwidth
-divided by the size of the active weights gives a hard ceiling on
-generation speed. Real numbers land well below it.</li>
-<li><strong>Budget for the KV cache, not just the weights.</strong> On
-both the laptop and the phone, the context is what runs out first.</li>
-<li><strong>Know your slow tier.</strong> For a laptop GPU it is system
-RAM over PCIe; for a phone it is flash. Keep anything read on every step
-out of it.</li>
-<li><strong>Match the model to the job.</strong> A summary that must
-appear in a second and an agent that can take a minute are different
-workloads. Apple optimizes for the first; my laptop setup is built for
-the second.</li>
-</ol>
+<section class="post-section" id="11-conclusion">
+<p class="section-kicker">11</p>
+<h2>So: behind, or the bottom layer?</h2>
+<p>Both, depending on the question. As a model, Apple's on-device 3B is
+level with other small models and far from the cloud. As a design, it
+is the most complete version of "always with you" I know of: shipped
+with the OS, free, offline and private, with a bigger model one API call
+away. The cost is a hard ceiling on context and depth, and less room to
+customize than before.</p>
+<p>For a learning app like DSA 75, I think the always-with-you model is
+the right default. For an agent like Hermes, it isn't, and my laptop is
+still the better place to run it.</p>
 </section>
 
 <section class="post-section open-questions" id="what-i-couldnt-pin-down">
@@ -433,15 +530,15 @@ the second.</li>
 <li><strong>Bit widths and context for AFM 3.</strong> Apple's 2026
 post doesn't give bits per weight, memory use, context length or speed
 for either model.</li>
-<li><strong>Whether the context has grown in iOS 27.</strong> I found
-only third-party claims of a larger window, so I kept to Apple's
+<li><strong>Whether the on-device context has grown in iOS 27.</strong> I
+found only third-party claims of a larger window, so I kept to Apple's
 documented 4,096 tokens.</li>
-<li><strong>Power on my laptop.</strong> I haven't measured what the
-RTX 2060 draws during prefill, so the power comparison here is about the
-phone only.</li>
-<li><strong>Real 3B speed on a Mac.</strong> Running the Foundation
-Models framework on my own Mac would turn some of the arithmetic above
-into measurements.</li>
+<li><strong>Private Cloud Compute limits.</strong> Apple mentions a daily
+limit per user, higher with iCloud+, but gives no numbers.</li>
+<li><strong>Which RTX 2060 my laptop has.</strong> I took the Max-Q
+figures from Notebookcheck's review of the RTX 2060 StudioBook 17; I
+haven't read the power limit or memory clock off my own machine, or
+measured what it draws while running the model.</li>
 </ul>
 </section>
 
@@ -455,16 +552,22 @@ into measurements.</li>
 <li>Apple: <a href="https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models" target="_blank" rel="noopener noreferrer">Introducing the third generation of Apple Foundation Models</a> (June 2026)</li>
 <li>Apple: <a href="https://arxiv.org/abs/2312.11514" target="_blank" rel="noopener noreferrer">LLM in a flash: Efficient Large Language Model Inference with Limited Memory</a></li>
 <li>Apple Developer: <a href="https://developer.apple.com/documentation/technotes/tn3193-managing-the-on-device-foundation-model-s-context-window" target="_blank" rel="noopener noreferrer">TN3193: Managing the on-device foundation model's context window</a></li>
+<li>Apple Developer: <a href="https://developer.apple.com/videos/play/wwdc2026/241/" target="_blank" rel="noopener noreferrer">What's new in the Foundation Models framework</a> (WWDC26)</li>
+<li>Apple Developer: <a href="https://developer.apple.com/wwdc26/guides/apple-intelligence/" target="_blank" rel="noopener noreferrer">WWDC26 Apple Intelligence guide</a></li>
+<li>Apple Developer: <a href="https://developer.apple.com/apple-intelligence/foundation-models-adapter" target="_blank" rel="noopener noreferrer">Get started with Foundation Models adapter training</a></li>
+<li>Apple Developer Forums: <a href="https://developer.apple.com/forums/thread/831314" target="_blank" rel="noopener noreferrer">Adapter Training Toolkit: updated version for OS 27?</a></li>
 <li>MacRumors: <a href="https://www.macrumors.com/2024/06/19/apple-iphone-15-pro-requirement-apple-intelligence" target="_blank" rel="noopener noreferrer">Apple Explains iPhone 15 Pro Requirement for Apple Intelligence</a></li>
 <li>MacRumors: <a href="https://www.macrumors.com/2026/06/08/most-powerful-on-device-ai-now-requires-iphone-17-pro-or-air/" target="_blank" rel="noopener noreferrer">Apple's Most Powerful On-Device AI Now Requires iPhone 17 Pro or iPhone Air</a></li>
-<li>MacRumors: <a href="https://macrumors.com/2026/09/09/iphone-18-pro-and-pro-max-ram/" target="_blank" rel="noopener noreferrer">iPhone 18 Pro and Pro Max RAM</a></li>
 <li>Wccftech: <a href="https://wccftech.com/a19-pro-vs-a19-in-depth-specifications-differences-table" target="_blank" rel="noopener noreferrer">A19 Pro vs A19 specifications</a> (leaked spec table)</li>
 <li>Wccftech: <a href="https://wccftech.com/a18-pro-vs-a17-pro-13-percent-faster-in-gfxbench-aztec-ruins-but-higher-power-draw/" target="_blank" rel="noopener noreferrer">A18 Pro vs A17 Pro power draw</a> (measurements by S. White)</li>
 <li>LTT Labs: <a href="https://www.lttlabs.com/articles/2026/09/24/iphone-18-pro-series-test-results" target="_blank" rel="noopener noreferrer">iPhone 18 Pro series test results</a></li>
-<li>TechPowerUp: <a href="https://techpowerup.com/review/nvidia-geforce-rtx-2060-founders-edition/single-page.html" target="_blank" rel="noopener noreferrer">NVIDIA GeForce RTX 2060 Founders Edition review</a></li>
+<li>Notebookcheck: <a href="https://www.notebookcheck.net/GeForce-RTX-2060-Mobile-vs-GeForce-RTX-2060-Max-Q_9581_9631.247598.0.html" target="_blank" rel="noopener noreferrer">GeForce RTX 2060 Mobile vs GeForce RTX 2060 Max-Q</a></li>
+<li>Notebookcheck: <a href="https://www.notebookcheck.net/Asus-ProArt-StudioBook-17-H700GV-RTX-2060-Xeon-E-2276M.461513.0.html" target="_blank" rel="noopener noreferrer">Asus ProArt StudioBook 17 H700GV (RTX 2060, Xeon E-2276M)</a></li>
+<li>Notebookcheck: <a href="https://www.notebookcheck.net/New-Asus-ProArt-StudioBook-15-H500-and-StudioBook-17-H700-to-ditch-Quadro-RTX-graphics-for-the-GeForce-RTX-2060.463100.0.html" target="_blank" rel="noopener noreferrer">StudioBook 15 H500 and StudioBook 17 H700 with the GeForce RTX 2060</a> (April 2020)</li>
 <li>Google: <a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener noreferrer">Gemini: A Family of Highly Capable Multimodal Models</a></li>
 <li>Google: <a href="https://ai.google.dev/gemma/docs/core/model_card_4" target="_blank" rel="noopener noreferrer">Gemma 4 model card</a></li>
 <li>Android Developers Blog: <a href="https://developer.android.com/blog/posts/announcing-gemma-4-in-the-ai-core-developer-preview" target="_blank" rel="noopener noreferrer">Gemma 4 in the AICore Developer Preview</a></li>
+<li>Android Developers Blog: <a href="https://developer.android.com/blog/posts/ml-kit-s-prompt-api-unlock-custom-on-device-gemini-nano-experiences" target="_blank" rel="noopener noreferrer">ML Kit's Prompt API: custom on-device Gemini Nano experiences</a></li>
 </ul>
 </section>
   </article>
