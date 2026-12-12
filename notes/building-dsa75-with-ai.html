@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Top-down and guardrails: how I built DSA 75 with AI coding agents | Toney</title>
+<meta name="description" content="Read back from 240 commits: how an iOS app was built with AI coding agents. Design first, phased plans with a stop for review, layered checks from the compiler to user acceptance testing, and what shipping an offline app changes.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Top-down and guardrails: how I built DSA 75 with AI coding agents">
+<meta property="og:description" content="How DSA 75 was built with AI coding agents: design first, layered checks that each caught real bugs, testing on real devices, and the cost of shipping offline.">
+<meta property="og:url" content="https://toney.pro/notes/building-dsa75-with-ai.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/building-dsa75-with-ai.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">Top-down and guardrails</h1>
+      <p class="post-subtitle">How I built DSA 75 with AI coding agents, read back from 240 commits</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>AI-assisted development</li>
+        <li>iOS, SwiftUI, on-device AI</li>
+        <li>About 14 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is an iOS and iPadOS app for learning data structures and
+algorithms: 75 problems, a guided quiz for each one, an offline Python
+IDE and an on-device AI Coach. I built it with AI coding agents doing
+most of the typing. Looking back over the repository's full history, the
+way the work went is nothing like how I wrote software before. My job
+moved from writing code to two things: deciding, top-down, what gets
+built and in what order, and building enough ways to check what the
+agent wrote that I could trust it.</p>
+<p>This note reads that process back from the repository: the commit
+history, the design docs, the test plans and the decision logs. Numbers
+come from <code>git log</code> and the files themselves; where the
+repository can't show something, I say so.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Top-down first.</strong> Every large change started as a
+design doc and a phased plan, with a prompt per phase and a hard stop
+for my review after each one. The agent works one phase at a time and
+writes down what it decided, because the next session won't remember.</li>
+<li><strong>Guardrails, in layers.</strong> Reading every diff, the
+compiler, 528 Swift Testing tests, 77 UI tests, schema and content
+checks on the problem bank, an evaluation harness for the AI Coach, and
+user acceptance testing on real devices. Each layer caught something the
+others missed.</li>
+<li><strong>UAT matters most.</strong> The bugs that would have hurt
+users most were found by me using the app on a real iPad, in cases the
+automated tests and the eval couldn't reproduce. Each one then became an
+automated case.</li>
+<li><strong>A guardrail you don't run isn't one.</strong> A test that
+had been failing for two phases went unnoticed because those phases only
+built the app.</li>
+<li><strong>Offline makes running the app simple and fixing it
+hard.</strong> No servers, no canary, no monitoring to watch. But every
+release is a binary I can't patch, every upgrade migrates data I never
+see, and the only way I learn about a bug is a user telling me.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-project">
+<p class="section-kicker">Context</p>
+<h2>The project in numbers</h2>
+<p>The repository starts on November 9, 2026 with a commit called
+"Init 1.0.4 with Local Progress Save". Versions before that aren't in
+it. Counted on December 11:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>What</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>Commits on main</td><td>240, from Nov 9 to Dec 11</td></tr>
+<tr><td>Busiest day</td><td>82 commits on Dec 1, 75 of them one quiz each</td></tr>
+<tr><td>App code</td><td>60 Swift files, about 16,200 lines</td></tr>
+<tr><td>Test code</td><td>57 Swift files, about 11,400 lines</td></tr>
+<tr><td>Automated tests</td><td>528 <code>@Test</code> functions (Swift Testing), 77 XCUITest UI tests</td></tr>
+<tr><td>Quiz content</td><td>75 problems, 1,135 quiz items in two languages when the Socratic rewrite landed</td></tr>
+<tr><td>AI Coach eval cases</td><td>45 at the baseline, 128 on main today</td></tr>
+<tr><td>Third-party dependencies</td><td>None</td></tr>
+</tbody>
+</table>
+</div>
+<p>Test code is about 70% the size of app code. I didn't set out to hit
+a ratio. It is what was left after every bug and every risky change got
+a test.</p>
+</section>
+
+<section class="post-section" id="1-top-down">
+<p class="section-kicker">01</p>
+<h2>Top-down: the design comes before the code</h2>
+<p>An agent writes code fast enough that the bottleneck is no longer
+typing. It is knowing what should exist. So every large piece of DSA 75
+started at the top:</p>
+<ul>
+<li><strong>A high-level design for the whole app</strong>
+(<code>docs/HLD.md</code>): the system context, the components, the data
+sources, and the fact that there is no server.</li>
+<li><strong>A plan with phases.</strong> The AI Coach started with a
+"Phase 0" report: what the on-device model API actually offers, read from
+the SDK's interface file, where the data has gaps, and a seven-phase
+plan. Each phase has its own prompt file, pasted into a fresh session.
+The move from a web view to native SwiftUI went the same way, as
+Phases 0 to 4 committed on November 13 and 14.</li>
+<li><strong>A low-level design and a decision log</strong> for the parts
+with real design choices, like the Coach's retrieval. The decision log is
+dated, keeps superseded decisions with a pointer to what replaced them,
+and marks which calls I made.</li>
+</ul>
+<p>The phase prompts all start by reading one shared rules file. A few
+of its rules show what "top-down" means in practice:</p>
+<ul>
+<li>Read the plan and the progress file first, and check that the
+previous phase is marked done before starting.</li>
+<li>Take the API from the SDK, not from memory. If it's still unclear,
+ask.</li>
+<li>Build once at the end of the phase. If the same error survives two
+fixes, stop and tell me.</li>
+<li>Don't invent build or test results; say which passed, failed, were
+skipped or were blocked.</li>
+<li>Update the progress file, report, and <strong>stop</strong>. Don't
+start the next phase until I reply. Don't commit until I say so.</li>
+</ul>
+<p>That last rule is the point of the whole structure. The phase
+boundary is where I review: I read the diff, run the app, and only then
+say "OK". The repository's agent instructions
+(<code>AGENTS.md</code>) add the same kind of limits project-wide: a
+300-second hard timeout on every <code>xcodebuild</code>, stop and report
+when a system dialog like an Apple ID prompt appears, don't change tests
+just to make failures go away, and report the build result, test results
+and anything skipped.</p>
+
+<h3>Writing for the next session</h3>
+<p>An agent session ends, and the next one starts with no memory of it.
+So the progress file says it outright: update this at the end of every
+phase, and a new session continues from it. The progress file holds the
+phase table, every confirmed decision with its date, the file list and
+open issues. When a decision is replaced, the old line stays with a note
+saying what replaced it and why. That history is how a later session
+avoids redoing an experiment that already failed.</p>
+
+<h3>Context is a budget</h3>
+<p>The problem bank is one JSON file of about 2.4 MB. One careless read
+would fill an agent's context. Instead of relying on a note asking the
+agent not to open it, a project hook blocks every direct read, search or
+edit of that file and points to a small script that shows or replaces
+one problem at a time. The commit that added it says why: "make that
+impossible instead of relying on notes." (I wrote separately about
+<a href="claude-code-local-compaction.html">how Claude Code manages its
+context window</a> when it runs on a local model.)</p>
+<p>The same thinking shaped the biggest content job. Rewriting 72
+problems' quizzes in the Socratic style ran from a batch prompt: 13
+batches, which could run in parallel sessions, each working on exported
+copies of its own problems, one problem at a time, checking every
+example by running the reference solution, and stopping when the
+context got long. The first batch was committed on November 21 at 3 PM;
+all of problems 4 to 75 were merged into the bank by 12:45 AM.</p>
+</section>
+
+<section class="post-section" id="2-guardrails">
+<p class="section-kicker">02</p>
+<h2>Guardrails: enough ways to check what the agent wrote</h2>
+<p>If I don't type the code, I need other ways to know it is right. DSA
+75 ended up with these layers, roughly from fastest to slowest:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Layer</th><th>What it checks</th></tr></thead>
+<tbody>
+<tr><td>Diff review</td><td>I read the change line by line before it's committed</td></tr>
+<tr><td>Compiler and types</td><td>Every UI string is a typed member that needs both Chinese and English</td></tr>
+<tr><td>Unit tests</td><td>Plan math, progress rules, trial and subscription states, the Coach's router, retrieval ranking and budgets</td></tr>
+<tr><td>Integration tests on the Simulator</td><td>The loopback server, the Python runner, StoreKit sessions, two-device sync with mocks</td></tr>
+<tr><td>Content checks</td><td>A JSON Schema for the bank, plus checks the schema can't express</td></tr>
+<tr><td>UI tests</td><td>The user acceptance flows that can be automated</td></tr>
+<tr><td>Coach eval</td><td>The real on-device model, scored against facts computed from the bank</td></tr>
+<tr><td>User acceptance testing</td><td>Me, using the app on a Simulator, an iPhone and an iPad</td></tr>
+</tbody>
+</table>
+</div>
+<p>The rest of this section is what each layer actually caught.</p>
+
+<h3>The compiler</h3>
+<p>UI text used to be looked up by string key, so a typo in a key or a
+missing translation only showed up at run time. On November 19 every
+string became a typed member that must be initialized with both
+languages. A misspelled name or a missing translation is now a build
+error. The same change removed 17 strings the app never showed: once
+they were typed members, "it still compiles without them" proved nothing
+referenced them. A test also fails if any Swift file outside the string
+tables contains Chinese text.</p>
+
+<h3>Unit tests, which found a bug while being written</h3>
+<p>The test target was added on November 16, with 124 cases. One of
+them failed, and it was a real bug. CloudKit can't enforce unique
+records, so two devices editing the same problem before syncing leave
+two records. Writes always picked the best record, but some reads took
+whichever came back first. In practice, a finished problem could reopen
+at step 3, and a starred problem couldn't be unstarred. The fix landed
+the same day, and the test that found it stays.</p>
+
+<h3>UI tests, which found another</h3>
+<p>On November 17, 18 UI tests were failing. Working through them turned
+up a real bug: deep links from a notification were lost on a cold
+launch, because the link arrived before the screen that should handle it
+existed. Most of the other failures were the tests themselves. StoreKit
+test transactions left on the Simulator made every later test see a paid
+subscription, and some tests assumed buttons were on screen when they
+were below the fold. Tests need debugging too.</p>
+<p>The same day, three StoreKit expiry tests failed intermittently. The
+first fix, waiting longer, didn't help. Instead of retrying until they
+passed, the tests were changed to print both sides of the transaction
+state when they fail, which showed the expiry never reached the app's
+StoreKit cache. They still failed 2 runs out of 5 after that, and the
+changelog says so. The real fix came on December 1: buy with a
+two-second period so the short expiry is part of the transaction.</p>
+
+<h3>Content is code</h3>
+<p>The quizzes are data, and data written by an agent needs the same
+checks as code:</p>
+<ul>
+<li>A JSON Schema for the bank, with tests that show it rejects typos,
+unknown question types, missing fields and misplaced fields.</li>
+<li>Rules the schema can't express: numbering, answer indexes in range,
+one feedback line per option, and both languages with the same answers
+and the same number of hints and steps.</li>
+<li>Anti-guessing rules. In any one problem, the correct answer may not
+be in the same position, or be the longest or the shortest option, more
+than about 40% of the time.</li>
+<li>All 75 reference solutions run in the bundled Python and must pass
+their own tests. Every starter template must fail them.</li>
+<li>For editing, a check script and a run script: every worked example
+and every number in a quiz is checked by running code, not by
+reading.</li>
+</ul>
+<p>One catch from November 21: Coin Change showed two correct answers to
+its complexity question, because a generated distractor was written
+differently but meant the same thing. Distractors are now filtered by an
+equivalence key, with a test that no generated option duplicates the
+answer for any problem.</p>
+
+<h3>The guardrail nobody ran</h3>
+<p>The Coach plan said UI phases only build, and the full test run
+happens in Phase 7. When Phase 7 ran the tests, 145 of the 147 relevant
+tests passed on the first try. One of the two failures was the "no
+Chinese text outside the string tables" test. It had been failing since
+Phase 5, which put Chinese keywords in the Coach's data code. Nobody saw
+it, because nothing ran it. The lesson I took: a check only protects you
+at the moments it actually runs.</p>
+
+<h3>Review findings get tested too</h3>
+<p>Guardrails also apply to suggestions. A code review pointed out that
+the Coach's retrieval had no fallback when it found nothing. That was
+true, so it was tried: attach the current problem's pattern notes when
+retrieval is empty, and run 58 eval cases with and without it. Without
+the fallback, 58 of 58 passed; with it, 57 of 58, and the one that
+changed had picked up a hint from the extra notes and given away the
+answer. It wasn't adopted, and the decision log keeps the numbers.</p>
+<p>The Coach eval itself has its own note. The part that matters here:
+model output varies from run to run (with default sampling, 22 of 24
+identical questions got different answers), so every comparison between
+two versions runs with greedy decoding. The core set went from 21 of 45
+at the baseline to 121 of 122 before the 1.1.0 release.</p>
+</section>
+
+<section class="post-section" id="3-uat">
+<p class="section-kicker">03</p>
+<h2>User acceptance testing matters most</h2>
+<p>All of the above checks that the code does what we said it should.
+Only using the app checks that what we said is right. The testing plan
+in the repository lists every acceptance case (trial and subscription,
+the lists, the quiz, the IDE, settings, sync and offline), marks which
+ones are automated, and says why the rest aren't: two real devices on
+one iCloud account, airplane mode, sandbox purchases, system permission
+dialogs, real VoiceOver.</p>
+<p>The clearest examples come from trying the AI Coach on an iPad on
+December 5:</p>
+<ul>
+<li><strong>A suggestion that wouldn't let go.</strong> After tapping
+one suggested prompt, every later question (what's today's plan, what's
+a monotonic stack, even "thanks") got the same kind of answer, with made
+up problems. The cause: short typed questions inherited the previous
+prompt's instruction, and almost every Chinese question is short. The
+eval missed it because every eval case starts a fresh conversation, and
+the one case that chained a follow-up used a longer sentence. The fix
+came with three new eval cases that tap a prompt and then ask a short
+question.</li>
+<li><strong>A button that didn't open.</strong> On the iPad, the Coach
+button often ignored taps on every screen. Logs showed the touches going
+to system views under the button. XCUITest, on the Simulator and on the
+device, couldn't reproduce it, and neither could system-level taps on
+the Simulator. Only a finger on real hardware could. The fix was to stop
+fighting the system and use a standard navigation bar button, which the
+system handles like the back button.</li>
+</ul>
+<p>Getting the agent to see a real device was work in itself. For the
+iPhone with a hinge, Device Hub didn't support it well, so we needed a
+separate hinge plugin to fold it, and at first I took screenshots by
+hand and passed them to the agent. Installing a skill for that later
+made it easier.</p>
+<p>Three rounds of device testing that day produced eval cases
+<code>device-1</code> through <code>device-20</code>, including my exact
+five questions in a row that once broke the topic check. That is the
+loop I want: a person finds it, and then a test makes sure it stays
+found.</p>
+<p>The same goes for things no test would judge. The decision log for
+the native code editor records that attempts v2 to v27 failed (line
+numbers stuck at 1, a text view that dropped typed characters, repeated
+drawing) before v28 settled on a <code>UITextView</code> with a separate
+line-number column. Each of those failures was something I saw by
+typing into it.</p>
+</section>
+
+<section class="post-section" id="4-offline">
+<p class="section-kicker">04</p>
+<h2>What shipping an offline app changes</h2>
+<p>DSA 75 has no server of its own. Progress syncs through the user's
+private iCloud database, Python runs in the app, and the AI Coach uses
+the on-device model. That makes running the system easy: there is
+nothing to deploy, no canary to watch, no dashboards and no pager. It
+also takes away the tools a web service uses to recover from mistakes.</p>
+
+<h3>Every release is a binary I can't patch</h3>
+<p>Code and content ship together. The quiz bank is inside the app, with
+its own version (1.0.5-build1 up to build8 so far) that a test pins, so
+a content change is a release. Build numbers are stamped from the UTC
+build time, and a second build ID adds the commit SHA, with
+<code>-dirty</code> if the tree had uncommitted changes. Tapping the
+version row in Settings shows it, so a user's screenshot tells me exactly
+which commit they're running.</p>
+
+<h3>Every upgrade migrates data I never see</h3>
+<ul>
+<li><strong>The sync schema is add-only.</strong> The CloudKit schema
+went to production on November 17. From then on, fields can be added but
+never removed, and every field has a default or is optional so
+SwiftData's lightweight migration works.</li>
+<li><strong>Stored meaning has to survive content changes.</strong>
+When quizzes went from a fixed 10 questions to 10 to 20 per problem,
+"done" stayed tied to the date the code passed, and a stored step count
+larger than a problem's new quiz is clamped instead of breaking.</li>
+<li><strong>Some keys can never change.</strong> Progress is stored
+by problem number, so a planned feature to change the study order has
+to be a separate ordering layer on top. The notes for it flag the
+easiest thing to miss: quizzes refer to earlier problems, and a new order
+must not point to one the learner hasn't done yet.</li>
+<li><strong>Some state can't be undone.</strong> The trial's expired
+flag is write-only and follows the Apple account, so the test plan warns
+to test expiry with a dedicated test account, never your own.</li>
+<li><strong>Raising the minimum OS is a choice about who
+upgrades.</strong> Moving from iOS 18.6 to 27.0 on November 28 removed
+every availability check from the Coach code. Users on older systems
+stay on the last version that supports them.</li>
+</ul>
+
+<h3>Fixing bugs without seeing users</h3>
+<p>This is the hard part. I can't see crashes as they happen, and I
+can't replay what a learner did. The app keeps its diagnostics on the
+device: the events are limited to dates, counts and flags, never an
+account, a device name or the learner's code, and for the Coach only
+which model call ran, how long it took and whether it failed. Nothing
+is sent anywhere; there is no networking code in the app besides
+Apple's own services.</p>
+<p>So the design leans toward failing visibly and safely instead of
+reporting home:</p>
+<ul>
+<li>If the sync container can't be created, the app falls back to
+local-only storage, then to memory, and shows a banner saying progress
+isn't syncing, instead of crashing at launch.</li>
+<li>If a progress write fails, the change is rolled back and the screen
+says it wasn't saved, instead of showing success.</li>
+<li>If the Python runner crashes, it reloads itself, and the run isn't
+counted against the learner. Code that runs over 10 seconds is stopped,
+and the learner is told to check for a loop that never ends.</li>
+</ul>
+<p>Those paths are covered by tests, but they only help a user who hits
+them. A bug I haven't thought of stays invisible until someone writes
+to me. That's the real cost of offline: not running the system, but
+learning that it's broken.</p>
+</section>
+
+<section class="post-section" id="5-what-changed">
+<p class="section-kicker">05</p>
+<h2>What changed in how I work</h2>
+<ul>
+<li><strong>I spend my time on the plan and on the checks.</strong> The
+code itself is the cheap part now. What isn't cheap is knowing what to
+build, in what order, and how I'll know it works.</li>
+<li><strong>Decisions get written down.</strong> The design docs,
+progress files and decision logs aren't paperwork. They are the memory
+the agent doesn't have.</li>
+<li><strong>Constraints beat notes.</strong> A hook that blocks reading
+the bank, a type that won't compile without both languages and a test
+that fails on Chinese text outside the string tables all work better
+than a rule the agent might forget.</li>
+<li><strong>Every bug that gets through becomes a test.</strong> The
+duplicate-record bug, the lost deep links, the Coin Change distractor
+and the stuck suggestion all left a test or an eval case behind.</li>
+<li><strong>Trying the app remains the final check.</strong> The worst
+bugs in this project were found by hand.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-the-repo-doesnt-show">
+<p class="section-kicker">Open questions</p>
+<h2>What the repository doesn't show</h2>
+<ul>
+<li><strong>How much of the code an agent wrote.</strong> Only 31
+commits, from November 16 to 19, carry the agent's co-author trailer.
+The phase rules tell the agent not to add one, so the trailer says
+nothing about the rest.</li>
+<li><strong>My diff reviews.</strong> I read the changes before they're
+committed, but a review leaves no trace in git.</li>
+<li><strong>The audit and quiz reviews.</strong> A round of audit tasks
+was merged on November 21 as separate branches, and the quiz rewrite
+had review reports, but both kept their reports out of the
+repository.</li>
+<li><strong>Anything before version 1.0.4.</strong> The history starts
+there.</li>
+<li><strong>The newest change.</strong> The app is being repositioned
+from interview prep to learning data structures and algorithms with the
+Coach. That branch changes the Coach's prompt, so it waits for the
+132-case eval to run again on device before it merges.</li>
+</ul>
+<p>If you ship AI-built apps that can't phone home, I'd like to hear how
+you find the bugs your users hit.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
