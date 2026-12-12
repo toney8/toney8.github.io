@@ -232,10 +232,12 @@ stays on the device.</li>
 <li>The Coach is a button in the tab bar that opens a panel. Each
 screen registers what the Coach should know about it: the Today, Path
 and Progress lists, each quiz step, and the code editor.</li>
-<li>Most numbers below come from the app's eval, which runs the real
-on-device model in the iPhone 17 Simulator on a Mac with Apple
-Intelligence turned on. Latencies are from those runs, not from a
-phone.</li>
+<li>Scores and latencies below come from the app's eval, which runs the
+real on-device model in the iPhone 17 Simulator on a Mac with Apple
+Intelligence turned on.</li>
+<li>I also try the Coach by hand on my iPhone and on an iPad mini with an
+A17 Pro. Several of the problems below first showed up there, not in
+the eval, and each one became a new eval case.</li>
 </ul>
 <p>Code below is trimmed from the app's source. I checked the
 framework's API against the SDK's
@@ -403,6 +405,20 @@ instructions, fixed that.</li>
 <li><strong>Case order.</strong> With <code>other</code> listed first,
 "give me a hint" and "Thanks!" came back as
 <code>revealAnswer</code>.</li>
+<li><strong>Enum values.</strong> The language field first used
+<code>chinese</code> and <code>english</code>, and some Chinese messages
+were refused with a guardrail error. Changing the values to
+<code>zh</code> and <code>en</code> stopped it.</li>
+<li><strong>Fields are generated in order, inside the token cap.</strong>
+On my iPad, on day 19 of the plan, "what's on today's plan?" came after
+"how many Hard problems?" and "which ones?". The router copied the
+previous reply's problem list into its rewrite field, which came before
+the question's kind, and ran out of tokens before writing the kind. The
+whole route failed, so the reply had no facts and listed one or two
+problems instead of three. The fix was to show the router only the
+previous question, not the previous reply, and to put every
+classification field before the rewrite. The rewrite field was later
+dropped altogether.</li>
 </ul>
 <h3>A schema built at runtime</h3>
 <p>To find which topics a list-screen question names, the model may only
@@ -663,9 +679,10 @@ days and at most 100 messages.</p>
 comes from my design doc. The app doesn't read the model's
 <code>contextSize</code> at runtime, and I haven't checked whether iOS
 27's model allows more.</li>
-<li><strong>Latency on a phone.</strong> The numbers above are from the
-Simulator on a Mac. The per-call logs are there so real devices can
-decide which judgment is worth merging back.</li>
+<li><strong>Which calls to merge back.</strong> The timings above are
+from the Simulator on a Mac. Every message also logs each call's time
+on my iPhone and iPad mini, and those logs will decide which judgment
+is worth merging back into another.</li>
 <li><strong>Whether greedy sounds too rigid.</strong> If replies read as
 canned, the plan is low-temperature sampling for the reply only, with
 the judgments staying greedy.</li>
