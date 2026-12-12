@@ -213,9 +213,9 @@ reproduced it. It is now an ordinary navigation-bar item.</li>
 <li><strong>The Apple bug cost the iPad its icon.</strong> The pointer
 hover highlight follows the symbol's shape while the glass circle
 centres on its frame, so lopsided symbols get an off-centre highlight.
-Apple has acknowledged it as a known issue. The iPad button now uses a
-plain <code>text.bubble</code>, while the iPhone keeps
-<code>text.bubble.badge.sparkles</code>.</li>
+Apple has called a closely related centring bug for badged symbols a
+known issue. The iPad button now uses a plain <code>text.bubble</code>,
+while the iPhone keeps <code>text.bubble.badge.sparkles</code>.</li>
 </ul>
 </section>
 
@@ -498,13 +498,28 @@ centred on the symbol's frame. For a symmetric symbol the two line up.
 For a lopsided one they don't: <code>text.bubble.badge.sparkles</code>,
 the Coach's icon, and plain <code>sparkles</code> both got a highlight
 visibly off the centre of the circle.</p>
-<p>It's a known issue that Apple has acknowledged, in
-<a href="https://developer.apple.com/forums/thread/800215" target="_blank" rel="noopener noreferrer">Developer Forums thread 800215</a>
-(see also thread 815596). The workaround mentioned there, writing the
-label as <code>Label { } icon: { }</code>, made no difference for me. I
-couldn't wait for a fix, so the iPad and Mac button uses
-<code>text.bubble</code>, which I confirmed on a real device is
-centred:</p>
+<p>I'm not the only one who hit this. Two threads on Apple's developer
+forums describe the same family of problems:</p>
+<ul>
+<li><strong><a href="https://developer.apple.com/forums/thread/800215" target="_blank" rel="noopener noreferrer">Custom SF Symbols with badges not vertically centered in SwiftUI buttons</a></strong>
+(thread 800215, September 2025, iOS 26.0). A custom symbol with a badge
+sits off-centre in a toolbar button, and moves with the badge's
+offset. In November 2025 an Apple DTS engineer replied that it is
+"a known issue that the engineering team is investigating", with a
+Feedback report filed (FB20225387). The poster's workaround is to
+declare the button's label as <code>Label { Text(…) } icon: {
+Image(…) }</code>.</li>
+<li><strong><a href="https://developer.apple.com/forums/thread/815596" target="_blank" rel="noopener noreferrer">iPadOS 26 – SwiftUI Menu in ToolbarItem shifts during pointer hover when view is presented as sheet</a></strong>
+(thread 815596, February 2026, iPadOS 26.2 on a device). A toolbar
+symbol jumps when the pointer hover activates, and the hover highlight
+has a different shape from the back button's. When I read it, it had
+no replies.</li>
+</ul>
+<p>Both threads are from iOS 26, and the app requires iOS 27, so the
+problem was still there a major release later. The label workaround
+from the first thread made no difference for me. I couldn't wait for a
+fix, so the iPad and Mac button uses <code>text.bubble</code>, which I
+confirmed on a real device is centred:</p>
 <pre class="code" data-lang="swift"><code>/// A symbol that fills its frame evenly: the bar's pointer highlight
 /// follows the glyph's shape while its round glass centres on the frame,
 /// so lopsided symbols ("text.bubble.badge.sparkles", "sparkles") got
