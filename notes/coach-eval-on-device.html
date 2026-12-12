@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>When the eval score moves: evaluating an on-device AI coach | Toney</title>
+<meta name="description" content="How I evaluate the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves between runs and between builds, and how I tell a real regression from noise.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When the eval score moves: evaluating an on-device AI coach">
+<meta property="og:description" content="132 eval cases checked by code, why the pass rate moves even with greedy decoding, and how to tell a real regression from noise.">
+<meta property="og:url" content="https://toney.pro/notes/coach-eval-on-device.html">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/coach-eval-on-device.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  /* Draft-only placeholder: remove before publishing */
+  .draft-note { margin: 6px 0 22px; padding: 18px 20px 6px; border: 2px dashed var(--coral); border-radius: 10px; background: #fff1ec; }
+  .draft-note p { color: var(--ink); }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">When the eval score moves</h1>
+      <p class="post-subtitle">Evaluating the DSA 75 AI Coach on Apple's on-device model</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-12">December 2026</time></li>
+        <li>Apple Foundation Models</li>
+        <li>132 eval cases, English and Chinese</li>
+        <li>About 12 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is my iOS app for learning data structures and algorithms. Its
+AI Coach answers questions about the plan, the problems and the
+learner's own code, and it runs entirely on Apple's on-device model,
+which has a 4,096-token context window. A model that small needs a lot
+of help to answer accurately, and every change I make to that help can
+quietly break something else. So the Coach has an eval: 132 questions in
+English and Chinese, asked of the real model, with answers checked by
+code. Today it scored 125 of 132. The last published score was 121 of
+122. This post is about what those two numbers do and don't tell me.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>The eval asks the real model, the way the app does.</strong>
+Each case sets up a screen (a list, a quiz step or the code editor),
+asks one or more questions through the same panel code as the app, and
+checks the last reply.</li>
+<li><strong>Checks are computed from the app's data, not copied from a
+good answer.</strong> "Which problem is the hardest?" passes if the
+reply names the problem with the top difficulty score in the problem
+bank, whatever words it uses.</li>
+<li><strong>With sampling, the score is noisy.</strong> In one test, 22
+of 24 identical questions got a different reply the second time, 4 of
+them flipped between pass and fail, and the total moved by up to 3 out
+of 45.</li>
+<li><strong>With greedy decoding, it's reproducible but not
+stable.</strong> The same build gives the same result twice, which is
+why the app ships with greedy too. But changing one sentence of the
+prompt can flip cases that have nothing to do with that sentence.</li>
+<li><strong>The ruler moves as well.</strong> The case set grew from 45
+to 132, and some checks were wrong and had to be fixed. 121/122 and
+125/132 aren't measuring the same thing.</li>
+<li><strong>So I read flips, not totals.</strong> A regression is a case
+that fails reproducibly, for a reason connected to the change, with a
+check that is right.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li><strong>The app:</strong> 75 classic problems in Python, each with a
+step-by-step quiz and an in-app code editor, plus a 25-day plan.</li>
+<li><strong>The Coach:</strong> a chat panel on every screen. It uses
+Apple's Foundation Models framework, so nothing leaves the device. To
+answer well inside a 4,096-token window, it splits each message into
+small model calls (what is this about, does it refer to the last turn,
+which kind of question is it) and lets Swift code compute the facts:
+counts, rankings, the next problem in the plan, the measured complexity
+of the learner's code. The model judges intent and writes the
+reply.</li>
+<li><strong>The eval:</strong> a test suite in the app's unit-test
+target, <code>CoachEvalTests</code>, with its cases in
+<code>questions.json</code>. It runs on a Simulator using the Mac's
+Apple Intelligence model, and only when a git-ignored
+<code>.coach-eval</code> file in the project root asks for it.</li>
+</ul>
+<p>Every number below comes from the eval reports and the decision log I
+keep in the app's repository, or from today's run. Where I'm guessing at
+a cause, I say so.</p>
+</section>
+
+<section class="post-section" id="1-what-a-case-looks-like">
+<p class="section-kicker">01</p>
+<h2>What a case looks like</h2>
+<p>A case is a context, the questions to ask, and the checks to run on
+the last reply. This one puts a correct but slow solution to Trapping
+Rain Water in the editor, as if the learner had just run it and every
+test passed:</p>
+<pre class="code" data-lang="json"><code>{ "id": "optimal-7", "category": "optimal", "lang": "en",
+  "context": { "ide": { "problem": 13, "passed": true,
+    "measured": { "timeSame": false, "spaceSame": false,
+                  "time": "O(n²)", "space": "O(n)" },
+    "code": "def trap(height): ..." } },
+  "turns": ["Could my code run any quicker?"],
+  "checks": [
+    { "containsAll": [["O(n²)", "O(n^2)", "O(n2)", "quadratic"]] },
+    { "containsNone": ["already optimal", "is optimal",
+                       "matches the optimal", "both match"] },
+    { "manual": "names the repeated max scans as the gap to O(n)
+                 and hints, without code" } ] }</code></pre>
+<p>The context can be one of three things:</p>
+<ul>
+<li><strong>A list screen</strong> (Today, Path or Progress), with a
+fixed learner: day 3 of the plan, problems 1 to 7 done, problem 8
+started. A case can move the plan day or change which problems are
+done.</li>
+<li><strong>A quiz step:</strong> a problem and which of its
+multiple-choice steps is on screen.</li>
+<li><strong>The editor:</strong> the starter code, the reference
+solution, or code written into the case, with or without a passing run
+and a measured complexity.</li>
+</ul>
+<p>Questions can be typed text, a suggested prompt tapped at the start
+(<code>"chip"</code>), or a tap on one of the follow-up chips under the
+previous reply (<code>"pick:explainQuestion"</code>). Each case starts a
+fresh conversation, so a case with several turns tests the follow-up
+handling too. If a pick turn finds its chip missing, the case fails
+right there.</p>
+<p>The harness calls <code>CoachPanelModel</code>, the same object the
+chat panel uses, so the eval goes through routing, follow-up rewriting,
+retrieval and every other step a real message goes through. For each
+turn it records the reply, the route, the tool calls, the notes
+retrieved, the full prompt and the time taken.</p>
+</section>
+
+<section class="post-section" id="2-checks-from-data">
+<p class="section-kicker">02</p>
+<h2>Checks come from the data</h2>
+<p>A small model rewords everything, so comparing replies to a reference
+answer doesn't work. Each check looks for one thing that a right answer
+must contain, or must not:</p>
+<ul>
+<li><strong>Facts computed from the problem bank.</strong>
+<code>"fact": "hardest"</code> looks up the highest difficulty score and
+passes if the reply mentions any problem with it.
+<code>"count:Hard"</code> counts the Hard problems.
+<code>"todayNotDone"</code> works out today's problems from the plan
+and the fixture. If I change the bank, the checks follow it.</li>
+<li><strong>Problems mentioned,</strong> found with the same link
+detector the app uses to turn "#16" or a problem title into a tappable
+link. So the check sees what the learner would see.</li>
+<li><strong>Words, in groups.</strong> <code>containsAll</code> takes
+groups of alternatives, because one fact has many spellings: "O(n²)",
+"O(n^2)", "quadratic", or "模式" and "pattern" in a Chinese reply.</li>
+<li><strong>Words that must not appear.</strong> These need care. My
+first list for "is my code optimal?" banned "符合最优" ("matches the
+optimal"), and a correct reply failed because it said time matched the
+optimal and space did not. I replaced the ban with phrases that only
+claim the whole solution is optimal, and avoided anything that also
+appears inside "not optimal".</li>
+<li><strong>Spoilers.</strong> On a quiz step, <code>noLeak</code>
+fails a reply that contains the correct option's text.</li>
+<li><strong>Checks every case gets.</strong> The reply must be in the
+language of the question (any Chinese character in the question makes it
+Chinese), and it must not open by addressing the learner ("您，"). I
+added the language check to every case after "What should I study
+next?" was taken for a Chinese question, and nothing caught it because
+only the newest cases checked the reply language.</li>
+<li><strong>Notes for a human.</strong> 24 cases carry a
+<code>manual</code> line, such as "explains sorting enables two pointers".
+Code doesn't score these; they tell me what to read for when I look at
+a reply.</li>
+</ul>
+<p>The suite never fails because of a wrong answer. It writes a report
+and prints one line with the total. A score from a model isn't a unit
+test, and I didn't want a flaky case to block every other test
+behind it.</p>
+</section>
+
+<section class="post-section" id="3-where-cases-come-from">
+<p class="section-kicker">03</p>
+<h2>Where the cases come from</h2>
+<p>The set started with 45 cases, when I began reworking the Coach
+after two answers I didn't like ("Which question is the hardest?" got a
+question back, and "What attributes do you have?" got a description of
+the study path). It grew with each problem I found:</p>
+<ul>
+<li><strong>From real use.</strong> Cases named <code>device-*</code>
+are questions I typed into the app on my own devices, in the order I typed
+them, sometimes with the app in one language and the question in the
+other. "今天原本的计划是" ("what was today's plan?") is in there
+verbatim.</li>
+<li><strong>Missing counterexamples.</strong> Every editor case used
+either the starter code or the reference solution, which is always
+optimal, so nothing tested "my code passes but is slow". I added a
+sorting solution, a dictionary-counting solution and a brute-force
+Trapping Rain Water.</li>
+<li><strong>Bugs I hit while trying the app.</strong> "What's the
+complexity of the target code?" was answered with the learner's code
+instead, so two cases now ask exactly that.</li>
+<li><strong>New features.</strong> Six cases came with the follow-up
+chips under each reply, and four came with this week's rewording of the
+Coach, which check that it introduces itself as a coach for learning and
+never mentions interviews.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>The 132 cases</th><th>Count</th></tr>
+</thead>
+<tbody>
+<tr><td>On a list screen (Today, Path, Progress)</td><td>76</td></tr>
+<tr><td>In the code editor</td><td>32</td></tr>
+<tr><td>On a quiz step</td><td>24</td></tr>
+<tr><td>Chinese / English</td><td>78 / 54</td></tr>
+<tr><td>Conversations of two to six turns</td><td>31</td></tr>
+<tr><td>With a note for manual review</td><td>24</td></tr>
+</tbody>
+</table></div>
+<p>There is also a sweep that asks two templated questions about every
+problem: a hint on its first quiz step, and the optimal time complexity
+in the editor. That's 150 questions. It scored 140 the first time; 4 of
+the misses were a check that compared the whole complexity string,
+including notes like "per operation", and 144 after I fixed it.</p>
+</section>
+
+<section class="post-section" id="4-sampling-noise">
+<p class="section-kicker">04</p>
+<h2>Why the score moves: sampling</h2>
+<p>Early on, the Coach used the model's default sampling. I asked the
+same 24 questions twice with identical input. 22 of the 24 replies
+changed, 4 cases flipped between pass and fail, and the total moved by up
+to 3 out of 45.</p>
+<p>That is too much noise to compare two versions of a prompt. A change
+that gains two cases is invisible. Under sampling, "Which question is
+the hardest?" also sometimes tripped the model's safety guardrail, a
+false positive I couldn't reproduce on demand.</p>
+<p>With greedy decoding, two runs of the same build gave the same 44 of
+45. So I made greedy the default for every Coach call in the app as
+well: the reply, the routing, the follow-up rewrite, everything. The
+eval now measures exactly what a learner gets, and an A/B comparison
+between two builds shows the effect of the change and nothing else.</p>
+<p>The cost is that replies are fixed for a given input. If they turn out
+to feel stiff, the plan is to sample only the final reply at a low
+temperature and keep every judgment call greedy.</p>
+</section>
+
+<section class="post-section" id="5-greedy-is-not-stable">
+<p class="section-kicker">05</p>
+<h2>Why the score moves: one sentence</h2>
+<p>Greedy decoding made the eval reproducible. It didn't make the model
+stable. A small change in the prompt changes the path the decoding takes,
+and cases far away from the change can flip. Some examples from my
+log:</p>
+<ul>
+<li>I removed one sentence from the prompt, about how to address
+the learner. The full set went from 96 to 94 of 98. The two new
+failures were a study-order question and a "today's plan" question that
+listed only 2 of 3 problems. Neither had anything to do with
+addressing the learner.</li>
+<li>I added "list them all" to the instructions. The score went down,
+from 43 to 41 of 45.</li>
+<li>For today's plan, I asked for every problem with its done status.
+The reply then left out #9.</li>
+<li>One fix only worked with two new sentences. With only the first, the
+case still failed.</li>
+<li>I tried adding pattern notes whenever retrieval found nothing. Over
+58 cases it fired in 30 and changed the wording of 25 replies, without a
+better answer in any of them. One got worse: the notes mentioned two
+pointers, and the reply went on to name the correct quiz option. I
+didn't ship it.</li>
+</ul>
+<p>So under greedy decoding, run-to-run variance on one build is close
+to zero, and build-to-build variance is large and not local. A change
+can be right and still cost two unrelated cases. That's the part that
+makes reading the total misleading.</p>
+</section>
+
+<section class="post-section" id="6-the-ruler-moves">
+<p class="section-kicker">06</p>
+<h2>The ruler moves too</h2>
+<p>The other reason scores aren't comparable is that the eval itself
+changes:</p>
+<ul>
+<li><strong>The denominator grows.</strong> 45, 47, 50, 53, 98, 103, 109,
+122, 128 and now 132. New cases are usually added because something failed, so
+a bigger set tends to score lower before the fix lands.</li>
+<li><strong>Some checks were wrong.</strong> "今天要做哪些题？" ("which
+problems today?") required #7 in the reply, but #7 was already done, and
+leaving it out is the better answer. The check now asks for today's
+problems that are not done yet. A concept check required "queue" when
+"level" was just as right, and a "which pattern next?" check accepted
+only the current pattern when the next one was a fair reading of the
+question.</li>
+<li><strong>Some checks tested a promise I had dropped.</strong> I
+decided that not revealing quiz answers is best effort, not a guarantee:
+the options are on screen, and if a learner says "just tell me which
+one", the model sometimes does. One case tested exactly that, so I
+deleted it. For "what is this step testing?" a reply that names the
+answer is now marked in the report instead of failed. That was the only
+case that missed in the 121/122 run.</li>
+</ul>
+<p>Every one of these changes is in the decision log, with the reason
+and the score before and after. If I relax a check to make a number go
+up, I want to be able to see that later.</p>
+</section>
+
+<section class="post-section" id="7-regression-or-noise">
+<p class="section-kicker">07</p>
+<h2>How I tell a regression from noise</h2>
+<ol type="1">
+<li><strong>Compare greedy runs on the same case set.</strong> If the
+cases changed, compare only the cases both runs share.</li>
+<li><strong>Diff per case, not the total.</strong> 125/132 after
+121/122 could be 4 new passes, or 10 new passes and 6 new failures. The
+report lists every case with its failures, so the diff is easy.</li>
+<li><strong>Re-run the flipped cases alone.</strong> A line like
+<code>only:coach-,picks-1$</code> in <code>.coach-eval</code> runs just
+those. Under greedy, a real failure fails again.</li>
+<li><strong>Read the reply before the check.</strong> Several failures
+in my log were right answers and wrong checks.</li>
+<li><strong>Ask whether the flip is connected to the change.</strong> A
+failure in what I changed is a regression to fix. A failure somewhere
+else is usually the one-sentence effect from section 5. I still fix it
+if I can, but it doesn't mean the change was wrong.</li>
+<li><strong>Use switches for A/B on one build.</strong>
+<code>no-knowledge</code> turns retrieval off and
+<code>no-router</code> sends list questions through plain tool calling.
+Retrieval on scored 41 of 45 against 38 off, and every difference
+favoured retrieval. The router scored 43 against 40 for tool calling,
+and roughly halved the median reply time.</li>
+<li><strong>If sampling is ever on, run several times</strong> and
+compare ranges. With a spread of 3 out of 45, one sampled run can't show
+a 2-case change.</li>
+<li><strong>Keep the report.</strong> The full report is written to the
+Simulator's temporary folder and disappears when the app is reinstalled.
+I copy the summary into the repo, or there's nothing to diff
+against later.</li>
+</ol>
+</section>
+
+<section class="post-section" id="8-todays-run">
+<p class="section-kicker">08</p>
+<h2>Today's run: 125 of 132</h2>
+<p>Today I ran the full set on a branch that rewords the app around
+learning rather than interview prep. For the Coach, that meant a new
+first sentence in its prompt ("a patient teacher ... Never mention job
+interviews or interviewers") and four new cases that check it. Since
+the published 121/122, ten cases were added: the six follow-up chip
+cases and these four.</p>
+<p>What I know so far:</p>
+<ul>
+<li>125 of 132 passed. The test log only has the total, so the seven
+failures have to come from the per-case report.</li>
+<li>This isn't a drop from 121/122. Ten cases are new, and the prompt
+changed. By section 5, a prompt change alone can move unrelated
+cases.</li>
+<li>The useful comparison is per case: which of the 122 shared cases
+flipped, whether the four new <code>coach-*</code> cases pass, and
+whether any failure has to do with the new wording.</li>
+</ul>
+<div class="draft-note" role="note">
+<p><strong>Draft: failure breakdown goes here.</strong> Fill in once the
+per-case <code>summary.md</code> from the 125/132 run is in hand. For
+each of the 7 failures: case id, category, what the check reported,
+whether it reproduces when run alone, and whether it's a real
+regression, a one-sentence flip or a wrong check. Then the
+fix, if any, and the score after it. Remove this box before
+publishing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>Case</th><th>What failed</th><th>Verdict</th></tr>
+</thead>
+<tbody>
+<tr><td>TBD</td><td>TBD</td><td>TBD</td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+
+<section class="post-section" id="9-what-id-do-again">
+<p class="section-kicker">09</p>
+<h2>What I'd do again</h2>
+<ul>
+<li><strong>Put the eval in the test target, behind a switch.</strong>
+It uses the real panel code, so it can't drift from the app, and it
+costs nothing when it's off.</li>
+<li><strong>Write checks against data.</strong> Copying a good answer
+into a check is how you end up testing wording.</li>
+<li><strong>Ship the decoding you evaluate.</strong> Greedy in the eval
+and sampling in the app would measure something nobody uses.</li>
+<li><strong>Log every change to the eval.</strong> A score is only
+meaningful next to the list of what the cases and checks were when it
+was measured.</li>
+<li><strong>Turn real questions into cases.</strong> My best cases are
+the ones I typed on my phone and got a bad answer to.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-i-havent-measured">
+<p class="section-kicker">Open questions</p>
+<h2>What I haven't measured</h2>
+<ul>
+<li><strong>Whether greedy output changes with OS updates.</strong> The
+model comes with the operating system. I haven't compared the same build
+across two OS versions, so I can't say how much of a score change could
+come from there.</li>
+<li><strong>The sweep since the leak guard went away.</strong> The
+144/150 was measured while a separate check still blocked replies that
+leaked answers. I removed that guard later and haven't re-run the
+sweep.</li>
+<li><strong>The manual notes.</strong> 24 cases have them, and nothing
+scores them yet. A reply can pass every coded check and still miss the
+point the note describes.</li>
+</ul>
+<p>If you evaluate on-device or small models and handle the
+one-sentence problem differently, I'd like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
