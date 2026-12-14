@@ -86,6 +86,18 @@
   .work-item p.footnote { max-width: 620px; margin-top: 10px; color: #7a8681; font-size: 12px; line-height: 1.5; }
   .stat-row dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
   .work-link { display: inline-block; margin-top: 14px; color: #28643a; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .notes-section { border-bottom: 1px solid var(--rule); }
+  .all-notes-link { color: #28643a; font-weight: 700; white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .all-notes-link:hover { color: var(--ink); }
+  .notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .note-card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; background: var(--white); border: 1px solid #d3dccb; border-top: 4px solid var(--lime); border-radius: 10px; transition: border-color .15s ease, transform .15s ease; }
+  .note-card:hover { border-color: #8fbf45; transform: translateY(-2px); }
+  .note-card .work-meta { text-transform: none; }
+  .note-card h3 { margin-bottom: 9px; font-size: 20px; line-height: 1.25; }
+  .note-card h3 a { text-decoration: none; }
+  .note-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+  .note-card:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .note-card p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
   .experience-grid { display: grid; grid-template-columns: .7fr 1.3fr; gap: 48px; }
   .experience-grid h2 { margin: 0; font-size: 42px; line-height: 1.1; }
   .experience-summary { max-width: 680px; margin: 0; color: var(--muted); font-size: 17px; }
@@ -116,6 +128,8 @@
     .work-grid { gap: 14px; }
     .work-item { padding: 20px 20px 22px; }
     .work-item:last-child { grid-template-columns: minmax(0, 1fr) 170px; gap: 22px; }
+    .notes-grid { grid-template-columns: 1fr; gap: 14px; }
+    .note-card { padding: 20px 20px 22px; }
     .credentials-inner { padding: 44px 24px; gap: 32px; }
     .footer-inner { padding: 28px 24px; }
   }
@@ -146,6 +160,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .note-card, .note-card:hover { transition: none; transform: none; }
   }
 </style>
 </head>
@@ -243,10 +258,38 @@
       </div>
     </div>
   </section>
+  <section class="notes-section" id="notes" aria-labelledby="notes-title">
+    <div class="section-wrap">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">03 / Latest notes</p>
+          <h2 id="notes-title">Notes from building with AI.</h2>
+        </div>
+        <a class="all-notes-link" href="notes/">All notes <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <ol class="notes-grid">
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-12-13">Dec 2026</time> · Local LLMs</p>
+          <h3><a href="notes/local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
+          <p>Splash and DFlash2 made local models on an M1 Max up to 2x faster, but every local run still understated its long drives by hours.</p>
+        </li>
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-12-13">Dec 2026</time> · On-device LLMs · RAG</p>
+          <h3><a href="notes/coach-rag-on-device.html">RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts</a></h3>
+          <p>Why counts and rankings are computed in Swift instead of retrieved, and what never goes in the index.</p>
+        </li>
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-12-12">Dec 2026</time> · Local LLMs · Agents</p>
+          <h3><a href="notes/9b-model-on-6gb-gpu.html">When VRAM overflows: a 9B agent model on a 6 GB laptop GPU</a></h3>
+          <p>Where VRAM overflow into shared memory makes a local 9B model fall off a speed cliff, and how I find it with a real agent request.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
   <section class="section-wrap" id="experience" aria-labelledby="experience-title">
     <div class="experience-grid">
       <div>
-        <p class="section-kicker">03 / Experience</p>
+        <p class="section-kicker">04 / Experience</p>
         <h2 id="experience-title">AI, software &amp; cloud security.</h2>
       </div>
       <p class="experience-summary">My experience spans applied AI, on-device LLM applications, real-time detection, embedding-based systems, cloud security, and high-performance production software. I focus on building practical systems that are reliable and useful in real-world settings.</p>
@@ -255,12 +298,12 @@
   <section class="credentials" aria-label="Education and skills">
     <div class="credentials-inner">
       <div class="education">
-        <p class="section-kicker">04 / Education</p>
+        <p class="section-kicker">05 / Education</p>
         <h2>University of Southern California</h2>
         <p><strong>M.S. in Computer Science</strong></p>
       </div>
       <div class="skills">
-        <p class="section-kicker">05 / Focus areas</p>
+        <p class="section-kicker">06 / Focus areas</p>
         <h2>Tools for useful AI.</h2>
         <ul class="skill-list">
           <li>Machine Learning</li>
