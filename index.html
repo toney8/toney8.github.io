@@ -269,7 +269,8 @@
         <a class="all-notes-link" href="notes/">All notes <span aria-hidden="true">&rarr;</span></a>
       </div>
       <!-- The 3 newest notes. These cards are a fallback: the script at the end of the page replaces them with the first 3 cards of notes/index.html. -->
-      <ol class="notes-grid" id="latest-notes">
+      <!-- Featured notes are picked by hand: edit these 3 cards to change them. -->
+      <ol class="notes-grid" id="featured-notes">
         <li class="note-card">
           <p class="work-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
           <h3><a href="notes/local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
@@ -281,9 +282,9 @@
           <p class="note-summary">Why counts and rankings are computed in Swift instead of retrieved, BM25 with a title gate over glossary, pattern and problem chunks, search terms the model picks and code checks, what never goes in the index, and the ideas the eval didn't support.</p>
         </li>
         <li class="note-card">
-          <p class="work-meta"><time datetime="2026-12-12">December 2026</time> · Local LLMs · Agents</p>
-          <h3><a href="notes/9b-model-on-6gb-gpu.html">When VRAM overflows: a 9B agent model on a 6 GB laptop GPU</a></h3>
-          <p class="note-summary">Where VRAM overflow into shared memory makes a local 9B model fall off a speed cliff, why a short test prompt put that cliff 20,000 tokens too high, and how I find it now with a real agent request.</p>
+          <p class="work-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · Evals</p>
+          <h3><a href="notes/coach-eval-on-device.html">When the eval score moves: evaluating an on-device AI coach</a></h3>
+          <p class="note-summary">How I test the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves even with greedy decoding, and a local judge model for what code can't check, tested against a human-reviewed gold standard first.</p>
         </li>
       </ol>
     </div>
@@ -337,50 +338,5 @@
     </nav>
   </div>
 </footer>
-<script>
-{
-  // Show the 3 newest notes: read the first 3 cards of the Notes page.
-  // If anything fails, the cards written in the HTML above stay as they are.
-  const list = document.getElementById('latest-notes');
-  const base = new URL('notes/', location.href);
-  const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-  if (list && window.fetch && window.DOMParser) {
-    fetch(new URL('index.html', base), { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
-      .then((html) => {
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const items = [...doc.querySelectorAll('.note-list .note-card')].slice(0, 3).map((card) => {
-          const link = card.querySelector('h2 a');
-          const time = card.querySelector('.note-meta time');
-          if (!link || !link.getAttribute('href')) return null;
-          const li = document.createElement('li');
-          li.className = 'note-card';
-          const meta = document.createElement('p');
-          meta.className = 'work-meta';
-          if (time) {
-            const t = document.createElement('time');
-            t.dateTime = time.getAttribute('datetime') || '';
-            t.textContent = text(time);
-            meta.append(t, document.createTextNode(text(card.querySelector('.note-meta')).slice(text(time).length)));
-          } else {
-            meta.textContent = text(card.querySelector('.note-meta'));
-          }
-          const h3 = document.createElement('h3');
-          const a = document.createElement('a');
-          a.href = new URL(link.getAttribute('href'), base).href;
-          a.textContent = text(link);
-          h3.append(a);
-          const summary = document.createElement('p');
-          summary.className = 'note-summary';
-          summary.textContent = text(card.querySelector('.note-summary'));
-          li.append(meta, h3, summary);
-          return li;
-        }).filter(Boolean);
-        if (items.length) list.replaceChildren(...items);
-      })
-      .catch(() => {});
-  }
-}
-</script>
 </body>
 </html>
