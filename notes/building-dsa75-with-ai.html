@@ -178,7 +178,7 @@
     <div class="post-intro">
 <p>DSA 75 is an iOS and iPadOS app for learning data structures and
 algorithms: 75 problems, a guided quiz for each one, an offline Python
-IDE and an on-device AI Coach. I built it with AI coding agents doing
+IDE and an <a href="coach-on-device-model.html">on-device AI Coach</a>. I built it with AI coding agents doing
 most of the typing. Looking back over the repository's full history, the
 way the work went is nothing like how I wrote software before. My job
 moved from writing code to two things: deciding, top-down, what gets
@@ -198,7 +198,7 @@ repository can't show something, I say so.</p>
 design doc and a phased plan, with a prompt per phase and a hard stop
 for my review after each one. The agent works one phase at a time and
 writes down what it decided, because the next session won't remember.</li>
-<li><strong>Guardrails, in layers.</strong> Reading every diff, the
+<li><strong>Guardrails, in layers.</strong> Diff review by risk, the
 compiler, 528 Swift Testing tests, 77 UI tests, schema and content
 checks on the problem bank, an evaluation harness for the AI Coach, and
 user acceptance testing on real devices. Each layer caught something the
@@ -233,7 +233,7 @@ it. Counted on December 11:</p>
 <tr><td>Test code</td><td>57 Swift files, about 11,400 lines</td></tr>
 <tr><td>Automated tests</td><td>528 <code>@Test</code> functions (Swift Testing), 77 XCUITest UI tests</td></tr>
 <tr><td>Quiz content</td><td>75 problems, 1,135 quiz items in two languages when the Socratic rewrite landed</td></tr>
-<tr><td>AI Coach eval cases</td><td>45 at the baseline, 128 on main today</td></tr>
+<tr><td>AI Coach eval cases</td><td>45 at the baseline, 128 in the 1.1.0 release</td></tr>
 <tr><td>Third-party dependencies</td><td>None</td></tr>
 </tbody>
 </table>
@@ -311,7 +311,7 @@ batches, which could run in parallel sessions, each working on exported
 copies of its own problems, one problem at a time, checking every
 example by running the reference solution, and stopping when the
 context got long. The first batch was committed on November 21 at 3 PM;
-all of problems 4 to 75 were merged into the bank by 12:45 AM.</p>
+all of problems 4 to 75 were merged into the bank by 12:45 AM the next day.</p>
 </section>
 
 <section class="post-section" id="2-guardrails">
@@ -323,7 +323,7 @@ all of problems 4 to 75 were merged into the bank by 12:45 AM.</p>
 <table>
 <thead><tr><th>Layer</th><th>What it checks</th></tr></thead>
 <tbody>
-<tr><td>Diff review</td><td>I read the change line by line before it's committed</td></tr>
+<tr><td>Diff review</td><td>By risk: I read logic, data migration, sync and purchase changes line by line; UI tweaks and quiz content rely mostly on the tests and check scripts below</td></tr>
 <tr><td>Compiler and types</td><td>Every UI string is a typed member that needs both Chinese and English</td></tr>
 <tr><td>Unit tests</td><td>Plan math, progress rules, trial and subscription states, the Coach's router, retrieval ranking and budgets</td></tr>
 <tr><td>Integration tests on the Simulator</td><td>The loopback server, the Python runner, StoreKit sessions, two-device sync with mocks</td></tr>
@@ -395,13 +395,13 @@ differently but meant the same thing. Distractors are now filtered by an
 equivalence key, with a test that no generated option duplicates the
 answer for any problem.</p>
 
-<h3>The guardrail nobody ran</h3>
+<h3>The guardrail I didn't run</h3>
 <p>The Coach plan said UI phases only build, and the full test run
 happens in Phase 7. When Phase 7 ran the tests, 145 of the 147 relevant
 tests passed on the first try. One of the two failures was the "no
 Chinese text outside the string tables" test. It had been failing since
-Phase 5, which put Chinese keywords in the Coach's data code. Nobody saw
-it, because nothing ran it. The lesson I took: a check only protects you
+Phase 5, which put Chinese keywords in the Coach's data code. I didn't
+see it, because nothing ran it. The lesson I took: a check only protects you
 at the moments it actually runs.</p>
 
 <h3>Review findings get tested too</h3>
@@ -412,11 +412,12 @@ retrieval is empty, and run 58 eval cases with and without it. Without
 the fallback, 58 of 58 passed; with it, 57 of 58, and the one that
 changed had picked up a hint from the extra notes and given away the
 answer. It wasn't adopted, and the decision log keeps the numbers.</p>
-<p>The Coach eval itself has its own note. The part that matters here:
+<p>The Coach eval itself has <a href="coach-eval-on-device.html">its own note</a>. The part that matters here:
 model output varies from run to run (with default sampling, 22 of 24
 identical questions got different answers), so every comparison between
 two versions runs with greedy decoding. The core set went from 21 of 45
-at the baseline to 121 of 122 before the 1.1.0 release.</p>
+at the baseline to 121 of 122 on December 8, before six more cases were
+added for the 1.1.0 release.</p>
 </section>
 
 <section class="post-section" id="3-uat">
@@ -442,29 +443,102 @@ the one case that chained a follow-up used a longer sentence. The fix
 came with three new eval cases that tap a prompt and then ask a short
 question.</li>
 <li><strong>A button that didn't open.</strong> On the iPad, the Coach
-button often ignored taps on every screen. Logs showed the touches going
-to system views under the button. XCUITest, on the Simulator and on the
-device, couldn't reproduce it, and neither could system-level taps on
-the Simulator. Only a finger on real hardware could. The fix was to stop
-fighting the system and use a standard navigation bar button, which the
-system handles like the back button.</li>
+button often ignored taps on every screen. XCUITest, on the Simulator
+and on the device, couldn't reproduce it, and neither could system-level
+taps on the Simulator. Only a finger on real hardware could. How that
+one was resolved is below.</li>
 </ul>
-<p>Getting the agent to see a real device was work in itself. For the
-iPhone with a hinge, Device Hub didn't support it well, so we needed a
-separate hinge plugin to fold it, and at first I took screenshots by
-hand and passed them to the agent. Installing a skill for that later
-made it easier.</p>
+<p>Getting the agent to see a device was work in itself. For the
+foldable iPhone Duo, which I could only test in Xcode's simulator, the
+agent had no way to fold it or capture what each fold looked like. At
+first I folded and rotated it by hand and passed screenshots to the
+agent, one state at a time, which made every round slow. So I went
+looking, found a small command-line tool that sets the simulator's hinge
+angle, and added it to Claude as a skill. From then on the agent could
+fold the simulator, rotate it and check the result itself, and the Duo
+work sped up. With the SDK as it is today, I think an agent without
+something like that would have a very hard time adapting an app to the
+Duo. (More in <a href="ai-coach-button-design.html">the iPhone Duo
+note</a>.)</p>
 <p>Three rounds of device testing that day produced eval cases
 <code>device-1</code> through <code>device-20</code>, including my exact
 five questions in a row that once broke the topic check. That is the
 loop I want: a person finds it, and then a test makes sure it stays
 found.</p>
-<p>The same goes for things no test would judge. The decision log for
-the native code editor records that attempts v2 to v27 failed (line
-numbers stuck at 1, a text view that dropped typed characters, repeated
-drawing) before v28 settled on a <code>UITextView</code> with a separate
-line-number column. Each of those failures was something I saw by
-typing into it.</p>
+<h3>When the agent gets stuck</h3>
+<p>Some problems the agent couldn't solve by trying again. In those,
+I had to step in and do the analysis myself.</p>
+<p><strong>The iPad button.</strong> The agent's fixes for the button
+that ignored taps didn't work; rebuilding it as a UIKit glass button
+failed the same way. So I dug into it myself. The logs showed
+the touches landing on system views under the button, not on the button.
+I then had the agent search for reports of the same behaviour, to tell
+whether the problem was in my code or in the system. I never found a
+cause I could fix, so I decided to stop fighting the system and switch to a
+standard navigation bar button, which the system handles like the back
+button.</p>
+<p><strong>The code editor.</strong> On November 14 the agent went
+through versions v2 to v27 of a native code editor without getting one
+that worked: line numbers stuck at 1, a gutter that landed at the
+bottom, a text view that dropped typed characters, text drawn twice.
+Each failure was something I saw by typing into it. For v28 I gave the
+agent a reference implementation to follow, and that design held: a
+<code>UITextView</code> with a separate line-number label. Then typing
+made the editor jump to the far right. The agent's next two fixes
+didn't help. Before it shipped a third, I pointed it, from what I saw on
+screen, at the subclass that updates the content width. Then
+I noticed it measured the longest line, while the cursor sits on the
+current line. Then I found an exact repro: delete the first "s" in
+"pass" and nothing happens; delete the second and it jumps. Each of
+those turned into the next fix. The code comments record who found
+what.</p>
+<p><strong>A solution of my own.</strong> Problem 3, First Missing
+Positive, had the usual reference solution, which the agent could
+explain but not make easier to read:</p>
+<pre class="code" data-lang="python"><code>while 1 &lt;= nums[i] &lt;= n and nums[nums[i] - 1] != nums[i]:
+    j = nums[i] - 1
+    nums[i], nums[j] = nums[j], nums[i]</code></pre>
+<p><code>nums[nums[i] - 1]</code> is where learners get lost, and the
+mapping from a value to its index is written three times: twice as
+<code>- 1</code> here, and once more as <code>i + 1</code> in the final
+scan. I rewrote it around
+two small helpers:</p>
+<pre class="code" data-lang="python"><code>def home_index_of(v):
+    return v - 1
+
+def at_home(v):
+    return nums[home_index_of(v)] == v
+
+while 1 &lt;= nums[i] &lt;= n and not at_home(nums[i]):
+    home_index = home_index_of(nums[i])
+    nums[i], nums[home_index] = nums[home_index], nums[i]</code></pre>
+<p>Two extra functions, but naming a concept is one of the things
+functions are for. What the names buy:</p>
+<ul>
+<li><strong>Values and indexes stop getting mixed up.</strong> That mix-up
+is what makes this problem hard. <code>home_index_of(v)</code> takes a
+value and returns an index, and the name says so.</li>
+<li><strong>The rule is written once.</strong> "Value v belongs at index
+v − 1" lives in one function instead of three places, so there is only
+one place to get it wrong.</li>
+<li><strong>The code reads like the algorithm.</strong> The loop says
+"while it's in range and not at home, send it home". The final scan says
+"the first value not at home is the answer". Both use the same
+<code>at_home</code>, so they can't disagree.</li>
+<li><strong>It avoids a common Python bug.</strong> Writing the swap as
+<code>nums[i], nums[nums[i] - 1] = ...</code> changes
+<code>nums[i]</code> before the second index is computed, so the value
+lands in the wrong slot. Computing <code>home_index</code> first rules
+that out.</li>
+</ul>
+<p>The cost is a function call per check, a constant factor; it is
+still O(n) time and O(1) space. One condition stays with the caller:
+<code>at_home(v)</code> is only valid for v in 1 to n, so the range
+check has to come first in the loop. The quiz has a question on exactly
+that. This is the part of the project I'm proudest of. Every published version I could
+find writes <code>nums[i] - 1</code> inline, at most as a local
+variable; none names the mapping and the check like this. The quiz now
+builds up to it step by step.</p>
 </section>
 
 <section class="post-section" id="4-offline">
@@ -549,6 +623,10 @@ the agent doesn't have.</li>
 the bank, a type that won't compile without both languages and a test
 that fails on Chinese text outside the string tables all work better
 than a rule the agent might forget.</li>
+<li><strong>Giving the agent tools is part of the job.</strong> The
+hinge skill for the Duo turned a slow screenshot loop into checks the
+agent ran itself. When the agent is stuck because it can't see
+something, the fix is often a tool, not a better prompt.</li>
 <li><strong>Every bug that gets through becomes a test.</strong> The
 duplicate-record bug, the lost deep links, the Coin Change distractor
 and the stuck suggestion all left a test or an eval case behind.</li>
@@ -565,8 +643,9 @@ bugs in this project were found by hand.</li>
 commits, from November 16 to 19, carry the agent's co-author trailer.
 The phase rules tell the agent not to add one, so the trailer says
 nothing about the rest.</li>
-<li><strong>My diff reviews.</strong> I read the changes before they're
-committed, but a review leaves no trace in git.</li>
+<li><strong>My diff reviews.</strong> I review changes before they're
+committed, closely where a mistake is costly, but a review leaves no
+trace in git.</li>
 <li><strong>The audit and quiz reviews.</strong> A round of audit tasks
 was merged on November 21 as separate branches, and the quiz rewrite
 had review reports, but both kept their reports out of the
@@ -575,8 +654,10 @@ repository.</li>
 there.</li>
 <li><strong>The newest change.</strong> The app is being repositioned
 from interview prep to learning data structures and algorithms with the
-Coach. That branch changes the Coach's prompt, so it waits for the
-132-case eval to run again on device before it merges.</li>
+Coach. Rewording the Coach's prompt for it made three eval cases that
+used to pass fail, so that part of the prompt was put back. With four
+new cases, the eval stands at 130 of 132, and the branch waits on the
+last two before it merges.</li>
 </ul>
 <p>If you ship AI-built apps that can't phone home, I'd like to hear how
 you find the bugs your users hit.</p>
