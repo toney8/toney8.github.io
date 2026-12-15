@@ -204,7 +204,7 @@
 <section class="post-section" id="testing">
 <h2>Testing a foldable without one</h2>
 <p>I didn't have a real Duo, so everything here was built and checked in Xcode's simulator. At first I folded and rotated it by hand and sent screenshots to my AI coding agent, one state at a time.</p>
-<p>A small command-line hinge tool changed that. The agent could fold, rotate and check the result itself. The final pass walked through closed, open and partly folded, rotating four times in each.</p>
+<p>That was slow, and the agent had no way to fold the simulator or capture each state on its own. So I went looking, found a small command-line tool that sets the simulator's hinge angle, and added it to my agent as a skill. From then on the agent could fold, rotate and check the result itself, and the work sped up. With the SDK as it is today, I think an agent without something like that would have a very hard time adapting an app to the Duo. The final pass walked through closed, open and partly folded, rotating four times in each.</p>
 <p>A clean pass in the simulator was reassuring, but it isn't the same as a finger on glass. The iPad showed me why.</p>
 </section>
 <section class="post-section" id="ipad">
