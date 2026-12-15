@@ -169,6 +169,7 @@
         <li>LM Studio (llama.cpp, CUDA)</li>
         <li>Qwen 3.5 9B on an RTX 2060 6 GB</li>
         <li>About 10 min read</li>
+        <li><a href="#update-2026-12-11">Updated December 11</a></li>
       </ul>
     </div>
   </section>
@@ -475,6 +476,102 @@ from the cache, and I haven't timed a long session at 53,248 yet.</li>
 </ul>
 <p>If you run agents on small GPUs and have measured this differently, I
 would like to compare notes.</p>
+</section>
+
+<section class="post-section" id="update-2026-12-11">
+<p class="section-kicker">Update · <time datetime="2026-12-11">December 11, 2026</time></p>
+<h2>Update: a long Hermes session at 53,248</h2>
+<p>After writing this, I used the setup above for a real task in Hermes,
+planning a road trip, with web search on. One session was already
+cluttered: earlier, while it ran on a different model, mid-session
+compression had sent it into long loops of repeated searches. I kept
+that session on purpose as a stress test for the 9B. I wanted to know whether the 9B is usable
+day to day, not to debug that session. It is, for short and medium tasks
+in a clean session, once one Hermes setting is fixed.</p>
+
+<h3>Replies cut off by the context window</h3>
+<p>As the session grew, replies stopped halfway through. Hermes treats
+any model as having at least a 64K window, so its automatic compression
+was set to start at 55,705 tokens. That is above the 53,248 I load in LM
+Studio. The conversation outgrew the real window before Hermes
+compressed it: generation ran into the end of the context, and LM Studio
+then rejected the next request with
+<code>exceed_context_size_error</code>.</p>
+<p>The fix is to set the trigger below the real window in Hermes's
+<code>config.yaml</code>:</p>
+<pre class="code" data-lang="yaml"><code>compression:
+  threshold_tokens: 45000</code></pre>
+<p>I also lowered <code>proactive_prune_tokens</code> to 35,000 and set
+<code>idle_compact_after_seconds</code> to 1,800. Hermes did not pick up
+the change until I fully restarted it. After that, its
+<code>/context</code> command showed the auto-compress threshold at
+45,000.</p>
+<p>With this setting, an overflow no longer cuts the reply off. In the
+case I logged, the first request still got the 400 error, then Hermes
+compressed the conversation from about 49K to about 35K tokens, sent it
+again, and the reply came through. I haven't yet seen Hermes compress
+before sending, at 45K, which is what the setting is meant to do. For
+now the compress-and-retry path is what I am counting on.</p>
+
+<h3>A cluttered session, not thinking, made it stop early</h3>
+<p>Even with the window fixed, the model sometimes ended a reply early
+in the stress-test session, in the middle of a table. LM Studio logged a normal end of generation
+with nothing truncated, so the model stopped by itself. To find out why,
+I sent one fixed prompt in five setups. It asked for a day-by-day
+itinerary table and told the model not to search, though search was
+available:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Session</th>
+<th>Prompt</th>
+<th>Thinking</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Stress-test session</td><td>about 35.5K</td><td>off</td><td>stopped mid-table</td></tr>
+<tr><td>Stress-test session</td><td>about 35.5K</td><td>on</td><td>stopped mid-table</td></tr>
+<tr><td>New session</td><td>about 20K</td><td>off</td><td>finished</td></tr>
+<tr><td>New session</td><td>about 20K</td><td>on</td><td>finished</td></tr>
+<tr><td>New session with the stress-test session's compaction summary</td><td>about 26.5K</td><td>off</td><td>finished, and called <code>execute_code</code> to work out the dates</td></tr>
+</tbody>
+</table></div>
+<p>A new session's first request is about 20K tokens. The 47,303-token
+request in the sections above came from a long-running session, which
+is why it was so much bigger.</p>
+<p>Thinking is not the cause. Something in the stress-test session's
+recent history is. That history held the other model's search loops
+and several replies that had been cut off. Those are my main
+suspects, though I didn't isolate which one. In practice the answer is
+simple: when a session gets cluttered, start a new one.</p>
+
+<h3>Finished is not the same as correct</h3>
+<p>Because the test prompt said not to search, the tables that
+finished came from the model alone, and they were full of
+mistakes:</p>
+<ul>
+<li>Detours through Death Valley and Las Vegas that the trip didn't
+need.</li>
+<li>Invented trails, and places put in the wrong park.</li>
+<li>A duplicated day.</li>
+</ul>
+<p>Without search, the 9B makes up routes and places. For factual
+work, let it search, or use a bigger model.</p>
+
+<h3>Where that leaves me</h3>
+<p>The model is decent, and I'm happy with how it performs on the RTX
+2060.</p>
+<ul>
+<li><strong>Usable:</strong> the 9B on this laptop works in Hermes for
+short and medium tasks in a clean session.</li>
+<li><strong>Set the compression trigger below the real window</strong>
+and restart Hermes after changing it.</li>
+<li><strong>Start a new session</strong> when one gets cluttered with
+errors and cut-off replies.</li>
+<li><strong>Fact-heavy tasks</strong> need the model to search, or a
+larger model.</li>
+</ul>
 </section>
   </article>
   <aside class="post-end" aria-label="About the author">

@@ -64,7 +64,7 @@
   .section-heading h2 { max-width: 520px; }
   .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .work-item { padding: 22px 26px 24px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
-  .work-item:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 210px); gap: 32px; align-items: center; }
+  .work-item:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
   .work-meta { margin-bottom: 10px; color: #4a7734; font-size: 12px; font-weight: 700; text-transform: uppercase; }
   .work-item h3 { margin-bottom: 9px; font-size: 22px; line-height: 1.25; }
   .work-item p { max-width: 570px; margin-bottom: 0; color: var(--muted); font-size: 15px; }
@@ -73,7 +73,7 @@
   .app-title-row h3 { margin-bottom: 0; }
   .work-item p.app-tagline { max-width: 460px; margin-top: 3px; color: #28643a; font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.35; }
   .app-icon { width: 76px; height: 76px; flex: none; border-radius: 17px; object-fit: cover; }
-  .work-image { display: block; width: 100%; max-width: 210px; height: auto; aspect-ratio: 221 / 480; object-fit: cover; border-radius: 10px; justify-self: end; }
+  .work-image { display: block; width: 100%; max-width: 210px; height: auto; aspect-ratio: 221 / 480; object-fit: cover; border-radius: 10px; justify-self: center; }
   .work-item p.case-study { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #8fbf45; border-radius: 0 8px 8px 0; background: #eef4e4; color: var(--ink); font-size: 15px; line-height: 1.55; }
   .feature-list { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
   .feature-list li { position: relative; max-width: 620px; padding-left: 18px; color: var(--muted); font-size: 15px; line-height: 1.55; }
@@ -86,6 +86,19 @@
   .work-item p.footnote { max-width: 620px; margin-top: 10px; color: #7a8681; font-size: 12px; line-height: 1.5; }
   .stat-row dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
   .work-link { display: inline-block; margin-top: 14px; color: #28643a; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .notes-section { border-bottom: 1px solid var(--rule); }
+  .all-notes-link { color: #28643a; font-weight: 700; white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .all-notes-link:hover { color: var(--ink); }
+  .notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .note-card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; background: var(--white); border: 1px solid #d3dccb; border-top: 4px solid var(--lime); border-radius: 10px; transition: border-color .15s ease, transform .15s ease; }
+  .note-card:hover { border-color: #8fbf45; transform: translateY(-2px); }
+  .note-card .work-meta { text-transform: none; }
+  .note-card h3 { margin-bottom: 9px; font-size: 20px; line-height: 1.25; }
+  .note-card h3 a { text-decoration: none; }
+  .note-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+  .note-card:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .note-card p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
+  .note-card p.note-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .experience-grid { display: grid; grid-template-columns: .7fr 1.3fr; gap: 48px; }
   .experience-grid h2 { margin: 0; font-size: 42px; line-height: 1.1; }
   .experience-summary { max-width: 680px; margin: 0; color: var(--muted); font-size: 17px; }
@@ -116,6 +129,8 @@
     .work-grid { gap: 14px; }
     .work-item { padding: 20px 20px 22px; }
     .work-item:last-child { grid-template-columns: minmax(0, 1fr) 170px; gap: 22px; }
+    .notes-grid { grid-template-columns: 1fr; gap: 14px; }
+    .note-card { padding: 20px 20px 22px; }
     .credentials-inner { padding: 44px 24px; gap: 32px; }
     .footer-inner { padding: 28px 24px; }
   }
@@ -124,7 +139,7 @@
     .wordmark { flex-shrink: 0; }
     .wordmark span:last-child { white-space: nowrap; }
     .nav-links { gap: 12px; }
-    .nav-links a:nth-child(1), .nav-links a:nth-child(3) { display: none; }
+    .nav-links a:nth-child(1), .nav-links a:nth-child(4) { display: none; }
     .nav-links a { font-size: 12px; }
     .hero { grid-template-columns: 1fr; gap: 20px; padding: 24px 20px 30px; }
     h1 { font-size: 50px; }
@@ -146,6 +161,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .note-card, .note-card:hover { transition: none; transform: none; }
   }
 </style>
 </head>
@@ -156,8 +172,8 @@
     <nav class="nav-links" aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#work">Work</a>
-      <a href="#experience">Experience</a>
       <a href="notes/">Notes</a>
+      <a href="#experience">Experience</a>
       <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </nav>
   </div>
@@ -173,7 +189,7 @@
         </div>
       </div>
       <figure class="hero-visual">
-        <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/70/95/b9/7095b922-a1d2-7cc9-4948-54d6d339386e/dsa75-app-store-today-2026-12-09.png/460x1000bb.jpg" alt="DSA 75 Today screen with a 25-day learning plan and the AI Coach button" width="460" height="1000">
+        <img src="dsa75/dsa75-preview-portrait-today-2026-12-14.jpg" alt="DSA 75 Today screen: Master DSA in 25 days, with the day's tasks, a 25-day check-in calendar and the AI Coach button" width="443" height="960">
         <figcaption><img class="caption-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512"></figcaption>
       </figure>
     </section>
@@ -243,10 +259,39 @@
       </div>
     </div>
   </section>
+  <section class="notes-section" id="notes" aria-labelledby="notes-title">
+    <div class="section-wrap">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">03 / Featured notes</p>
+          <h2 id="notes-title">Notes from building with AI.</h2>
+        </div>
+        <a class="all-notes-link" href="notes/">All notes <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <!-- Featured notes are picked by hand: edit these 3 cards, and the same 3 in notes/index.html. -->
+      <ol class="notes-grid" id="featured-notes">
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
+          <h3><a href="notes/local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
+          <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local run still understated its long drives by hours, and cloud Gemini came much closer.</p>
+        </li>
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · Evals</p>
+          <h3><a href="notes/coach-eval-on-device.html">When the eval score moves: evaluating an on-device AI coach</a></h3>
+          <p class="note-summary">How I test the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves even with greedy decoding, and a local judge model for what code can't check, tested against a human-reviewed gold standard first.</p>
+        </li>
+        <li class="note-card">
+          <p class="work-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · RAG</p>
+          <h3><a href="notes/coach-rag-on-device.html">RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts</a></h3>
+          <p class="note-summary">Why counts and rankings are computed in Swift instead of retrieved, BM25 with a title gate over glossary, pattern and problem chunks, search terms the model picks and code checks, what never goes in the index, and the ideas the eval didn't support.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
   <section class="section-wrap" id="experience" aria-labelledby="experience-title">
     <div class="experience-grid">
       <div>
-        <p class="section-kicker">03 / Experience</p>
+        <p class="section-kicker">04 / Experience</p>
         <h2 id="experience-title">AI, software &amp; cloud security.</h2>
       </div>
       <p class="experience-summary">My experience spans applied AI, on-device LLM applications, real-time detection, embedding-based systems, cloud security, and high-performance production software. I focus on building practical systems that are reliable and useful in real-world settings.</p>
@@ -255,12 +300,12 @@
   <section class="credentials" aria-label="Education and skills">
     <div class="credentials-inner">
       <div class="education">
-        <p class="section-kicker">04 / Education</p>
+        <p class="section-kicker">05 / Education</p>
         <h2>University of Southern California</h2>
         <p><strong>M.S. in Computer Science</strong></p>
       </div>
       <div class="skills">
-        <p class="section-kicker">05 / Focus areas</p>
+        <p class="section-kicker">06 / Focus areas</p>
         <h2>Tools for useful AI.</h2>
         <ul class="skill-list">
           <li>Machine Learning</li>

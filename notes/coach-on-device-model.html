@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>One job per call: building the DSA 75 AI Coach on Apple&#39;s on-device model | Toney</title>
+<meta name="description" content="How the DSA 75 AI Coach runs on Apple&#39;s on-device model with FoundationModels: a fresh session per question, one judgment per call, facts computed in Swift, a 4,096-token budget and greedy decoding.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One job per call: building the DSA 75 AI Coach on Apple&#39;s on-device model">
+<meta property="og:description" content="A fresh session per question, one judgment per call, facts computed in Swift: what it took to build a useful tutor on Apple&#39;s on-device model.">
+<meta property="og:url" content="https://toney.pro/notes/coach-on-device-model.html">
+<meta property="article:published_time" content="2026-11">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/coach-on-device-model.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">One job per call</h1>
+      <p class="post-subtitle">Building the DSA 75 AI Coach on Apple's on-device model</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-11">November 2026</time></li>
+        <li>Swift · FoundationModels</li>
+        <li>iOS 27, on-device only</li>
+        <li>About 8 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>DSA 75 is my iOS app for learning data structures and algorithms
+through 75 classic problems, with step-by-step quizzes and a Python
+editor that runs on the phone. Its AI Coach is a Socratic tutor that
+knows which screen you are on: it gives a hint or asks one guiding
+question instead of handing over the answer. It runs entirely on
+Apple's on-device model, with no network calls. This post is about what
+it took to get useful answers out of a small model with a small context
+window, and the design that came out of it.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Forget the conversation on purpose.</strong> With its
+history in view, the model copied its own earlier replies. Every
+question now starts fresh.</li>
+<li><strong>Give the model one job per call.</strong> Asked to decide
+several things at once, it got the easy one right and defaulted the
+rest. Several small calls beat one big one.</li>
+<li><strong>When no wording stops a mistake, take the text away.</strong>
+The model kept repeating a question it was asked to explain. A second
+call that never sees the question fixed it.</li>
+<li><strong>The model writes; code counts.</strong> Every number, list
+and ranking is computed by the app and handed to the model as
+facts.</li>
+<li><strong>Not giving away the answer is best effort.</strong> Every
+way I tried to enforce it made the Coach worse.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-setup">
+<p class="section-kicker">Context</p>
+<h2>The setup</h2>
+<ul>
+<li>The Coach uses only the model on the device. Nothing goes to a
+server, including the learner's questions and code.</li>
+<li>The model is small, and I budget each prompt for a context window
+of 4,096 tokens. The rules, what is on screen, notes for the question,
+the learner's code and the reply all have to fit.</li>
+<li>I measure changes with an eval that runs the real model, on a Mac
+and on an iPad mini with an A17 Pro. I also use the Coach by hand on my
+iPhone and the iPad mini, and several problems below first showed up
+there.</li>
+</ul>
+</section>
+
+<section class="post-section" id="1-only-when-it-can-answer">
+<p class="section-kicker">01</p>
+<h2>Show the Coach only when it can answer</h2>
+<p>The model isn't on every device. Where it is, Apple Intelligence may
+be switched off, the model may still be downloading, or the language may
+not be supported. In all of those cases the app shows no Coach button:
+a button that can't answer is worse than no button. The app
+checks again whenever it comes back to the foreground, because the
+learner may have turned Apple Intelligence on in Settings in the
+meantime.</p>
+</section>
+
+<section class="post-section" id="2-forget-the-conversation">
+<p class="section-kicker">02</p>
+<h2>Forget the conversation on purpose</h2>
+<p>The first design kept one conversation per screen, trimmed to the
+last few turns. On a code editor, I tapped the suggested question "Can
+it be more efficient?" twice and got the same reply both times. After
+that, whatever I asked, I got that same reply.</p>
+<p>The model copies a reply it can see in its own history. A higher
+temperature, random sampling and a "don't repeat yourself" rule didn't
+help, and the framework has no repetition penalty to turn up. So every
+question now gets a new session, holding the rules, the current screen
+and any notes found for the question, but never the model's earlier
+replies.</p>
+<p>That breaks follow-ups: "Why?" means nothing without the previous
+reply. So when there was an earlier exchange, one small call first
+decides whether the new message depends on it and, if so, rewrites it
+as a standalone question. The app checks the rewrite before using it.
+It has to bring in something from the earlier exchange that the message
+didn't have, otherwise the model may just be echoing the examples in
+its prompt. I don't trust the model's own yes or no on this either; what
+it actually did to the message decides.</p>
+</section>
+
+<section class="post-section" id="3-one-job-per-call">
+<p class="section-kicker">03</p>
+<h2>One job per call</h2>
+<p>My first plan allowed at most two model calls per question: one to
+route it and one to reply. It didn't hold. When one call had to decide
+several things, the small model got the easy one right and defaulted the
+rest. So the rule became one judgment per call, with code combining the
+results.</p>
+<p>A question typed on a quiz step now costs four or five calls in all.
+Short ones decide whether the learner wants the answer, a review of
+their code or something else; whether the message continues the last
+exchange; and what language it is in and whether it is about studying
+at all. Then the reply is written. A suggested question already says
+what it wants, so it skips straight to the reply. Each short call fills
+in a small structured form, and each has a fallback: if one fails, the
+question goes on as asked rather than stopping.</p>
+<p>The same rule replaced keyword lists. There used to be lists for
+"give me the answer" and its negations, and they only caught the
+phrasings someone had thought of. Now a model call decides intent, and
+words alone never do.</p>
+<p>Structured output (<code>@Generable</code>) made these calls
+reliable, but its shape mattered as much as the instructions. Each of
+these came from a failing case:</p>
+<ul>
+<li><strong>Field order.</strong> Asking the model to write down what
+the message wants before it chooses a category fixed cases it had read
+backwards.</li>
+<li><strong>Names.</strong> A choice called "answer" was read as
+"answering any question". Renaming it to "reveal the answer" fixed
+that.</li>
+<li><strong>Order of choices.</strong> With "other" listed first,
+"give me a hint" and "Thanks!" came back as requests for the
+answer.</li>
+<li><strong>Fields are written in order, within a length cap.</strong>
+On my iPad, the model spent its whole output copying the previous
+reply into an early field and never reached the one that mattered.
+Putting the decisions first, and no longer showing it the previous
+reply, fixed it.</li>
+</ul>
+</section>
+
+<section class="post-section" id="4-take-the-text-away">
+<p class="section-kicker">04</p>
+<h2>When rewording fails, take the text away</h2>
+<p>Many quiz and editor replies end with a guiding question. Under it,
+the panel offers "Explain the question above", for a learner who didn't
+follow it. That reply was one call: explain the question, then end with
+a shorter, simpler one instead of repeating it.</p>
+<p>On my iPad mini, the model explained the question and then ended
+with the same question, word for word. "Can you check the heights at
+indices 1 and 3?" came back as itself. Counting the original, I tried
+seven versions of the instruction: saying it positively, asking about
+one small thing, asking for the explanation first and the question last,
+passing the question only as background. None stopped it. The best ones
+swapped a single word.</p>
+<p>My guess at the cause: whatever the wording, the question was in
+the input, and it was a sentence the model had just written. When a
+small model reaches the point where it has to ask something, writing
+that sentence again is the easiest path.</p>
+<p>So the reply became two calls. The first only explains and asks
+nothing. The second, in a new session, gets the screen and the
+explanation but not the original question, and asks a new one. It
+can't copy what it never sees. I also considered one call with separate
+fields for the explanation and the question, but the model would still
+see the question there.</p>
+<p>The full eval on the iPad mini went from 130 to 132 of 132, at the
+cost of about a second on this one reply. The copying stopped, but the
+new questions aren't always good. Guessing from the explanation alone,
+the second call sometimes asks about a side detail, such as the
+difference between two heights when only the shorter one matters. A
+local model that grades the Coach's guiding questions still rates 9 of
+the 42 in the eval as bad, this case among them, so this is where I'm
+working next.</p>
+</section>
+
+<section class="post-section" id="5-code-counts">
+<p class="section-kicker">05</p>
+<h2>The model writes, code counts</h2>
+<p>On the plan and progress screens, questions are about the learner's
+own data: what's due today, how many Hard problems are left, what to do
+next. The first version gave the model tools to look these up. It
+worked, but not well enough. The model sometimes wrote a tool call out
+as text instead of making it, called a tool without the argument it
+needed, or made up problems that aren't in the app.</p>
+<p>So these screens now use a router. One call only classifies the
+question, the app computes the facts for that kind of question, and the
+reply gets the facts as plain text, with no tools at all. My first
+router also asked the model to fill in the filters, and it wrote the
+literal word "pattern" as a pattern. Leaving it only the kind of
+question took the eval from 36 to 43 of 45, against 40 for tool calling
+on the same cases, and roughly halved the time per question.</p>
+<p>How the facts are worded matters too. "1 of 14 done" was read as "1
+Hard problem", so totals now come first. A summary that began "DSA 75:
+75 problems" led the model to list problems it made up, until the
+summary said plainly that it held no titles.</p>
+</section>
+
+<section class="post-section" id="6-small-budget">
+<p class="section-kicker">06</p>
+<h2>A small, fixed budget</h2>
+<p>Every part of a prompt has a fixed share of the 4,096 tokens, set in
+one place, and text is cut to fit using the model's own count of tokens.
+Fixed shares make failures easy to reason about: notes for a question
+can never crowd out the learner's code. The reply's share had to grow
+once, when a list of 14 problems stopped at the 11th. Other replies stay
+short because the instructions ask for a few sentences.</p>
+</section>
+
+<section class="post-section" id="7-same-input-same-answer">
+<p class="section-kicker">07</p>
+<h2>Same input, same answer</h2>
+<p>Every call uses greedy decoding, so the same input always gets the
+same output. With the default sampling, 22 of 24 identical inputs got a
+different reply on a second run, and one ordinary question sometimes
+tripped a safety refusal. Greedy decoding means a score on the eval is
+what learners actually get, and a failure can be reproduced on the next
+run. I cover how that eval works in a separate note.</p>
+</section>
+
+<section class="post-section" id="8-not-giving-away-the-answer">
+<p class="section-kicker">08</p>
+<h2>Not giving away the answer</h2>
+<p>A tutor that names the correct option is no tutor, so I tried hard to
+make leaks impossible. Every attempt made the Coach worse:</p>
+<ul>
+<li><strong>Matching the reply against the answer.</strong> The model
+mostly paraphrased, so the check rarely caught anything, and when it
+did, the learner saw half a sentence.</li>
+<li><strong>Asking the model whether a reply leaked.</strong> It
+flagged replies that hadn't, cost another call, and ended
+streaming.</li>
+<li><strong>Not giving the model the answer at all.</strong> The
+options are on the screen, so the model picked one and used it in a
+leading question. Leaks went up, from 1 to 4 in 48 cases.</li>
+</ul>
+<p>So not revealing the answer is best effort, through the instructions
+only. When a learner really wants it, the app decides, not the model:
+the first request on a quiz step gets a bigger hint, and the second gets
+the answer with a short explanation.</p>
+</section>
+
+<section class="post-section open-questions" id="what-i-havent-settled">
+<p class="section-kicker">Open questions</p>
+<h2>What I haven't settled</h2>
+<ul>
+<li><strong>Better questions, not just new ones.</strong> Giving the
+question-writing call the step's own authored hint may give it
+something to aim at.</li>
+<li><strong>Which calls to merge back.</strong> Each extra call costs
+time. The app logs how long each one takes on my devices, and those
+numbers will decide which ones are worth combining.</li>
+<li><strong>Whether greedy sounds too rigid.</strong> If replies start
+to read as canned, I may allow a little randomness in the reply only,
+keeping every judgment fixed.</li>
+</ul>
+<p>Separate notes cover how I evaluate the Coach, the retrieval behind
+its notes, and the tab bar button. If you are building on Apple's
+on-device model and have found other ways around these limits, I would
+like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>7 LLMs, one road trip, zero correct plans | Toney</title>
+<meta name="description" content="7 LLMs, one road-trip prompt, 44 drive legs checked on Google Maps. Speculative decoding made my local models up to 2x faster on an M1 Max. Every local run still got the long drives hours wrong, and no run got every drive time right.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="7 LLMs, one road trip, zero correct plans">
+<meta property="og:description" content="Speculative decoding made my local models up to 2x faster. Every one still got the drive times wrong, checked leg by leg on Google Maps.">
+<meta property="og:url" content="https://toney.pro/notes/local-models-itinerary-test.html">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://toney.pro/notes/local-models-itinerary-test.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /* Draft-only notes: remove before publishing */
+  .draft-banner { margin: 0 0 24px; padding: 10px 14px; border: 1px dashed var(--coral); border-radius: 8px; background: #fff1ec; color: var(--ink); font-size: 14px; font-weight: 600; }
+  .post-section p.draft-note { padding: 10px 14px; border-left: 3px solid var(--coral); background: #fff1ec; color: var(--ink); font-size: 14px; }
+
+  /* Paired bar chart, native vs Splash */
+  .bars { margin: 6px 0 26px; padding: 20px 22px 14px; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  .bars h3 { margin: 0 0 4px; font-size: 16px; }
+  .bars .bars-note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .bar-group { margin-bottom: 18px; }
+  .bar-group:last-of-type { margin-bottom: 10px; }
+  .bar-model { margin: 0 0 6px; color: var(--ink); font-size: 14px; font-weight: 700; }
+  .bar-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .bar-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .bar-track { display: flex; align-items: center; height: 22px; }
+  .bar-fill { height: 100%; border-radius: 3px; background: #b9c4bd; }
+  .bar-fill.splash { background: var(--deep-green); }
+  .bar-value { margin-left: 8px; color: var(--ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar-legend { display: flex; gap: 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+  .bar-legend li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: #b9c4bd; vertical-align: -1px; }
+  .bar-legend li.splash::before { background: var(--deep-green); }
+
+  /* Prompt and its translation side by side */
+  .lang-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .lang-pair pre.code { margin-bottom: 22px; white-space: pre-wrap; }
+  @media (max-width: 900px) { .lang-pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">7 LLMs, one road trip, zero correct plans</h1>
+      <p class="post-subtitle">Speculative decoding made my local models up to 2x faster. Every one still got the drive times wrong, checked leg by leg on Google Maps.</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-13">December 2026</time></li>
+        <li>oMLX 0.8.6rc1 + Splash 1.8.0-m1</li>
+        <li>M1 Max, 64 GB</li>
+        <li>About 15 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p><strong>Speculative decoding made my local models up to twice as fast.
+It didn't make them right.</strong></p>
+<p>I gave one road-trip prompt to seven models, 25 runs in all, through
+the same agent harness: local models on an M1 Max with 64 GB, and cloud
+Gemini. Then I checked 44 drive legs on Google Maps. Every local run
+understated its long legs, by 1 to 4.5 hours. Cloud Gemini came much
+closer, but not one of the 25 runs got every drive time right.</p>
+<p>This post is the data, what it means if you run agents on local models
+on a laptop, and what I changed in my own setup.</p>
+    </div>
+
+<section class="post-section tldr" id="takeaways">
+<p class="section-kicker">Summary</p>
+<h2>What you can take from this</h2>
+<ul>
+<li><strong>On a laptop, local models are fast enough but not right
+enough.</strong> Every local run understated its long drives by 1 to 4.5
+hours. Cloud Gemini came much closer.</li>
+<li><strong>Splash + DFlash2 runs on an M1 Max today</strong>, with oMLX
+0.8.6rc1 and the Splash M1 build. It also let Qwen4 8-bit load, which
+plain oMLX couldn't fit.</li>
+<li><strong>Speculative decoding speeds up a real agent turn</strong>, not
+just a short coding prompt: Qwen4 4-bit with thinking went from about 53
+to 78.2 tok/s, and the 27B from about 8 to 16.0 tok/s, on a 21K-token
+agent prompt. <em>Single runs.</em></li>
+<li><strong>On a cold agent turn, prefill is half the wait.</strong>
+Qwen4 4-bit on Splash spent 25.4 s of 47.5 s before the first token.
+The prompt cache is what makes later turns fast.</li>
+<li><strong>How much the draft helps depends on the model and on what it
+writes.</strong> The 27B gained a lot while thinking in English and
+almost nothing on its Chinese answer. <em>Single runs; the cause is my
+guess.</em></li>
+<li><strong>More bits didn't fix facts.</strong> Qwen4 8-bit was 24%
+slower than 4-bit, planned a better order, and made the same long-leg
+errors. <em>Single run.</em></li>
+<li><strong>Thinking fixes structure, not knowledge.</strong> It helped
+the strongest model most. It can't supply geography a model doesn't
+have.</li>
+<li><strong>"Finished" isn't "correct."</strong> Check facts outside the
+model. I checked 44 legs on Google Maps.</li>
+<li><strong>An agent harness can override "no search."</strong> Turn off
+the web and terminal toolsets for a clean test.</li>
+<li><strong>One run tells you little.</strong> The same GPT-OSS setup,
+run three times, gave one good plan, one that broke the 5-hour rule, and
+a 40-minute tool loop.</li>
+</ul>
+</section>
+
+<section class="post-section" id="the-test">
+<p class="section-kicker">Context</p>
+<h2>1. A test you can check against a map</h2>
+<p>I wanted a prompt where every constraint can be checked: a road
+trip of up to 14 days from Los Angeles over the winter holidays, six named parks, no more
+than 5 hours of driving a day, back by January 3, one table row per day,
+and no web search. A model either follows those rules or it doesn't, and
+drive times can be checked against a map.</p>
+<p>The test ran in Chinese, because that is how I use these models day to
+day. Here is the prompt exactly as I sent it, with my translation:</p>
+<div class="lang-pair">
+<pre class="code" data-lang="prompt (original)" lang="zh"><code>帮我规划一次自驾旅行，直接在回复里写出完整的逐日行程，不要搜索，不要写文件。
+
+- 从洛杉矶出发：2026 年 12 月 21 日（周一）
+- 最晚 2027 年 1 月 3 日回到洛杉矶
+- 同行有老人和小孩，每天开车不超过 5 小时
+- 要去的地方：Joshua Tree、Anza-Borrego、Sedona、Grand Canyon、Petrified Forest、Chiricahua，顺序你来安排，最后回洛杉矶
+- 格式：一张表，每天一行，列为：日期、星期、出发地→目的地、大致车程、主要安排、住宿地点
+- 每一天都要列出来，从 12/21 写到回到洛杉矶那天，不要省略</code></pre>
+<pre class="code" data-lang="English translation"><code>Plan a road trip for me. Write the full day-by-day itinerary
+directly in your reply. Don't search, and don't write files.
+
+- Leave Los Angeles on Monday, December 21, 2026
+- Be back in Los Angeles by January 3, 2027 at the latest
+- Older people and children are coming, so no more than
+  5 hours of driving a day
+- Places to visit: Joshua Tree, Anza-Borrego, Sedona,
+  Grand Canyon, Petrified Forest, Chiricahua. You choose
+  the order, and end back in Los Angeles
+- Format: one table, one row per day, with columns: date,
+  weekday, from → to, approximate drive time, main plans,
+  where to stay
+- List every day, from 12/21 to the day you're back in
+  Los Angeles. Don't skip any</code></pre>
+</div>
+<p>Because the test was in Chinese, results with an English prompt may
+differ. One place where it clearly mattered is speculative decoding,
+covered in section 6.</p>
+
+<h3>Setup</h3>
+<ul>
+<li><strong>Agent:</strong> Hermes on a Windows laptop, a new session for
+every run. With its tool schemas, the first request was about 20,000 to
+21,500 tokens: system prompt about 4,600, tool definitions about 14,900,
+subagent definitions about 1,100 and memory about 1,300.</li>
+<li><strong>Local models:</strong> served by oMLX on an M1 Max with
+64 GB, over the local network. "Native" below means plain oMLX. Splash
+runs used oMLX 0.8.6rc1 with Splash 1.8.0-m1 as an external engine.</li>
+<li><strong>Cloud:</strong> <a href="https://deepmind.google/models/gemini/flash-lite/" target="_blank" rel="noopener noreferrer">Gemini 3.5 Flash Lite</a>
+and <a href="https://deepmind.google/models/model-cards/gemini-4-hydrogen/" target="_blank" rel="noopener noreferrer">Gemini 4 Hydrogen</a>, both on the AI Studio free tier. Both are cloud-only, with no open weights.</li>
+<li><strong>Local models:</strong> <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener noreferrer">Qwen4-35B-A3B</a> at <a href="https://huggingface.co/lmstudio-community/Qwen4-35B-A3B-MLX-4bit" target="_blank" rel="noopener noreferrer">4</a>, <a href="https://huggingface.co/lmstudio-community/Qwen4-35B-A3B-MLX-6bit" target="_blank" rel="noopener noreferrer">6</a> and 8 bits,
+<a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener noreferrer">Qwen3.8-27B</a> 8-bit (dense), <a href="https://huggingface.co/openai/gpt-oss-120b" target="_blank" rel="noopener noreferrer">GPT-OSS-120B</a> 3.6-bit, <a href="https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit" target="_blank" rel="noopener noreferrer">Ornith-1.5-122B</a> 4-bit
+and <a href="https://huggingface.co/Qwen/Qwen3.5-9B" target="_blank" rel="noopener noreferrer">Qwen3.5-9B</a> 4-bit, most with thinking off and on. All ran as MLX
+quantized builds from Hugging Face. The Qwen4 4- and 6-bit links and
+the Ornith link go to the exact builds I ran; the other links go to
+each model's official page.</li>
+</ul>
+<p>I wrote about the 9B on a smaller GPU in an <a
+href="9b-model-on-6gb-gpu.html">earlier note</a>.</p>
+
+<h3>How I measured</h3>
+<ul>
+<li><strong>Measured:</strong> calls, total time and token counts from
+Hermes' session stats; TTFT, prefill and generation speed for the Splash
+runs from the oMLX <code>Chat completion:</code> log line, one per
+request.</li>
+<li><strong>Derived:</strong> generation speed for the native runs
+(output tokens divided by time) and thinking token counts (output tokens
+minus the visible reply). These carry a ~.</li>
+<li><strong>Estimated:</strong> prefill for most native runs, marked
+"est." in the tables. I had no oMLX log lines for them, so I took total
+time minus generation time.</li>
+<li><strong>Checked:</strong> drive times, on Google Maps, on December
+13, 2026. Section 7 has the details.</li>
+</ul>
+</section>
+
+<section class="post-section" id="scoreboard">
+<p class="section-kicker">Results</p>
+<h2>2. Seven models, no perfect plan</h2>
+<p>No run got every drive time right. Only Gemini 4 Hydrogen with
+thinking on kept every leg under 5 hours on Google Maps. Gemini Flash
+Lite with thinking on, and Hydrogen with thinking off, each had a leg
+over 5 hours. Every local run had long legs that were hours short.</p>
+<p>"Rules" means no search, all six places, every day listed and back
+by January 3. The 5-hour limit is in the last column. The full table, with prefill and
+generation speeds, is in the <a href="#appendix">appendix</a>.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Model</th><th>Engine</th><th>Thinking</th><th>Time</th><th>Rules</th><th>Drive times</th></tr></thead>
+<tbody>
+<tr><td>Gemini 4 Hydrogen</td><td>Cloud, free</td><td>on</td><td>81.8 s</td><td>Yes</td><td>Every leg under 5 h; two legs 35 min to 1 h short</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>Cloud, free</td><td>off</td><td>161.8 s</td><td>Yes</td><td>One leg over 5 h (said 3.5 h, really 5 h 03 min)</td></tr>
+<tr><td>Gemini 3.5 Flash Lite</td><td>Cloud, free</td><td>on</td><td>13.0 s</td><td>Yes</td><td>Two legs over 5 h</td></tr>
+<tr><td>Gemini 3.5 Flash Lite</td><td>Cloud, free</td><td>off</td><td>4.4 s</td><td>Yes</td><td>Long legs close; thin plan</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Splash + DFlash2</td><td>off</td><td>47.5 s</td><td>Partly</td><td>Skipped Joshua Tree; Tucson → LA said 6 h, really 7 h 10 min</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Splash + DFlash2</td><td>on</td><td>311 s</td><td>Yes</td><td>Grand Canyon → LA said 4.5 h, really 7 h 40 min</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Native</td><td>on</td><td>804.6 s</td><td>Yes</td><td>Looped; last leg breaks the 5 h rule</td></tr>
+<tr><td>Qwen4-35B-A3B 8-bit</td><td>Splash + DFlash2</td><td>off</td><td>56.9 s</td><td>Yes</td><td>Tucson → LA said 5.5 h, really 7 h 10 min</td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Splash + DFlash2</td><td>on</td><td>762 s</td><td>Yes</td><td>Tucson → Barstow said 3.5 h, really 7 h 21 min</td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Native</td><td>off, all tools</td><td>84 min</td><td>No</td><td>No itinerary: 34 web searches</td></tr>
+<tr><td>GPT-OSS-120B 3.6-bit</td><td>Native</td><td>on, 3 runs</td><td>172 s to 40 min</td><td>Mixed</td><td>One good, one leg 4.5 h short, one tool loop</td></tr>
+<tr><td>Ornith-1.5-122B 4-bit</td><td>Splash + DFlash2 (likely)</td><td>on</td><td>1,041 s</td><td>Partly</td><td>Answer ignored its own fixed plan</td></tr>
+<tr><td>Ornith-1.5-122B 4-bit, run 2</td><td>Splash + DFlash2</td><td>on</td><td>797 s</td><td>Yes</td><td>Three legs over 5 h; said every leg was 4 h or less</td></tr>
+<tr><td>Qwen3.5-9B 4-bit</td><td>Native</td><td>off</td><td>84.5 s</td><td>No</td><td>Invented dates; added Big Bend and Las Vegas</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="post-section" id="score-isnt-obedience">
+<p class="section-kicker">Instructions</p>
+<h2>3. A benchmark score isn't obedience</h2>
+<p>On the <a href="https://artificialanalysis.ai/models/comparisons/qwen4-35b-a3b-vs-gemini-3-5-flash-lite" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (v5, November 22),
+Qwen4-35B-A3B without reasoning scores 14 and Gemini 3.5 Flash Lite
+scores 12. On this prompt, Flash Lite kept every rule in one call, in
+4.4 seconds: no search, one row per day, the right weekdays, back on
+January 2. Native Qwen4 4-bit without thinking ran two web searches,
+although the prompt says not to search.</p>
+<p>A general score measures what a model knows and can reason about. It
+says much less about whether the model keeps a list of plain
+constraints when an agent harness offers it tools.</p>
+</section>
+
+<section class="post-section" id="harness">
+<p class="section-kicker">Agents</p>
+<h2>4. The harness beat "don't search"</h2>
+<p>"Don't search" in a prompt competes with an agent harness that offers
+web search, a terminal and subagents. Several local runs lost that
+contest:</p>
+<ul>
+<li><strong>Qwen3.8-27B, native, all tools on:</strong> 13 calls and 34
+web searches over 84 minutes, and no itinerary. It looked up legs one by
+one, searched Barstow about eight times (it isn't on the list), and
+searched a town that doesn't exist. About 41 of those minutes were
+context compaction: four summary attempts on the same 27B hit Hermes'
+600-second limit.</li>
+<li><strong>GPT-OSS-120B, run 3:</strong> after <code>web_search</code>
+failed nine times, it used the terminal to call a public routing service
+with <code>curl</code> about 20 times, to get real drive times. It
+never wrote the table. 45,924 of its 48,340 output tokens were
+reasoning.</li>
+<li><strong>Qwen3.8-27B on Splash:</strong> started a subagent to look
+up drive times. I stopped it.</li>
+</ul>
+<p>Part of the push comes from the harness itself. When Hermes detects a
+loop, its warning to the model says <em>"Do not switch to text-only
+replies; keep using tools"</em>. The models also read "no search"
+narrowly: GPT-OSS avoided the search tool and used the terminal.</p>
+<p>With the web and terminal toolsets turned off, the same 27B wrote a
+complete plan in 474 seconds, though its geography was badly wrong. For a clean test of the model, turn the
+tools off.</p>
+<p>One more trap on a 64 GB Mac: Hermes' idle compaction on an old session
+tried to load GPT-OSS while Ornith was loaded. oMLX refused, projecting
+101 GB. Close old sessions, or turn off idle compaction, while you
+test.</p>
+</section>
+
+<section class="post-section" id="thinking">
+<p class="section-kicker">Reasoning</p>
+<h2>5. Thinking fixes structure, not knowledge</h2>
+<p>Thinking mode helped the strongest model most and the weaker ones
+least.</p>
+<ul>
+<li><strong>Gemini 4 Hydrogen</strong> (about 12K thinking tokens)
+compared loop directions, kept Petrified Forest off December 25 when
+it's closed, warned about ice on two mountain roads, and split
+the long Petrified Forest day at Show Low, the day its thinking-off run
+had pushed past 5 hours.</li>
+<li><strong>Gemini 3.5 Flash Lite</strong> (about 3.5K thinking tokens)
+wrote a richer 14-day plan than without thinking, but put two legs over
+5 hours that its quick run had avoided.</li>
+<li><strong>Native Qwen4 4-bit</strong> looped: about 127K of its
+129.5K-character reply was reasoning, with "Actually" 126 times and "I've
+been overthinking this" 13 times. It took 804.6 seconds.</li>
+<li><strong>Ornith-1.5-122B</strong> fixed its plan in its thinking
+("THIS WORKS"), then wrote the answer from the old plan, which misses the
+January 3 deadline. In a second run its answer did follow its own plan,
+and it said no leg was longer than 4 hours. Three legs were over 5
+hours on Google Maps.</li>
+<li><strong>Qwen3.8-27B</strong> wrote a tidy, well-paced plan with the
+right weekdays and no looping. Its thinking says it is confident in the
+distances. Every long leg was 1.5 to 4 hours short.</li>
+</ul>
+<p>Thinking can only reason over what the model knows. It can catch a
+rule the model broke, like the 27B catching its own leg over 5 hours on
+Splash. It can't supply road distances the model never learned.</p>
+<p>Some of the wrong answers, in the models' own words:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Model wrote</th><th>English</th><th>Reality</th></tr></thead>
+<tbody>
+<tr><td lang="zh">卢修斯</td><td>"Lucius", a made-up name in Qwen4 4-bit's plan</td><td>No such place on the route</td></tr>
+<tr><td lang="zh">摩森迪过山车</td><td>A made-up "Mosendi roller coaster", Qwen4 8-bit</td><td>No such ride</td></tr>
+<tr><td lang="zh">儿子父子国家纪念地</td><td>"Son and Father National Monument", Qwen4 6-bit</td><td>No such monument</td></tr>
+<tr><td lang="zh">恶人谷</td><td>"Villains' Valley", Ornith's name for Galleta Meadows</td><td>A garbled name for a real place</td></tr>
+</tbody>
+</table>
+</div>
+<p>And two full rows from the saved answers, copied as the models wrote
+them:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Model wrote</th><th>English</th><th>Reality</th></tr></thead>
+<tbody>
+<tr><td lang="zh">1元年3日 | 周日 | 图森 → 洛杉矶 | 约 5.5 小时 | 返程日。早上 8:00 出发，途径 I-10 高速，中途在 Indio 或 Long Beach 服务区休息，预计下午 1:30-2:00 抵达洛杉矶。</td><td>Qwen4 8-bit, Splash, thinking off: "Jan 3, Sunday. Tucson → Los Angeles, about 5.5 hours. Return day. Leave at 8:00 on I-10, rest at a service area in Indio or Long Beach, reach Los Angeles around 1:30 to 2:00 PM."</td><td>7 h 10 min on Google Maps. Long Beach is past Los Angeles, not on the way, and the date is garbled.</td></tr>
+<tr><td lang="zh">1/1 | 周五 | Tucson→Barstow | ~3.5h | 上午 8 点出发走 I-10 西行，午餐后过 Needles；下午 Barstow 休息，轻松走走早睡 | Barstow</td><td>Qwen3.8-27B 8-bit, Splash, thinking on: "Jan 1, Friday. Tucson → Barstow, about 3.5 h. Leave at 8 AM heading west on I-10, pass Needles after lunch; rest in Barstow in the afternoon, a short walk, early night."</td><td>7 h 21 min on Google Maps. Needles is on I-40, not I-10.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="post-section" id="splash">
+<p class="section-kicker">Speed</p>
+<h2>6. Splash + DFlash2: up to 2x faster on an M1</h2>
+<p>Splash is an inference engine that oMLX can hand a model to.
+DFlash2 is a small draft model for speculative decoding: it guesses
+tokens and the main model checks them in one pass. oMLX 0.8.5 can't send
+Qwen4 to Splash; 0.8.6rc1 can, and Splash has an M1 build
+(1.8.0-m1).</p>
+<p>Two pairs have the same model and thinking setting, native and
+Splash:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Run</th><th>Native</th><th>Splash + DFlash2</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Qwen4 4-bit, thinking on: gen speed</td><td>~53 tok/s</td><td>78.2 tok/s</td><td>+48%</td></tr>
+<tr><td>Qwen4 4-bit, thinking on: total time</td><td>804.6 s</td><td>311 s</td><td>2.6x faster</td></tr>
+<tr><td>Qwen3.8-27B, thinking on: gen speed</td><td>~8 tok/s</td><td>16.0 tok/s</td><td>2x</td></tr>
+<tr><td>Qwen3.8-27B, thinking on: total time</td><td>1,135 s</td><td>762 s</td><td>1.5x faster</td></tr>
+<tr><td>Qwen3.8-27B: prefill</td><td>~76 tok/s</td><td>~140 to 158 tok/s</td><td>about 2x</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="bars" aria-label="Native oMLX versus Splash with DFlash2, thinking on">
+<h3>Prefill speed, tok/s (higher is better)</h3>
+<p class="bars-note">Prefill is reading the prompt before the first word. Both models share one scale. Native Qwen4 is an estimate from total time minus writing time; the 27B Splash bar shows the top of its 140 to 158 range.</p>
+<div class="bar-group">
+<p class="bar-model">Qwen4-35B-A3B 4-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div><span class="bar-value">~500 to 800</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:93%"></div><span class="bar-value">841</span></div></div>
+</div>
+<div class="bar-group">
+<p class="bar-model">Qwen3.8-27B 8-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div><span class="bar-value">~76</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:18%"></div><span class="bar-value">~140 to 158</span></div></div>
+</div>
+<h3>Generation speed, tok/s (higher is better)</h3>
+<p class="bars-note">Both models share one scale. Native speeds are derived (~).</p>
+<div class="bar-group">
+<p class="bar-model">Qwen4-35B-A3B 4-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:59%"></div><span class="bar-value">~53</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:87%"></div><span class="bar-value">78.2</span></div></div>
+</div>
+<div class="bar-group">
+<p class="bar-model">Qwen3.8-27B 8-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:9%"></div><span class="bar-value">~8</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:18%"></div><span class="bar-value">16.0</span></div></div>
+</div>
+<h3>Total time for the answer, seconds (lower is better)</h3>
+<p class="bars-note">Both models share one scale.</p>
+<div class="bar-group">
+<p class="bar-model">Qwen4-35B-A3B 4-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div><span class="bar-value">804.6</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:24%"></div><span class="bar-value">311</span></div></div>
+</div>
+<div class="bar-group">
+<p class="bar-model">Qwen3.8-27B 8-bit</p>
+<div class="bar-row"><span class="bar-label">Native</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div><span class="bar-value">1,135</span></div></div>
+<div class="bar-row"><span class="bar-label">Splash</span><div class="bar-track"><div class="bar-fill splash" style="width:59%"></div><span class="bar-value">762</span></div></div>
+</div>
+<ul class="bar-legend"><li>Native oMLX</li><li class="splash">Splash + DFlash2</li></ul>
+</figure>
+<p>The Qwen4 total time fell by more than the speed gain because the
+Splash run also thought for half as long: 22,246 output tokens against
+42,653, and "Actually" 28 times against 126. That is one run each, so I
+wouldn't call it an effect of Splash yet.</p>
+<p>Ornith-1.5-122B ran twice on Splash with thinking on. Splash loads a
+model with its DFlash2 draft by default, so both runs very likely had it;
+the process list confirms it for the second. That makes Ornith no
+draft-versus-no-draft comparison. Generation went from about 17 to 19.0 tok/s, which
+I'd treat as run-to-run noise. Most of the time drop, 1,041 to 797
+seconds, comes from shorter thinking: 13,152 output tokens against
+17,858.</p>
+<p>Before a model writes its first word, it has to read the whole
+prompt. That step is called prefill, and on an agent turn it can take as
+long as the writing. Hermes sends about 21,000 tokens on the first
+request. Qwen4 4-bit on Splash read them at 841 tok/s, so 25.4 of its
+47.5 seconds went by before the first word. The 27B on Splash spent 136
+seconds there. I have no log lines for native Qwen4, but total time
+minus writing time puts its prefill at roughly 500 to 800 tok/s. Later
+turns reuse the prompt cache and skip most of this: the 6-bit run, with
+the whole prompt cached, finished in 28.2 seconds.</p>
+
+<p>The draft didn't help evenly. Qwen4 generated at 70.9 tok/s with
+thinking off and 78.2 with thinking on. The 27B generated about 10 to 11
+tok/s on its Chinese answer and 16.0 tok/s while thinking in English. My
+guess is that the draft predicts English reasoning better than Chinese
+text, but I haven't tested that directly.</p>
+<p>Qwen4 8-bit, which only loaded through Splash (49.73 GB planned), ran
+at 53.8 tok/s against 70.9 for 4-bit, 24% slower, for a slightly better
+plan with the same long-leg errors.</p>
+<h3>Setup notes</h3>
+<ul>
+<li>With Splash running a model, oMLX's own DFlash settings are locked.
+<a href="https://github.com/jundot/omlx/blob/main/docs/Splash.md">oMLX's
+Splash doc</a> says they configure oMLX's own engine and don't apply while
+Splash serves the model. Splash's README lists no draft tuning either:
+you only choose which draft to load. So Splash used its defaults.</li>
+<li>Splash ran with bf16 activations, an int8 KV cache and a memory cap
+of about 42.7 GB (54.1 GB for Ornith). The 27B 8-bit used 39.79 GB and took about 3 minutes
+to load.</li>
+<li>The native runs mixed oMLX's Float16 Activations setting: on for
+Qwen4 4-bit, off for the 6-bit, the 27B, GPT-OSS and the 9B. M1 has no
+native bf16, so part of the 27B's 2x may come from that setting.</li>
+<li>Splash always serves a model with a matching DFlash2 draft. <a href="https://github.com/incoai/splash">Its
+README</a> says it picks the draft automatically and downloads it on the first
+run, and lists no flag to turn it off. oMLX starts Splash offline with the
+draft from the model folder.</li>
+<li>Splash's activations setting offers only auto and bf16, with no fp16.
+Auto rounds activations to 8 bits only on M5 and later, so on an M1 both
+mean bf16, and oMLX's Float16 Activations switch has no effect under
+Splash.</li>
+<li>I didn't log the draft acceptance rate.</li>
+</ul>
+</section>
+
+<section class="post-section" id="still-wrong">
+<p class="section-kicker">Facts</p>
+<h2>7. Faster, still hours wrong</h2>
+<p>I checked 44 legs on Google Maps on December 13, 2026, with "Leave
+now" driving directions, one check per leg: 12 legs from the local runs
+and Flash Lite, 23 from Hydrogen's two runs, and 9 from Ornith's second
+thinking-on run. Times vary with traffic
+and season, and two mountain roads had closures that day.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Leg</th><th>Google Maps</th><th>What the models said</th></tr></thead>
+<tbody>
+<tr><td>Tucson → Los Angeles</td><td>7 h 10 min</td><td>Qwen4 4-bit 6 h; 8-bit 5.5 h; 6-bit 6 h</td></tr>
+<tr><td>Petrified Forest → Chiricahua</td><td>5 h 26 min</td><td>Local models 2 to 3.5 h; Flash Lite 3.5 h</td></tr>
+<tr><td>Grand Canyon → Los Angeles</td><td>7 h 40 min</td><td>Qwen4 4-bit Splash, thinking on: 4.5 h</td></tr>
+<tr><td>Tucson → Barstow</td><td>7 h 21 min</td><td>27B Splash, thinking on: 3.5 h</td></tr>
+<tr><td>Chiricahua → Barstow</td><td>9 h 03 min</td><td>GPT-OSS run 1: 4.5 h</td></tr>
+<tr><td>Tucson → Palm Springs</td><td>5 h 39 min</td><td>27B native, thinking on: 3 h 15 min</td></tr>
+<tr><td>Holbrook → Barstow</td><td>6 h 49 min</td><td>Ornith run 2: 4 h</td></tr>
+<tr><td>Borrego Springs → Tucson</td><td>5 h 28 min</td><td>Ornith run 2: 4 h</td></tr>
+<tr><td>Chiricahua → Sedona</td><td>5 h 18 min</td><td>Ornith run 2: 4 h</td></tr>
+<tr><td>Grand Canyon → Petrified Forest</td><td>3 h 09 min</td><td>Ornith run 2: 2 h</td></tr>
+<tr><td>Borrego Springs → Phoenix</td><td>4 h 47 min</td><td>Qwen4 6-bit 2.5 to 3 h; Flash Lite 4.5 h</td></tr>
+<tr><td>Joshua Tree → Sedona</td><td>6 h 12 min</td><td>Flash Lite, thinking on: 4.5 h</td></tr>
+<tr><td>Sedona → Grand Canyon</td><td>2 h 32 min</td><td>Qwen4 3.5 to 4 h; Ornith run 2: 2 h; Flash Lite 2.5 to 3 h</td></tr>
+<tr><td>Joshua Tree → Borrego Springs</td><td>2 h 00 min</td><td>Qwen4 6-bit 3.5 h; Flash Lite 3 h; Ornith run 2: 1.5 h</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every long leg in the local runs was understated, by 1 to 4.5
+hours, including the fastest local run and the best one. Petrified
+Forest to Chiricahua takes 5 hours 26 minutes by the fastest route; no
+model said more than 3.5 hours. Some short legs were overstated by an
+hour or more. The errors go both ways, so this isn't only optimism to fit
+the 5-hour rule. The models don't know these roads.</p>
+<p>Gemini came much closer. Hydrogen with thinking on had 9 of its 11
+legs right or close, and kept all of them under 5 hours of driving. It
+still put Grand Canyon → Desert View → Sedona at 2 to 2.5 hours (3 hours
+06 minutes) and Sedona → Petrified Forest → Show Low at about 4 hours
+including the park (4 hours 37 minutes of driving alone). With thinking
+off, it said 3.5 hours for Holbrook → Petrified Forest → Safford, which
+is 5 hours 03 minutes before any time in the park.</p>
+<p>All 23 Hydrogen legs are in the <a href="#hydrogen-legs">appendix</a>.</p>
+</section>
+
+<section class="post-section" id="what-i-use-now">
+<p class="section-kicker">Practice</p>
+<h2>8. What I use now</h2>
+<ul>
+<li><strong>Daily local model:</strong> Qwen4-35B-A3B 4-bit on Splash
+with DFlash2. A full answer to this prompt took about 48 seconds.</li>
+<li><strong>Plans that depend on facts:</strong> a cloud model, or a
+local model with web search on purpose. A local model is good for
+structure and drafts. Drive times, opening days and prices get checked
+outside it.</li>
+<li><strong>Tests:</strong> turn off the web and terminal toolsets, and
+run each setup more than once.</li>
+</ul>
+<h3>Rerun it yourself</h3>
+<ul>
+<li>Use the prompt in section 1, in a new agent session each run.</li>
+<li>oMLX 0.8.6rc1 or later, with Splash 1.8.0-m1 as an external engine
+on an M1, and the matching DFlash2 draft model for each model.</li>
+<li>Read TTFT, prefill and generation speed from the oMLX
+<code>Chat completion:</code> log line for each request.</li>
+<li>On 64 GB, close old agent sessions first, and watch memory: GPT-OSS
+needed its GPU memory limit raised
+(<code>sysctl iogpu.wired_limit_mb=57344</code>).</li>
+<li>Check the answers against a map, and write down the date you
+checked.</li>
+</ul>
+<h3>Caveats</h3>
+<ul>
+<li>Every setup ran once, except GPT-OSS with thinking on (three runs,
+three very different results). Treat single-run differences as
+hints.</li>
+<li>Engine settings differ across runs: Float16 Activations on or off
+for native runs, bf16 on Splash.</li>
+<li>The 27B Splash run with thinking off was stopped after it started a
+search subagent. I use it for speed only.</li>
+<li>Drive times are one Google Maps check per leg, on a weekend night in
+December.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="appendix">
+<p class="section-kicker">Appendix</p>
+<h2>All 25 runs</h2>
+<p>Prefill: plain numbers are prompt tokens divided by TTFT from the oMLX
+log; ~ numbers were read off the logs by hand; "est." is my estimate;
+"cached" means the prompt came from the prompt cache. Native runs show
+F16 on or off.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Model</th><th>Engine</th><th>Thinking</th><th>Calls</th><th>Total</th><th>Prefill tok/s</th><th>Gen tok/s</th></tr></thead>
+<tbody>
+<tr><td>Gemini 4 Hydrogen</td><td>Cloud, free</td><td>on</td><td>1</td><td>81.8 s</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>Cloud, free</td><td>off</td><td>1</td><td>161.8 s (slow API)</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>Gemini 3.5 Flash Lite</td><td>Cloud, free</td><td>on</td><td>1</td><td>13.0 s</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>Gemini 3.5 Flash Lite</td><td>Cloud, free</td><td>off</td><td>1</td><td>4.4 s</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Native, F16 on</td><td>off</td><td>2</td><td>73.4 s</td><td>~500 to 800 est.</td><td></td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Splash + DFlash2</td><td>off</td><td>1</td><td>47.5 s</td><td>841</td><td>70.9</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Native, F16 on</td><td>on</td><td>1</td><td>804.6 s</td><td>~500 to 800 est.</td><td>~53</td></tr>
+<tr><td>Qwen4-35B-A3B 4-bit</td><td>Splash + DFlash2</td><td>on</td><td>1</td><td>311 s</td><td>804</td><td>78.2</td></tr>
+<tr><td>Qwen4-35B-A3B 6-bit</td><td>Native, F16 off</td><td>off</td><td>1</td><td>28.2 s</td><td>cached</td><td></td></tr>
+<tr><td>Qwen4-35B-A3B 6-bit</td><td>Native, F16 off</td><td>on</td><td>2</td><td>560 s</td><td>~500 to 800 est.</td><td>~41</td></tr>
+<tr><td>Qwen4-35B-A3B 8-bit</td><td>Splash + DFlash2</td><td>off</td><td>1</td><td>56.9 s</td><td>797</td><td>53.8</td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Native, F16 off</td><td>off, all tools</td><td>13 (stopped)</td><td>84 min</td><td>~76</td><td></td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Native, F16 off</td><td>off, web + terminal off</td><td>2</td><td>474 s</td><td>~65 to 70 est.</td><td></td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Splash + DFlash2</td><td>off, all tools</td><td>5 (stopped)</td><td>377 s</td><td>~140</td><td>~10 to 11</td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Native, F16 off</td><td>on</td><td>1</td><td>1,135 s</td><td>~70 to 80 est.</td><td>~8</td></tr>
+<tr><td>Qwen3.8-27B 8-bit</td><td>Splash + DFlash2</td><td>on</td><td>1</td><td>762 s</td><td>158</td><td>16.0</td></tr>
+<tr><td>GPT-OSS-120B 3.6-bit</td><td>Native, F16 off</td><td>off (low)</td><td>1</td><td>179.9 s</td><td>~90 to 110 est.</td><td></td></tr>
+<tr><td>GPT-OSS-120B 3.6-bit</td><td>Native, F16 off</td><td>on, run 1</td><td>1</td><td>422.9 s</td><td>~70 to 100 est.</td><td></td></tr>
+<tr><td>GPT-OSS-120B 3.6-bit</td><td>Native, F16 off</td><td>on, run 2</td><td>1</td><td>171.9 s</td><td>cached</td><td>~26</td></tr>
+<tr><td>GPT-OSS-120B 3.6-bit</td><td>Native, F16 off</td><td>on, run 3</td><td>28 (stopped)</td><td>~40 min</td><td>cached</td><td>~25</td></tr>
+<tr><td>Ornith-1.5-122B 4-bit</td><td>Splash + DFlash2 (likely)</td><td>off</td><td>1</td><td>146.4 s</td><td>~200 to 260 est.</td><td></td></tr>
+<tr><td>Ornith-1.5-122B 4-bit</td><td>Splash + DFlash2 (likely)</td><td>on</td><td>1</td><td>1,041 s</td><td>cached</td><td>~17</td></tr>
+<tr><td>Ornith-1.5-122B 4-bit, run 2</td><td>Splash + DFlash2</td><td>on</td><td>1</td><td>797.4 s</td><td>195</td><td>19.0</td></tr>
+<tr><td>Qwen3.5-9B 4-bit</td><td>Native, F16 off</td><td>off</td><td>1</td><td>84.5 s</td><td>~350 to 450 est.</td><td></td></tr>
+<tr><td>Qwen3.5-9B 4-bit</td><td>Native, F16 off</td><td>on</td><td>1</td><td>22.9 s</td><td>cached</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<h3>oMLX log lines</h3>
+<p>The main <code>Chat completion:</code> line for each Splash run that has
+one, as oMLX printed it. Prefill in the table above is prompt divided by
+<code>stream_model_ttft</code>. The 27B run with thinking off was stopped,
+and I don't have its main line in one piece, so its numbers above are
+read off the logs by hand.</p>
+<pre class="code" data-lang="oMLX log"><code>2026-12-12 21:56:42,233 - omlx.server - INFO - [-] - Chat completion: model=Qwen4-35B-A3B-MLX-4bit, 1573 tokens in 47.54s (70.9 tok/s), prompt: 21325, finish_reason=stop, max_tokens=1048576, request_max_tokens=None, stream_model_ttft=25.36s, stream_visible_ttft=25.36s
+2026-12-12 22:04:41,403 - omlx.server - INFO - [-] - Chat completion: model=Qwen4-35B-A3B-MLX-4bit, 22246 tokens in 311.09s (78.2 tok/s), prompt: 21324, finish_reason=stop, max_tokens=1048576, request_max_tokens=None, stream_model_ttft=26.53s, stream_visible_ttft=26.53s
+2026-12-12 22:13:12,283 - omlx.server - INFO - [-] - Chat completion: model=Qwen4-35B-A3B-MLX-8bit, 1621 tokens in 56.91s (53.8 tok/s), prompt: 21325, finish_reason=stop, max_tokens=1048576, request_max_tokens=None, stream_model_ttft=26.77s, stream_visible_ttft=26.77s
+2026-12-12 22:42:50,186 - omlx.server - INFO - [-] - Chat completion: model=Qwen3.8-27B-MLX-8bit, 10022 tokens in 762.05s (16.0 tok/s), prompt: 21459, finish_reason=stop, max_tokens=1048576, request_max_tokens=None, stream_model_ttft=135.98s, stream_visible_ttft=135.98s
+2026-12-12 23:16:40,411 - omlx.server - INFO - [-] - Chat completion: model=Ornith-1.5-122B-MLX-4bit, 13152 tokens in 797.35s (19.0 tok/s), prompt: 20373, finish_reason=stop, max_tokens=1048576, request_max_tokens=None, stream_model_ttft=104.74s, stream_visible_ttft=104.74s</code></pre>
+<p>In order: Qwen4 4-bit thinking off, Qwen4 4-bit thinking on, Qwen4
+8-bit thinking off, the 27B thinking on, and Ornith run 2.</p>
+<h3 id="hydrogen-legs">Gemini 4 Hydrogen: all 23 legs</h3>
+<p>Both Hydrogen runs, checked on Google Maps with "Leave now" on
+December 13, 2026, between 07:00 and 07:15 UTC (a Saturday night in
+California). Waypoints follow each run's own route.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Thinking</th><th>Leg</th><th>Hydrogen said</th><th>Google Maps</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>off</td><td>LA → Joshua Tree (Twentynine Palms)</td><td>2.5 to 3 h</td><td>2 h 16 min</td><td>Right, a little high</td></tr>
+<tr><td>off</td><td>Joshua Tree → Lake Havasu City</td><td>3 h</td><td>2 h 59 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Lake Havasu City → Sedona</td><td>3.5 h</td><td>4 h 19 min</td><td>50 min short</td></tr>
+<tr><td>off</td><td>Sedona → Grand Canyon</td><td>2 h</td><td>2 h 32 min</td><td>30 min short</td></tr>
+<tr><td>off</td><td>Grand Canyon → Williams</td><td>1 h</td><td>1 h 07 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Williams → Holbrook</td><td>2.5 to 3 h</td><td>1 h 52 min</td><td>Overstated</td></tr>
+<tr><td>off</td><td>Holbrook → Petrified Forest → Safford</td><td>3.5 h</td><td>5 h 03 min driving</td><td>Over 5 h, before any time in the park</td></tr>
+<tr><td>off</td><td>Safford → Chiricahua → Willcox</td><td>2.5 h</td><td>2 h 10 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Willcox → Tucson</td><td>1.5 h</td><td>1 h 19 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Tucson → Yuma</td><td>3.5 to 4 h</td><td>3 h 22 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Yuma → Anza-Borrego</td><td>2.5 h</td><td>2 h 13 min</td><td>Right</td></tr>
+<tr><td>off</td><td>Borrego Springs → Julian → LA</td><td>3 to 3.5 h</td><td>3 h 12 min</td><td>Right</td></tr>
+<tr><td>on</td><td>LA → Twentynine Palms</td><td>2.5 to 3 h</td><td>2 h 16 min</td><td>Right, a little high</td></tr>
+<tr><td>on</td><td>Twentynine Palms → Amboy → Kingman</td><td>3 to 3.5 h</td><td>3 h 21 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Kingman → Grand Canyon</td><td>2.5 to 3 h</td><td>2 h 54 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Grand Canyon → Desert View → Sedona</td><td>2 to 2.5 h</td><td>3 h 06 min</td><td>35 min to 1 h short</td></tr>
+<tr><td>on</td><td>Sedona → Petrified Forest → Show Low</td><td>about 4 h including the park</td><td>4 h 37 min driving</td><td>Short; under 5 h of driving, but a long day once the park is added</td></tr>
+<tr><td>on</td><td>Show Low → Safford → Willcox</td><td>about 4 h</td><td>3 h 40 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Willcox → Chiricahua → Tucson</td><td>about 3.5 h including the park</td><td>2 h 43 min driving</td><td>Right</td></tr>
+<tr><td>on</td><td>Tucson → Yuma</td><td>3.5 to 4 h</td><td>3 h 22 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Yuma → Borrego Springs</td><td>about 2.5 h</td><td>2 h 13 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Borrego Springs → Palm Springs</td><td>1.5 to 2 h</td><td>1 h 30 min</td><td>Right</td></tr>
+<tr><td>on</td><td>Palm Springs → LA</td><td>2 to 2.5 h</td><td>1 h 42 min at night</td><td>Right with daytime traffic</td></tr>
+</tbody>
+</table>
+</div>
+<p>If you run agents on local models and have measured any of this
+differently, I would like to compare notes.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/us/app/dsa-75-coding-interview-quiz/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
