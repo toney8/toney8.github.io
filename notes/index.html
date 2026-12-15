@@ -209,9 +209,9 @@
          A featured note is not repeated in the list below. -->
     <ol class="featured-grid">
       <li class="featured-card">
-        <p class="note-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
-        <h3><a href="local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
-        <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local plan I checked still understated its long drives by hours, and cloud Gemini came much closer.</p>
+        <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · On-device LLMs · Apple</p>
+        <h3><a href="apple-on-device-models.html">The best AI is the one with you: why Apple's base on-device model stays at 3B</a></h3>
+        <p class="note-summary">Why Apple keeps its base on-device model near 3B, whether that means Apple is far behind, what app developers can use for better results, and why an always-there model suits an app like DSA 75.</p>
       </li>
       <li class="featured-card">
         <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · Evals</p>
@@ -219,9 +219,9 @@
         <p class="note-summary">How I test the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves even with greedy decoding, and a local judge model for what code can't check, tested against a human-reviewed gold standard first.</p>
       </li>
       <li class="featured-card">
-        <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · RAG</p>
-        <h3><a href="coach-rag-on-device.html">RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts</a></h3>
-        <p class="note-summary">Why counts and rankings are computed in Swift instead of retrieved, BM25 with a title gate over glossary, pattern and problem chunks, search terms the model picks and code checks, what never goes in the index, and the ideas the eval didn't support.</p>
+        <p class="note-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
+        <h3><a href="local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
+        <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local plan I checked still understated its long drives by hours, and cloud Gemini came much closer.</p>
       </li>
     </ol>
   </section>
@@ -231,16 +231,10 @@
   </div>
   <ol class="note-list" reversed>
     <li class="note-card">
-      <p class="note-meta"><time datetime="2026-12-12">December 2026</time> · AI-assisted development · iOS</p>
+      <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · AI-assisted development · iOS</p>
       <h2><a href="building-dsa75-with-ai.html">Top-down and guardrails: how I built DSA 75 with AI coding agents</a></h2>
       <p class="note-summary">Design docs and phased plans with a stop for review, layered checks that each caught a real bug, the problems where I had to step in, and why shipping an offline app makes running it easy and fixing it hard.</p>
       <a class="note-link" href="building-dsa75-with-ai.html">Read the notes &rarr;</a>
-    </li>
-    <li class="note-card">
-      <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · On-device LLMs · Apple</p>
-      <h2><a href="apple-on-device-models.html">The best AI is the one with you: why Apple's base on-device model stays at 3B</a></h2>
-      <p class="note-summary">Why Apple keeps its base on-device model near 3B, whether that means Apple is far behind, what app developers can use for better results, and why an always-there model suits an app like DSA 75.</p>
-      <a class="note-link" href="apple-on-device-models.html">Read the notes &rarr;</a>
     </li>
     <li class="note-card">
       <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · Local LLMs · Mixture of experts</p>
@@ -261,16 +255,22 @@
       <a class="note-link" href="claude-code-local-compaction.html">Read the notes &rarr;</a>
     </li>
     <li class="note-card">
-      <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · iOS</p>
-      <h2><a href="coach-on-device-model.html">One job per call: building the DSA 75 AI Coach on Apple's on-device model</a></h2>
-      <p class="note-summary">Why every question gets a fresh FoundationModels session, why one small model call per judgment beat a few big ones, how Swift computes the facts the model words, and what I gave up on to keep quiz answers hidden.</p>
-      <a class="note-link" href="coach-on-device-model.html">Read the notes &rarr;</a>
-    </li>
-    <li class="note-card">
       <p class="note-meta"><time datetime="2026-11-30">November 2026</time> · iPhone Duo · iOS · SwiftUI</p>
       <h2><a href="ai-coach-button-design.html">iPhone Duo is not just a bigger iPhone: what one button taught me</a></h2>
       <p class="note-summary">Two displays, three hinge states and a tab bar that keeps moving: the software problems I hit adapting one button to the foldable iPhone Duo.</p>
       <a class="note-link" href="ai-coach-button-design.html">Read the notes &rarr;</a>
+    </li>
+    <li class="note-card">
+      <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · RAG</p>
+      <h2><a href="coach-rag-on-device.html">RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts</a></h2>
+      <p class="note-summary">Why counts and rankings are computed in Swift instead of retrieved, BM25 with a title gate over glossary, pattern and problem chunks, search terms the model picks and code checks, what never goes in the index, and the ideas the eval didn't support.</p>
+      <a class="note-link" href="coach-rag-on-device.html">Read the notes &rarr;</a>
+    </li>
+    <li class="note-card">
+      <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · iOS</p>
+      <h2><a href="coach-on-device-model.html">One job per call: building the DSA 75 AI Coach on Apple's on-device model</a></h2>
+      <p class="note-summary">Why every question gets a fresh FoundationModels session, why one small model call per judgment beat a few big ones, how Swift computes the facts the model words, and what I gave up on to keep quiz answers hidden.</p>
+      <a class="note-link" href="coach-on-device-model.html">Read the notes &rarr;</a>
     </li>
   </ol>
 </main>
