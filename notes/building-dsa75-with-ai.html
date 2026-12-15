@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
 <title>Top-down and guardrails: how I built DSA 75 with AI coding agents | Toney</title>
-<meta name="description" content="Read back from 240 commits: how an iOS app was built with AI coding agents. Design first, phased plans with a stop for review, layered checks from the compiler to user acceptance testing, and what shipping an offline app changes.">
+<meta name="description" content="How an iOS app was built with AI coding agents: design first, phased plans with a stop for review, layered checks from the compiler to user acceptance testing, and what shipping an offline app changes.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Top-down and guardrails: how I built DSA 75 with AI coding agents">
@@ -163,7 +163,7 @@
     <div class="post-hero-inner">
       <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
       <h1 id="post-title">Top-down and guardrails</h1>
-      <p class="post-subtitle">How I built DSA 75 with AI coding agents, read back from 240 commits</p>
+      <p class="post-subtitle">How I built DSA 75 with AI coding agents, and where I had to step in</p>
       <ul class="post-meta" aria-label="Article details">
         <li><time datetime="2026-12-12">December 2026</time></li>
         <li>AI-assisted development</li>
@@ -178,16 +178,16 @@
     <div class="post-intro">
 <p>DSA 75 is an iOS and iPadOS app for learning data structures and
 algorithms: 75 problems, a guided quiz for each one, an offline Python
-IDE and an <a href="coach-on-device-model.html">on-device AI Coach</a>. I built it with AI coding agents doing
-most of the typing. Looking back over the repository's full history, the
-way the work went is nothing like how I wrote software before. My job
-moved from writing code to two things: deciding, top-down, what gets
-built and in what order, and building enough ways to check what the
-agent wrote that I could trust it.</p>
-<p>This note reads that process back from the repository: the commit
-history, the design docs, the test plans and the decision logs. Numbers
-come from <code>git log</code> and the files themselves; where the
-repository can't show something, I say so.</p>
+IDE and an <a href="coach-on-device-model.html">on-device AI Coach</a>. I
+started it in early October and it went live in mid-November. I built it
+with AI coding agents doing most of the typing, and the way the work
+went is nothing like how I wrote software before. My job moved from
+writing code to two things: deciding, top-down, what gets built and in
+what order, and building enough ways to check what the agent wrote that
+I could trust it.</p>
+<p>This note is about that process: how the work was planned, what
+caught the agent's mistakes, where I had to step in, and what shipping
+an app with no server changes.</p>
     </div>
 
 <section class="post-section tldr" id="tldr">
@@ -199,48 +199,23 @@ design doc and a phased plan, with a prompt per phase and a hard stop
 for my review after each one. The agent works one phase at a time and
 writes down what it decided, because the next session won't remember.</li>
 <li><strong>Guardrails, in layers.</strong> Diff review by risk, the
-compiler, 528 Swift Testing tests, 77 UI tests, schema and content
-checks on the problem bank, an evaluation harness for the AI Coach, and
-user acceptance testing on real devices. Each layer caught something the
-others missed.</li>
+compiler, unit and UI tests, schema and content checks on the problem
+bank, an evaluation harness for the AI Coach with a model as judge,
+and user acceptance
+testing on real devices. Each layer caught something the others
+missed.</li>
 <li><strong>UAT matters most.</strong> The bugs that would have hurt
 users most were found by me using the app on a real iPad, in cases the
 automated tests and the eval couldn't reproduce. Each one then became an
 automated case.</li>
-<li><strong>A guardrail you don't run isn't one.</strong> A test that
-had been failing for two phases went unnoticed because those phases only
-built the app.</li>
+<li><strong>When the agent gets stuck, I step in.</strong> Some problems
+needed my own analysis, a tool the agent didn't have, or an idea of my
+own.</li>
 <li><strong>Offline makes running the app simple and fixing it
-hard.</strong> No servers, no canary, no monitoring to watch. But every
+hard.</strong> No servers and no monitoring to watch. But every
 release is a binary I can't patch, every upgrade migrates data I never
 see, and the only way I learn about a bug is a user telling me.</li>
 </ul>
-</section>
-
-<section class="post-section" id="the-project">
-<p class="section-kicker">Context</p>
-<h2>The project in numbers</h2>
-<p>The repository starts on November 9, 2026 with a commit called
-"Init 1.0.4 with Local Progress Save". Versions before that aren't in
-it. Counted on December 11:</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>What</th><th>Count</th></tr></thead>
-<tbody>
-<tr><td>Commits on main</td><td>240, from Nov 9 to Dec 11</td></tr>
-<tr><td>Busiest day</td><td>82 commits on Dec 1, 75 of them one quiz each</td></tr>
-<tr><td>App code</td><td>60 Swift files, about 16,200 lines</td></tr>
-<tr><td>Test code</td><td>57 Swift files, about 11,400 lines</td></tr>
-<tr><td>Automated tests</td><td>528 <code>@Test</code> functions (Swift Testing), 77 XCUITest UI tests</td></tr>
-<tr><td>Quiz content</td><td>75 problems, 1,135 quiz items in two languages when the Socratic rewrite landed</td></tr>
-<tr><td>AI Coach eval cases</td><td>45 at the baseline, 128 in the 1.1.0 release</td></tr>
-<tr><td>Third-party dependencies</td><td>None</td></tr>
-</tbody>
-</table>
-</div>
-<p>Test code is about 70% the size of app code. I didn't set out to hit
-a ratio. It is what was left after every bug and every risky change got
-a test.</p>
 </section>
 
 <section class="post-section" id="1-top-down">
@@ -250,15 +225,14 @@ a test.</p>
 typing. It is knowing what should exist. So every large piece of DSA 75
 started at the top:</p>
 <ul>
-<li><strong>A high-level design for the whole app</strong>
-(<code>docs/HLD.md</code>): the system context, the components, the data
-sources, and the fact that there is no server.</li>
+<li><strong>A high-level design for the whole app</strong>: the system
+context, the components, the data sources, and the fact that there is no
+server.</li>
 <li><strong>A plan with phases.</strong> The AI Coach started with a
-"Phase 0" report: what the on-device model API actually offers, read from
-the SDK's interface file, where the data has gaps, and a seven-phase
-plan. Each phase has its own prompt file, pasted into a fresh session.
-The move from a web view to native SwiftUI went the same way, as
-Phases 0 to 4 committed on November 13 and 14.</li>
+"Phase 0" report: what the on-device model API actually offers, where
+the data has gaps, and a phased plan. Each phase has its own prompt,
+pasted into a fresh session. The move from a web view to native SwiftUI
+went the same way.</li>
 <li><strong>A low-level design and a decision log</strong> for the parts
 with real design choices, like the Coach's retrieval. The decision log is
 dated, keeps superseded decisions with a pointer to what replaced them,
@@ -280,38 +254,36 @@ start the next phase until I reply. Don't commit until I say so.</li>
 </ul>
 <p>That last rule is the point of the whole structure. The phase
 boundary is where I review: I read the diff, run the app, and only then
-say "OK". The repository's agent instructions
-(<code>AGENTS.md</code>) add the same kind of limits project-wide: a
-300-second hard timeout on every <code>xcodebuild</code>, stop and report
-when a system dialog like an Apple ID prompt appears, don't change tests
-just to make failures go away, and report the build result, test results
-and anything skipped.</p>
+say "OK". Project-wide agent instructions add the same kind of limits: a
+hard timeout on every build, stop and report when a system dialog
+appears, don't change tests just to make failures go away, and report
+the build result, test results and anything skipped.</p>
 
 <h3>Writing for the next session</h3>
 <p>An agent session ends, and the next one starts with no memory of it.
 So the progress file says it outright: update this at the end of every
-phase, and a new session continues from it. The progress file holds the
-phase table, every confirmed decision with its date, the file list and
-open issues. When a decision is replaced, the old line stays with a note
-saying what replaced it and why. That history is how a later session
-avoids redoing an experiment that already failed.</p>
+phase, and a new session continues from it. It holds the phase table,
+every confirmed decision with its date and the open issues. When a
+decision is replaced, the old line stays with a note saying what
+replaced it and why. That history is how a later session avoids redoing
+an experiment that already failed.</p>
 
 <h3>Context is a budget</h3>
-<p>The problem bank is one JSON file of about 2.4 MB. One careless read
-would fill an agent's context. Instead of relying on a note asking the
-agent not to open it, a project hook blocks every direct read, search or
-edit of that file and points to a small script that shows or replaces
-one problem at a time. The commit that added it says why: "make that
-impossible instead of relying on notes." (I wrote separately about
+<p>The problem bank is one large JSON file. One careless read would fill
+an agent's context. Instead of relying on a note asking the agent not to
+open it, a project hook blocks every direct read, search or edit of that
+file and points to a small script that shows or replaces one problem at
+a time. Making the mistake impossible works better than asking the agent
+to remember. (I wrote separately about
 <a href="claude-code-local-compaction.html">how Claude Code manages its
 context window</a> when it runs on a local model.)</p>
-<p>The same thinking shaped the biggest content job. Rewriting 72
-problems' quizzes in the Socratic style ran from a batch prompt: 13
-batches, which could run in parallel sessions, each working on exported
-copies of its own problems, one problem at a time, checking every
-example by running the reference solution, and stopping when the
-context got long. The first batch was committed on November 21 at 3 PM;
-all of problems 4 to 75 were merged into the bank by 12:45 AM the next day.</p>
+<p>The same thinking shaped the biggest content job, rewriting almost
+every problem's quiz in a Socratic style, where questions lead the
+learner to the answer instead of stating it. It ran from one batch prompt
+in parallel sessions, each working on copies of its own problems, one
+problem at a time, checking every example by running the reference
+solution, and stopping when the context got long. The whole rewrite
+landed in less than a day.</p>
 </section>
 
 <section class="post-section" id="2-guardrails">
@@ -325,51 +297,52 @@ all of problems 4 to 75 were merged into the bank by 12:45 AM the next day.</p>
 <tbody>
 <tr><td>Diff review</td><td>By risk: I read logic, data migration, sync and purchase changes line by line; UI tweaks and quiz content rely mostly on the tests and check scripts below</td></tr>
 <tr><td>Compiler and types</td><td>Every UI string is a typed member that needs both Chinese and English</td></tr>
-<tr><td>Unit tests</td><td>Plan math, progress rules, trial and subscription states, the Coach's router, retrieval ranking and budgets</td></tr>
-<tr><td>Integration tests on the Simulator</td><td>The loopback server, the Python runner, StoreKit sessions, two-device sync with mocks</td></tr>
+<tr><td>Unit tests</td><td>Plan math, progress rules, trial and subscription states, the Coach's routing and retrieval</td></tr>
+<tr><td>Integration tests on the Simulator</td><td>The Python runner, purchases, two-device sync with mocks</td></tr>
 <tr><td>Content checks</td><td>A JSON Schema for the bank, plus checks the schema can't express</td></tr>
 <tr><td>UI tests</td><td>The user acceptance flows that can be automated</td></tr>
 <tr><td>Coach eval</td><td>The real on-device model, scored against facts computed from the bank</td></tr>
+<tr><td>Model judge</td><td>What code can't check in the Coach's replies, graded by a second model</td></tr>
 <tr><td>User acceptance testing</td><td>Me, using the app on a Simulator, an iPhone and an iPad</td></tr>
 </tbody>
 </table>
 </div>
-<p>The rest of this section is what each layer actually caught.</p>
+<p>Test code ended up at more than two-thirds the size of app code. I
+didn't set out to hit a ratio; it is what was left after every bug and
+every risky change got a test. The rest of this section is what some of
+the layers actually caught.</p>
 
 <h3>The compiler</h3>
 <p>UI text used to be looked up by string key, so a typo in a key or a
-missing translation only showed up at run time. On November 19 every
-string became a typed member that must be initialized with both
-languages. A misspelled name or a missing translation is now a build
-error. The same change removed 17 strings the app never showed: once
-they were typed members, "it still compiles without them" proved nothing
-referenced them. A test also fails if any Swift file outside the string
-tables contains Chinese text.</p>
+missing translation only showed up at run time. Then every string became
+a typed member that must be initialized with both languages. A
+misspelled name or a missing translation is now a build error, and
+strings the app never showed turned up as unused. A test also fails if
+any code outside the string tables contains Chinese text.</p>
 
 <h3>Unit tests, which found a bug while being written</h3>
-<p>The test target was added on November 16, with 124 cases. One of
-them failed, and it was a real bug. CloudKit can't enforce unique
-records, so two devices editing the same problem before syncing leave
-two records. Writes always picked the best record, but some reads took
-whichever came back first. In practice, a finished problem could reopen
-at step 3, and a starred problem couldn't be unstarred. The fix landed
-the same day, and the test that found it stays.</p>
+<p>One of the first tests failed, and it was a real bug. iCloud sync
+can't enforce unique records, so two devices editing the same problem
+before syncing leave two records. Writes always picked the best record,
+but some reads took whichever came back first. In practice, a finished
+problem could reopen partway through, and a starred problem couldn't be
+unstarred. The fix landed the same day, and the test that found it
+stays.</p>
 
 <h3>UI tests, which found another</h3>
-<p>On November 17, 18 UI tests were failing. Working through them turned
-up a real bug: deep links from a notification were lost on a cold
-launch, because the link arrived before the screen that should handle it
-existed. Most of the other failures were the tests themselves. StoreKit
-test transactions left on the Simulator made every later test see a paid
-subscription, and some tests assumed buttons were on screen when they
-were below the fold. Tests need debugging too.</p>
-<p>The same day, three StoreKit expiry tests failed intermittently. The
-first fix, waiting longer, didn't help. Instead of retrying until they
-passed, the tests were changed to print both sides of the transaction
-state when they fail, which showed the expiry never reached the app's
-StoreKit cache. They still failed 2 runs out of 5 after that, and the
-changelog says so. The real fix came on December 1: buy with a
-two-second period so the short expiry is part of the transaction.</p>
+<p>Working through a batch of failing UI tests turned up a real bug:
+tapping a notification while the app was closed lost where it
+should open, because the
+request arrived before the screen that should handle it existed. Most of
+the other failures were the tests themselves: test purchases left on the
+Simulator made later tests see a paid subscription, and some tests
+assumed buttons were on screen when they were below the fold. Tests need
+debugging too.</p>
+<p>Some subscription expiry tests failed only now and then. Waiting
+longer didn't help. Instead of retrying until they passed, the tests
+were changed to print both sides of the purchase state when they fail,
+which showed where the expiry got lost. The real fix came later, from
+understanding that, not from a longer wait.</p>
 
 <h3>Content is code</h3>
 <p>The quizzes are data, and data written by an agent needs the same
@@ -380,44 +353,53 @@ unknown question types, missing fields and misplaced fields.</li>
 <li>Rules the schema can't express: numbering, answer indexes in range,
 one feedback line per option, and both languages with the same answers
 and the same number of hints and steps.</li>
-<li>Anti-guessing rules. In any one problem, the correct answer may not
-be in the same position, or be the longest or the shortest option, more
-than about 40% of the time.</li>
-<li>All 75 reference solutions run in the bundled Python and must pass
-their own tests. Every starter template must fail them.</li>
-<li>For editing, a check script and a run script: every worked example
-and every number in a quiz is checked by running code, not by
-reading.</li>
+<li>Anti-guessing rules. In any one problem, the correct answer can't
+too often be in the same position, or be the longest or the shortest
+option.</li>
+<li>Every reference solution runs in the bundled Python and must pass
+its own tests. Every starter template must fail them.</li>
+<li>For editing, every worked example and every number in a quiz is
+checked by running code, not by reading.</li>
 </ul>
-<p>One catch from November 21: Coin Change showed two correct answers to
-its complexity question, because a generated distractor was written
-differently but meant the same thing. Distractors are now filtered by an
-equivalence key, with a test that no generated option duplicates the
-answer for any problem.</p>
+<p>One catch: Coin Change showed two correct answers to its complexity
+question, because a generated distractor was written differently but
+meant the same thing. Distractors are now filtered by an equivalence
+key, with a test that no generated option duplicates the answer for any
+problem.</p>
 
 <h3>The guardrail I didn't run</h3>
 <p>The Coach plan said UI phases only build, and the full test run
-happens in Phase 7. When Phase 7 ran the tests, 145 of the 147 relevant
-tests passed on the first try. One of the two failures was the "no
-Chinese text outside the string tables" test. It had been failing since
-Phase 5, which put Chinese keywords in the Coach's data code. I didn't
-see it, because nothing ran it. The lesson I took: a check only protects you
-at the moments it actually runs.</p>
+happens in the last phase. When it ran, almost everything passed on the
+first try. One of the failures was the "no Chinese text outside the
+string tables" test. It had been failing for two phases, since one put
+Chinese keywords in the Coach's data code. I didn't see it, because
+nothing ran it. The lesson I took: a check only protects you at the
+moments it actually runs.</p>
 
 <h3>Review findings get tested too</h3>
 <p>Guardrails also apply to suggestions. A code review pointed out that
 the Coach's retrieval had no fallback when it found nothing. That was
 true, so it was tried: attach the current problem's pattern notes when
-retrieval is empty, and run 58 eval cases with and without it. Without
-the fallback, 58 of 58 passed; with it, 57 of 58, and the one that
-changed had picked up a hint from the extra notes and given away the
-answer. It wasn't adopted, and the decision log keeps the numbers.</p>
-<p>The Coach eval itself has <a href="coach-eval-on-device.html">its own note</a>. The part that matters here:
-model output varies from run to run (with default sampling, 22 of 24
-identical questions got different answers), so every comparison between
-two versions runs with greedy decoding. The core set went from 21 of 45
-at the baseline to 121 of 122 on December 8, before six more cases were
-added for the 1.1.0 release.</p>
+retrieval is empty, and run the eval with and without it. Without the
+fallback, every case passed. With it, one case picked up a hint from the
+extra notes and gave away the answer. It wasn't adopted, and the
+decision log keeps the numbers.</p>
+<p>The Coach eval itself has <a href="coach-eval-on-device.html">its own
+note</a>. The part that matters here: the model's output varies from run
+to run, so every comparison between two versions runs with greedy
+decoding, which makes the same question get the same answer each time.</p>
+<p>Even then, the total score misleads. New cases are usually added
+because something failed, so a higher total can hide old cases that
+broke. I compare two runs case by case, on the cases both share, and read
+every one that flipped before deciding what the change did.</p>
+<p>Some things code can't check at all, like a hint that gives the
+answer away in other words. For those, a second model grades the
+replies. I only trusted it after measuring it against labels I had
+reviewed by hand, and I use it for the one call it gets right reliably.
+Every change to the eval itself is logged with the reason and the score
+before and after. If I ever loosen a check to make a number go up, I want
+to see that later. It is the same rule I give the agent about tests,
+applied to myself.</p>
 </section>
 
 <section class="post-section" id="3-uat">
@@ -425,29 +407,31 @@ added for the 1.1.0 release.</p>
 <h2>User acceptance testing matters most</h2>
 <p>All of the above checks that the code does what we said it should.
 Only using the app checks that what we said is right. The testing plan
-in the repository lists every acceptance case (trial and subscription,
-the lists, the quiz, the IDE, settings, sync and offline), marks which
-ones are automated, and says why the rest aren't: two real devices on
-one iCloud account, airplane mode, sandbox purchases, system permission
-dialogs, real VoiceOver.</p>
-<p>The clearest examples come from trying the AI Coach on an iPad on
-December 5:</p>
+lists every acceptance case (trial and subscription, the lists, the
+quiz, the IDE, settings, sync and offline), marks which ones are
+automated, and says why the rest aren't: two real devices on one iCloud
+account, airplane mode, sandbox purchases, system permission dialogs,
+real VoiceOver.</p>
+<p>The clearest examples come from trying the AI Coach on an iPad:</p>
 <ul>
 <li><strong>A suggestion that wouldn't let go.</strong> After tapping
 one suggested prompt, every later question (what's today's plan, what's
 a monotonic stack, even "thanks") got the same kind of answer, with made
 up problems. The cause: short typed questions inherited the previous
 prompt's instruction, and almost every Chinese question is short. The
-eval missed it because every eval case starts a fresh conversation, and
-the one case that chained a follow-up used a longer sentence. The fix
-came with three new eval cases that tap a prompt and then ask a short
+eval missed it because its cases started fresh conversations. The fix
+came with new eval cases that tap a prompt and then ask a short
 question.</li>
 <li><strong>A button that didn't open.</strong> On the iPad, the Coach
-button often ignored taps on every screen. XCUITest, on the Simulator
+button often ignored taps on every screen. UI tests, on the Simulator
 and on the device, couldn't reproduce it, and neither could system-level
 taps on the Simulator. Only a finger on real hardware could. How that
 one was resolved is below.</li>
 </ul>
+<p>A few rounds of device testing turned into a new set of eval cases,
+including the exact questions I had typed in a row when the topic check
+broke. That is the loop I want: a person finds it, and then a test makes
+sure it stays found.</p>
 <p>Getting the agent to see a device was work in itself. For the
 foldable iPhone Duo, which I could only test in Xcode's simulator, the
 agent had no way to fold it or capture what each fold looked like. At
@@ -460,49 +444,40 @@ work sped up. With the SDK as it is today, I think an agent without
 something like that would have a very hard time adapting an app to the
 Duo. (More in <a href="ai-coach-button-design.html">the iPhone Duo
 note</a>.)</p>
-<p>Three rounds of device testing that day produced eval cases
-<code>device-1</code> through <code>device-20</code>, including my exact
-five questions in a row that once broke the topic check. That is the
-loop I want: a person finds it, and then a test makes sure it stays
-found.</p>
+
 <h3>When the agent gets stuck</h3>
 <p>Some problems the agent couldn't solve by trying again. In those,
 I had to step in and do the analysis myself.</p>
 <p><strong>The iPad button.</strong> The agent's fixes for the button
-that ignored taps didn't work; rebuilding it as a UIKit glass button
-failed the same way. So I dug into it myself. The logs showed
-the touches landing on system views under the button, not on the button.
-I then had the agent search for reports of the same behaviour, to tell
-whether the problem was in my code or in the system. I never found a
-cause I could fix, so I decided to stop fighting the system and switch to a
-standard navigation bar button, which the system handles like the back
-button.</p>
-<p><strong>The code editor.</strong> On November 14 the agent went
-through versions v2 to v27 of a native code editor without getting one
-that worked: line numbers stuck at 1, a gutter that landed at the
-bottom, a text view that dropped typed characters, text drawn twice.
-Each failure was something I saw by typing into it. For v28 I gave the
-agent a reference implementation to follow, and that design held: a
-<code>UITextView</code> with a separate line-number label. Then typing
-made the editor jump to the far right. The agent's next two fixes
-didn't help. Before it shipped a third, I pointed it, from what I saw on
-screen, at the subclass that updates the content width. Then
-I noticed it measured the longest line, while the cursor sits on the
+that ignored taps didn't work; rebuilding it another way failed the same
+way. So I dug into it myself. The logs showed the touches landing on
+system views under the button, not on the button. I then had the agent
+search for reports of the same behaviour, to tell whether the problem
+was in my code or in the system. I never found a cause I could fix, so I
+decided to stop fighting the system and switch to a standard navigation
+bar button, which the system handles like the back button.</p>
+<p><strong>The code editor.</strong> The agent went through dozens of
+versions of a native code editor without getting one that worked: line
+numbers stuck at 1, a gutter that landed at the bottom, a text view that
+dropped typed characters, text drawn twice. Each failure was something I
+saw by typing into it. Then I gave the agent a reference implementation
+to follow, and that design held. Next, typing made the editor jump to
+the far right, and the agent's fixes didn't help. From what I saw on
+screen, I pointed it at the part that updates the content width. Then I
+noticed it measured the longest line, while the cursor sits on the
 current line. Then I found an exact repro: delete the first "s" in
 "pass" and nothing happens; delete the second and it jumps. Each of
-those turned into the next fix. The code comments record who found
-what.</p>
-<p><strong>A solution of my own.</strong> Problem 3, First Missing
-Positive, had the usual reference solution, which the agent could
-explain but not make easier to read:</p>
+those turned into the next fix.</p>
+<p><strong>A solution of my own.</strong> First Missing Positive had the
+usual reference solution, which the agent could explain but not make
+easier to read:</p>
 <pre class="code" data-lang="python"><code>while 1 &lt;= nums[i] &lt;= n and nums[nums[i] - 1] != nums[i]:
     j = nums[i] - 1
     nums[i], nums[j] = nums[j], nums[i]</code></pre>
 <p><code>nums[nums[i] - 1]</code> is where learners get lost, and the
 mapping from a value to its index is written three times: twice as
 <code>- 1</code> here, and once more as <code>i + 1</code> in the final
-scan. I rewrote it around
-two small helpers:</p>
+scan. I rewrote it around two small helpers:</p>
 <pre class="code" data-lang="python"><code>def home_index_of(v):
     return v - 1
 
@@ -535,10 +510,10 @@ that out.</li>
 still O(n) time and O(1) space. One condition stays with the caller:
 <code>at_home(v)</code> is only valid for v in 1 to n, so the range
 check has to come first in the loop. The quiz has a question on exactly
-that. This is the part of the project I'm proudest of. Every published version I could
-find writes <code>nums[i] - 1</code> inline, at most as a local
-variable; none names the mapping and the check like this. The quiz now
-builds up to it step by step.</p>
+that. This is the part of the project I'm proudest of. Every published
+version I could find writes <code>nums[i] - 1</code> inline, at most as a
+local variable; none names the mapping and the check like this. The
+quiz now builds up to it step by step.</p>
 </section>
 
 <section class="post-section" id="4-offline">
@@ -547,61 +522,56 @@ builds up to it step by step.</p>
 <p>DSA 75 has no server of its own. Progress syncs through the user's
 private iCloud database, Python runs in the app, and the AI Coach uses
 the on-device model. That makes running the system easy: there is
-nothing to deploy, no canary to watch, no dashboards and no pager. It
+nothing to deploy, no servers to keep up, no dashboards to watch. It
 also takes away the tools a web service uses to recover from mistakes.</p>
 
 <h3>Every release is a binary I can't patch</h3>
 <p>Code and content ship together. The quiz bank is inside the app, with
-its own version (1.0.5-build1 up to build8 so far) that a test pins, so
-a content change is a release. Build numbers are stamped from the UTC
-build time, and a second build ID adds the commit SHA, with
-<code>-dirty</code> if the tree had uncommitted changes. Tapping the
-version row in Settings shows it, so a user's screenshot tells me exactly
-which commit they're running.</p>
+its own version that a test pins, so a content change is a release.
+Every build carries an ID that maps back to the exact source it was
+built from, and Settings shows it, so a user's screenshot tells me which
+build they're running.</p>
 
 <h3>Every upgrade migrates data I never see</h3>
 <ul>
-<li><strong>The sync schema is add-only.</strong> The CloudKit schema
-went to production on November 17. From then on, fields can be added but
-never removed, and every field has a default or is optional so
-SwiftData's lightweight migration works.</li>
+<li><strong>The sync schema is add-only.</strong> Once the iCloud schema
+is in production, fields can be added but never removed, and every field
+needs a default or has to be optional so the data migrates on its
+own.</li>
 <li><strong>Stored meaning has to survive content changes.</strong>
-When quizzes went from a fixed 10 questions to 10 to 20 per problem,
-"done" stayed tied to the date the code passed, and a stored step count
-larger than a problem's new quiz is clamped instead of breaking.</li>
+When quizzes went from a fixed length to a range of lengths, "done"
+stayed tied to the date the code passed, and stored progress longer than
+a problem's new quiz is clamped instead of breaking.</li>
 <li><strong>Some keys can never change.</strong> Progress is stored
 by problem number, so a planned feature to change the study order has
-to be a separate ordering layer on top. The notes for it flag the
-easiest thing to miss: quizzes refer to earlier problems, and a new order
-must not point to one the learner hasn't done yet.</li>
+to be a separate ordering layer on top. The easiest thing to miss:
+quizzes refer to earlier problems, and a new order must not point to one
+the learner hasn't done yet.</li>
 <li><strong>Some state can't be undone.</strong> The trial's expired
-flag is write-only and follows the Apple account, so the test plan warns
-to test expiry with a dedicated test account, never your own.</li>
+state follows the Apple account, so expiry has to be tested with a
+dedicated test account, never your own.</li>
 <li><strong>Raising the minimum OS is a choice about who
-upgrades.</strong> Moving from iOS 18.6 to 27.0 on November 28 removed
-every availability check from the Coach code. Users on older systems
-stay on the last version that supports them.</li>
+upgrades.</strong> It removed a lot of availability checks from the
+Coach code. Users on older systems stay on the last version that
+supports them.</li>
 </ul>
 
 <h3>Fixing bugs without seeing users</h3>
 <p>This is the hard part. I can't see crashes as they happen, and I
 can't replay what a learner did. The app keeps its diagnostics on the
-device: the events are limited to dates, counts and flags, never an
-account, a device name or the learner's code, and for the Coach only
-which model call ran, how long it took and whether it failed. Nothing
-is sent anywhere; there is no networking code in the app besides
-Apple's own services.</p>
+device, limited to dates, counts and flags, never an account, a device
+name or the learner's code. Nothing is sent anywhere.</p>
 <p>So the design leans toward failing visibly and safely instead of
 reporting home:</p>
 <ul>
-<li>If the sync container can't be created, the app falls back to
-local-only storage, then to memory, and shows a banner saying progress
-isn't syncing, instead of crashing at launch.</li>
+<li>If sync can't start, the app falls back to local storage and shows a
+banner saying progress isn't syncing, instead of crashing at
+launch.</li>
 <li>If a progress write fails, the change is rolled back and the screen
 says it wasn't saved, instead of showing success.</li>
 <li>If the Python runner crashes, it reloads itself, and the run isn't
-counted against the learner. Code that runs over 10 seconds is stopped,
-and the learner is told to check for a loop that never ends.</li>
+counted against the learner. Code that runs too long is stopped, and the
+learner is told to check for a loop that never ends.</li>
 </ul>
 <p>Those paths are covered by tests, but they only help a user who hits
 them. A bug I haven't thought of stays invisible until someone writes
@@ -618,7 +588,8 @@ code itself is the cheap part now. What isn't cheap is knowing what to
 build, in what order, and how I'll know it works.</li>
 <li><strong>Decisions get written down.</strong> The design docs,
 progress files and decision logs aren't paperwork. They are the memory
-the agent doesn't have.</li>
+the agent doesn't have, and a record of why a check or a number
+changed.</li>
 <li><strong>Constraints beat notes.</strong> A hook that blocks reading
 the bank, a type that won't compile without both languages and a test
 that fails on Chinese text outside the string tables all work better
@@ -635,29 +606,17 @@ bugs in this project were found by hand.</li>
 </ul>
 </section>
 
-<section class="post-section open-questions" id="what-the-repo-doesnt-show">
+<section class="post-section open-questions" id="open-questions">
 <p class="section-kicker">Open questions</p>
-<h2>What the repository doesn't show</h2>
+<h2>What I can't measure</h2>
 <ul>
-<li><strong>How much of the code an agent wrote.</strong> Only 31
-commits, from November 16 to 19, carry the agent's co-author trailer.
-The phase rules tell the agent not to add one, so the trailer says
-nothing about the rest.</li>
+<li><strong>How much of the code an agent wrote.</strong> Most of it,
+but nothing records an exact share.</li>
 <li><strong>My diff reviews.</strong> I review changes before they're
 committed, closely where a mistake is costly, but a review leaves no
-trace in git.</li>
-<li><strong>The audit and quiz reviews.</strong> A round of audit tasks
-was merged on November 21 as separate branches, and the quiz rewrite
-had review reports, but both kept their reports out of the
-repository.</li>
-<li><strong>Anything before version 1.0.4.</strong> The history starts
-there.</li>
-<li><strong>The newest change.</strong> The app is being repositioned
-from interview prep to learning data structures and algorithms with the
-Coach. Rewording the Coach's prompt for it made three eval cases that
-used to pass fail, so that part of the prompt was put back. With four
-new cases, the eval stands at 130 of 132, and the branch waits on the
-last two before it merges.</li>
+trace.</li>
+<li><strong>Bugs nobody has reported.</strong> With no server and no
+analytics, the ones I haven't heard about are the ones I can't count.</li>
 </ul>
 <p>If you ship AI-built apps that can't phone home, I'd like to hear how
 you find the bugs your users hit.</p>
