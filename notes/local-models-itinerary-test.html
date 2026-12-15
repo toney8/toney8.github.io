@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
 <title>7 LLMs, one road trip, zero correct plans | Toney</title>
-<meta name="description" content="7 LLMs, one road-trip prompt, 44 drive legs checked on Google Maps. Speculative decoding made my local models up to 2x faster on an M1 Max. Every local run still got the long drives hours wrong, and no run got every drive time right.">
+<meta name="description" content="7 LLMs, one road-trip prompt, 44 drive legs checked on Google Maps. Speculative decoding made my local models up to 2x faster on an M1 Max. Every local plan I checked got the long drives hours wrong, and no run got every drive time right.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
 <meta property="og:title" content="7 LLMs, one road trip, zero correct plans">
-<meta property="og:description" content="Speculative decoding made my local models up to 2x faster. Every one still got the drive times wrong, checked leg by leg on Google Maps.">
+<meta property="og:description" content="Speculative decoding made my local models up to 2x faster. Every local plan I checked still got the drive times wrong, checked leg by leg on Google Maps.">
 <meta property="og:url" content="https://toney.pro/notes/local-models-itinerary-test.html">
 <meta property="article:published_time" content="2026-12-13">
 <meta name="twitter:card" content="summary">
@@ -189,7 +189,7 @@
     <div class="post-hero-inner">
       <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
       <h1 id="post-title">7 LLMs, one road trip, zero correct plans</h1>
-      <p class="post-subtitle">Speculative decoding made my local models up to 2x faster. Every one still got the drive times wrong, checked leg by leg on Google Maps.</p>
+      <p class="post-subtitle">Speculative decoding made my local models up to 2x faster. Every local plan I checked still got the drive times wrong, checked leg by leg on Google Maps.</p>
       <ul class="post-meta" aria-label="Article details">
         <li><time datetime="2026-12-13">December 2026</time></li>
         <li>oMLX 0.8.6rc1 + Splash 1.8.0-m1</li>
@@ -206,8 +206,7 @@
 It didn't make them right.</strong></p>
 <p>I gave one road-trip prompt to seven models, 25 runs in all, through
 the same agent harness: local models on an M1 Max with 64 GB, and cloud
-Gemini. Then I checked 44 drive legs on Google Maps. Every local run
-understated its long legs, by 1 to 4.5 hours. Cloud Gemini came much
+Gemini. Then I checked 44 drive legs on Google Maps. Every local plan I checked understated its long legs, by 1 to 4.5 hours. Cloud Gemini came much
 closer, but not one of the 25 runs got every drive time right.</p>
 <p>This post is the data, what it means if you run agents on local models
 on a laptop, and what I changed in my own setup.</p>
@@ -218,7 +217,7 @@ on a laptop, and what I changed in my own setup.</p>
 <h2>What you can take from this</h2>
 <ul>
 <li><strong>On a laptop, local models are fast enough but not right
-enough.</strong> Every local run understated its long drives by 1 to 4.5
+enough.</strong> Every local plan I checked understated its long drives by 1 to 4.5
 hours. Cloud Gemini came much closer.</li>
 <li><strong>Splash + DFlash2 runs on an M1 Max today</strong>, with oMLX
 0.8.6rc1 and the Splash M1 build. It also let Qwen4 8-bit load, which
@@ -333,7 +332,7 @@ time minus generation time.</li>
 <p>No run got every drive time right. Only Gemini 4 Hydrogen with
 thinking on kept every leg under 5 hours on Google Maps. Gemini Flash
 Lite with thinking on, and Hydrogen with thinking off, each had a leg
-over 5 hours. Every local run had long legs that were hours short.</p>
+over 5 hours. Every local plan I checked had long legs that were hours short.</p>
 <p>"Rules" means no search, all six places, every day listed and back
 by January 3. The 5-hour limit is in the last column. The full table, with prefill and
 generation speeds, is in the <a href="#appendix">appendix</a>.</p>
@@ -606,7 +605,7 @@ and season, and two mountain roads had closures that day.</p>
 </tbody>
 </table>
 </div>
-<p>Every long leg in the local runs was understated, by 1 to 4.5
+<p>Every long leg I checked in the local runs was understated, by 1 to 4.5
 hours, including the fastest local run and the best one. Petrified
 Forest to Chiricahua takes 5 hours 26 minutes by the fastest route; no
 model said more than 3.5 hours. Some short legs were overstated by an

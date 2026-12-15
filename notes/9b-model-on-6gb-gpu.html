@@ -192,7 +192,8 @@ off a cliff, why my first measurements of that cliff were off by about
 <ul>
 <li><strong>There is a context cliff, not a slope.</strong> Below it,
 prompt processing runs at 700 to 900 tokens per second. A step past it,
-it drops to 70 to 200.</li>
+it drops to 200 or less, and in one 64K run
+it fell to about 26.</li>
 <li><strong>The cause is VRAM overflowing into system RAM.</strong>
 With NVIDIA's default driver setting, allocations that don't fit in VRAM
 silently land in "Shared GPU memory", which the GPU reaches over
@@ -537,9 +538,10 @@ available:</p>
 <tr><td>New session with the stress-test session's compaction summary</td><td>about 26.5K</td><td>off</td><td>finished, and called <code>execute_code</code> to work out the dates</td></tr>
 </tbody>
 </table></div>
-<p>A new session's first request is about 20K tokens. The 47,303-token
-request in the sections above came from a long-running session, which
-is why it was so much bigger.</p>
+<p>A new session's first request in these runs was about 20K tokens. The
+47,303 tokens in the sections above were also a first request, from
+earlier test sessions where Hermes started with many tools enabled by
+default, which is why it was so much bigger.</p>
 <p>Thinking is not the cause. Something in the stress-test session's
 recent history is. That history held the other model's search loops
 and several replies that had been cut off. Those are my main
@@ -572,6 +574,8 @@ errors and cut-off replies.</li>
 <li><strong>Fact-heavy tasks</strong> need the model to search, or a
 larger model.</li>
 </ul>
+<p>I later tried a bigger model on the same laptop:
+<a href="35b-moe-on-6gb-gpu.html">a 35B mixture-of-experts model on 6 GB</a>.</p>
 </section>
   </article>
   <aside class="post-end" aria-label="About the author">

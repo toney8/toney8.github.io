@@ -214,7 +214,8 @@ way I tried to enforce it made the Coach worse.</li>
 <li>The Coach uses only the model on the device. Nothing goes to a
 server, including the learner's questions and code.</li>
 <li>The model is small, and I budget each prompt for a context window
-of 4,096 tokens. The rules, what is on screen, notes for the question,
+of 4,096 tokens, so that older devices work too (newer ones on OS 27
+report 8,192). The rules, what is on screen, notes for the question,
 the learner's code and the reply all have to fit.</li>
 <li>I measure changes with an eval that runs the real model, on a Mac
 and on an iPad mini with an A17 Pro. I also use the Coach by hand on my
@@ -374,7 +375,8 @@ same output. With the default sampling, 22 of 24 identical inputs got a
 different reply on a second run, and one ordinary question sometimes
 tripped a safety refusal. Greedy decoding means a score on the eval is
 what learners actually get, and a failure can be reproduced on the next
-run. I cover how that eval works in a separate note.</p>
+run. I cover how that eval works in
+<a href="coach-eval-on-device.html">a separate note</a>.</p>
 </section>
 
 <section class="post-section" id="8-not-giving-away-the-answer">
@@ -413,8 +415,8 @@ numbers will decide which ones are worth combining.</li>
 to read as canned, I may allow a little randomness in the reply only,
 keeping every judgment fixed.</li>
 </ul>
-<p>Separate notes cover how I evaluate the Coach, the retrieval behind
-its notes, and the tab bar button. If you are building on Apple's
+<p>Separate notes cover <a href="coach-eval-on-device.html">how I evaluate the Coach</a>, <a href="coach-rag-on-device.html">the retrieval behind
+its notes</a>, and <a href="ai-coach-button-design.html">the tab bar button</a>. If you are building on Apple's
 on-device model and have found other ways around these limits, I would
 like to compare notes.</p>
 </section>

@@ -226,7 +226,7 @@ one I wanted to use. Both at roughly 4 bits per weight.</li>
 <p>Prefill means prompt processing in tokens per second; generation
 means output tokens per second. Most short tests used the same
 4.5K-token prompt, and the long tests a 45K-token prompt, close to a long
-agent session. I kept dedicated VRAM under about 5.6 GB, since Windows
+agent session. The server ran with a 64K (65,536-token) context. I kept dedicated VRAM under about 5.6 GB, since Windows
 needs the rest. Where I am inferring a cause, I say so.</p>
 </section>
 
@@ -270,19 +270,20 @@ worked. Prefill was 59 tokens per second and generation 10.4.</li>
 <p>With experts in RAM, prompt processing has to move expert weights to
 the GPU. Sending more tokens per batch means more work done for each
 transfer. That is my reading of why it helps so much; the numbers are
-what I measured, with all experts in RAM:</p>
+what I measured, with all experts in RAM. The batch size here is
+llama.cpp's micro-batch (<code>-ub</code>), which defaults to 512:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr><th>Batch size</th><th>Prefill (tok/s)</th><th>Generation (tok/s)</th></tr>
 </thead>
 <tbody>
-<tr><td>default</td><td>136</td><td>14.8</td></tr>
-<tr><td>2x default</td><td>213</td><td>14.6</td></tr>
-<tr><td>4x default</td><td>325</td><td>14.9</td></tr>
-<tr><td>8x default (with more experts on the GPU)</td><td>203</td><td>12.3</td></tr>
+<tr><td>512 (default)</td><td>136</td><td>14.8</td></tr>
+<tr><td>1024 (2x)</td><td>213</td><td>14.6</td></tr>
+<tr><td>2048 (4x)</td><td>325</td><td>14.9</td></tr>
+<tr><td>4096 (8x, with more experts on the GPU)</td><td>203</td><td>12.3</td></tr>
 </tbody>
 </table></div>
-<p>Four times the default was the sweet spot. At eight times, the GPU's
+<p>Four times the default (2048) was the sweet spot. At eight times, the GPU's
 working buffers pushed VRAM to the ceiling and it got slower.</p>
 <p>This is the opposite of the 9B, where the whole model sits on the
 GPU. There, the same larger batch made VRAM overflow and cut prefill
@@ -365,7 +366,7 @@ My guess is that its weight format is slower to decode on the CPU, where
 the experts run, but I didn't verify it. I dropped it.</li>
 <li><strong>Qwen4 in the same smaller format didn't have that
 problem.</strong> It matched the standard Qwen3.6 on generation and was
-11% faster on the 45K prompt.</li>
+12% faster on the 45K prompt.</li>
 <li><strong>Follow-up turns are fast.</strong> After the 45K prompt, a
 follow-up question reused 95% of the cache and took about 6 seconds of
 prefill.</li>
@@ -376,7 +377,8 @@ range.</li>
 RAM went down to about 4.4 GB.</li>
       </ul>
 <p>For comparison, the 9B processed the 45K prompt in 62 seconds and
-generated at 24 tokens per second. The 35B is about half as fast, and
+generated at 24 tokens per second. These come from a 45K-token prompt
+in a separate test, so they differ from the figures in the 9B note. The 35B is about half as fast, and
 the question is whether its answers are worth that.</p>
 </section>
 

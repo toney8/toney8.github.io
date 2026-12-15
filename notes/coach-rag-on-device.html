@@ -187,10 +187,13 @@
 through 75 classic problems. It has an AI Coach that answers questions
 on every screen: the plan, your progress, a quiz step, your code. The
 Coach runs on Apple's on-device model, which has a context window of
-4,096 tokens and makes no network calls. This post is about how the
+4,096 tokens on older devices (8,192 on newer ones with OS 27; I budget
+for 4,096) and makes no network calls. This post is about how the
 Coach gets the facts it needs into that window: what I retrieve, what I
 compute instead, what I keep out on purpose, and the ideas I dropped
-because the eval didn't support them.</p>
+because the eval
+didn't support them. How the model calls are split up is in
+<a href="coach-on-device-model.html">One job per call</a>.</p>
     </div>
 
 <section class="post-section tldr" id="tldr">
@@ -472,7 +475,7 @@ xychart-beta
   y-axis "Passed" 0 --> 45
   bar [21, 38, 41, 44, 45]
 </pre>
-<figcaption>Each bar adds one step to the one before. The structured layer moved the score most; retrieval added three cases.</figcaption>
+<figcaption>Each bar adds one step to the one before. The structured layer moved the score most; retrieval added three cases. The last bar adds a next-step recommendation: code works out what to do next, and the reply words it.</figcaption>
 </figure>
 <p>Every case that changed between retrieval on and off changed for the
 better: the monotonic stack definition, "and binary search?" listing the
@@ -481,8 +484,8 @@ answer. Retrieval also cost a little time per turn. The intent
 classifier bought that back and more, by replacing tool calling with
 code: the median turn went from about 9 seconds to under 5.</p>
 <p>The eval itself, and why its score moves when you change a single
-sentence in a prompt, is a story of its own that I'll write up
-separately.</p>
+sentence in a prompt, is a story of its own:
+<a href="coach-eval-on-device.html">When the eval score moves</a>.</p>
 </section>
 
 <section class="post-section" id="6-takeaways">
