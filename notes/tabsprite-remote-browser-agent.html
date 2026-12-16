@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>A remote for the AI agent in your own Chrome | Toney</title>
+<meta name="description" content="Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A remote for the AI agent in your own Chrome">
+<meta property="og:description" content="Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.">
+<meta property="og:url" content="https://toney.pro/notes/tabsprite-remote-browser-agent.html">
+<meta property="article:published_time" content="2026-12-16">
+<meta property="og:image" content="https://toney.pro/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Toney, AI Engineer: on-device LLMs and practical AI systems">
+<meta property="og:site_name" content="Toney">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://toney.pro/notes/tabsprite-remote-browser-agent.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  /* How the pieces connect */
+  .flow { margin: 6px 0 24px; padding: 20px; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  .flow-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; }
+  .flow-box { display: flex; flex-direction: column; align-self: stretch; padding: 12px; border: 1px solid #d3dccb; border-radius: 8px; background: var(--paper); text-align: center; }
+  .flow-box strong { font-family: "Space Grotesk", sans-serif; font-size: 16px; line-height: 1.3; }
+  .flow-box span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .flow-main { border-color: var(--accent); background: #eef4e4; }
+  .flow-arrow { color: var(--green); font-size: 20px; line-height: 1; text-align: center; }
+  .flow-pair { margin-top: 14px; border-style: dashed; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .flow { padding: 14px; }
+    .flow-row { grid-template-columns: 1fr; }
+    .flow-arrow { transform: rotate(90deg); }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "A remote for the AI agent in your own Chrome",
+ "description": "Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.",
+ "datePublished": "2026-12-16",
+ "author": {
+  "@type": "Person",
+  "name": "Toney",
+  "url": "https://toney.pro/",
+  "jobTitle": "AI Engineer",
+  "sameAs": [
+   "https://www.linkedin.com/in/toney"
+  ]
+ },
+ "image": "https://toney.pro/og-image.png",
+ "mainEntityOfPage": "https://toney.pro/notes/tabsprite-remote-browser-agent.html",
+ "publisher": {
+  "@type": "Person",
+  "name": "Toney",
+  "url": "https://toney.pro/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="index.html">Engineering Notes</a></p>
+      <h1 id="post-title">A remote for the AI agent in your own Chrome</h1>
+      <p class="post-subtitle">Why I built TabSprite, what I weighed before deciding, and how it fits together</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-16">December 2026</time></li>
+        <li>Chrome extension, Telegram</li>
+        <li>AI agents</li>
+        <li>About 9 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>Some errands only work in a browser where I'm already signed in: a portal with no app, a long form, an order page behind a login. I often think of them when I'm away from my desk. The AI assistants on my phone can browse the web, but they browse from a cloud browser that has none of my logins. The agent that does have my logins lives in Chrome on my computer, and I can't reach it from my phone.</p>
+<p>TabSprite fills that gap. It's an open-source Chrome extension: an AI agent that works in your own browser, with the model you choose, and that you can also drive from your phone over Telegram. This note covers why I built it, what I found when I looked at users and the market, the trade-offs, and how it's designed at a high level.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>What it is.</strong> Nanobrowser's browser agent plus a phone remote. One Chrome extension, your own model (a cloud API key or a local server), tasks sent from Telegram, results back in the chat.</li>
+<li><strong>Why I built it.</strong> The need is real but small, and nothing offered this one thing without a heavy setup. An audience already using a bring-your-own-model browser agent was enough reason to start.</li>
+<li><strong>The main design work was deciding what to leave out.</strong> One chat app, one browser, web pages only, no server in daily use, no paid tier.</li>
+<li><strong>The hard part is trust, not plumbing.</strong> A chat window that can drive your logged-in browser has to be safe by design. Remote tasks always ask before changing anything, and payments, passwords and access grants stay at the computer.</li>
+<li><strong>Status.</strong> Open source on GitHub, and submitted to the Chrome Web Store, where it's in review.</li>
+</ul>
+</section>
+
+<section class="post-section" id="1-where-the-idea-came-from">
+<p class="section-kicker">01</p>
+<h2>Where the idea came from</h2>
+<p>I'd been using browser-agent extensions, Claude's among them, for errands like these. They work well, but each runs on its vendor's model. I wanted the same experience on a model I choose, including local models I run myself. (I wrote about running <a href="9b-model-on-6gb-gpu.html">9B</a> and <a href="35b-moe-on-6gb-gpu.html">35B</a> models on a laptop GPU in earlier notes.)</p>
+<p><a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser</a> already does most of that. It's an open-source Chrome extension (Apache 2.0) with a capable multi-step agent, and it works with your own API key or a local model server. What it doesn't have is any way to reach it when you're not sitting at the computer.</p>
+<p>My other setup was the Hermes agent running in Docker, connected to Telegram and, through Chrome's remote debugging port, to my browser. Hermes can do far more than browse. But for "please do this on a site I'm logged in to", it's a lot of machinery: a container, a gateway process, a debugging port. So the question became: could a single Chrome extension give me the browser half of that, and nothing else?</p>
+</section>
+
+<section class="post-section" id="2-looking-at-users-and-the-market">
+<p class="section-kicker">02</p>
+<h2>Looking at users and the market</h2>
+<p>Before writing any code I looked at two questions: can it be done as one extension, and would anyone use it?</p>
+<p>The technical answer was yes. An extension can talk to Telegram directly, so day-to-day use needs no server of mine, and Nanobrowser's code already separates its side panel from the agent cleanly enough to add a second way in.</p>
+<p>The market answer was more sobering. Here is what I found in mid-December 2026:</p>
+<ul>
+<li><strong>The likely audience exists.</strong> Nanobrowser had about 60,000 users in the Chrome Web Store. These are people who already run a browser agent on their own model.</li>
+<li><strong>The closest product was small.</strong> One open-source extension already combined a browser agent with Telegram. It's a general assistant with dozens of tools, where browsing is one feature among many, and it had fewer than a thousand users.</li>
+<li><strong>Nobody was asking.</strong> Nanobrowser's issue tracker had no requests for Telegram or any other chat app, only one community suggestion in a roadmap discussion.</li>
+<li><strong>Remote agents are mostly used for other things.</strong> People who drive heavy agents like OpenClaw and Hermes from Telegram mostly use them for code, email, calendars and servers. Web errands appear, but they aren't the main use.</li>
+<li><strong>The commercial options don't cover it.</strong> Vendor browser agents come bundled with a subscription, and cloud browsers are billed by the hour. None runs on your own model in your own logged-in browser.</li>
+</ul>
+<p>My reading: the need is real, but small and unproven. The product closest to the idea had few users, and I couldn't tell whether that was because the need is small or because it tries to do everything.</p>
+</section>
+
+<section class="post-section" id="3-why-i-built-it-anyway">
+<p class="section-kicker">03</p>
+<h2>Why I built it anyway</h2>
+<ul>
+<li><strong>The audience already exists.</strong> I'm not asking anyone to adopt a browser agent. I'm adding a remote to one that tens of thousands of people already use. Even a small share of them is a real user base for an open-source tool.</li>
+<li><strong>The gap is focus.</strong> The heavy options do everything and need a server, a container or a debugging port. Nothing did just this one thing in one install. Focus also helps local models: fewer tools and shorter instructions leave a small model less to get wrong.</li>
+<li><strong>The cost is a thin layer, not a new agent.</strong> The agent, the browser control and the model integrations are Nanobrowser's, already used by many people. My part is the remote layer, the pairing and the safety rules around them.</li>
+<li><strong>It's the kind of problem I want to work on.</strong> An AI agent that holds real permissions and takes instructions over an outside channel has to be designed for trust from the start. That's the engineering I want to do more of.</li>
+</ul>
+<p>I also weighed cheaper checks first, such as building a minimal version only for myself or asking Nanobrowser's community. I decided the existing audience was evidence enough to build in the open and let real use answer the rest. Within four days of that decision, the first version was on GitHub and submitted to the Chrome Web Store.</p>
+</section>
+
+<section class="post-section" id="4-the-trade-offs">
+<p class="section-kicker">04</p>
+<h2>The trade-offs</h2>
+<p>Most of the design came from deciding what not to do.</p>
+<p><strong>A fork, not a pull request.</strong> Contributing upstream would have reached more people at once, but I wanted a project I could steer, with its own name and release schedule. The cost of a fork is keeping up with upstream. So the rule from the first commit was: new code lives in its own module, Nanobrowser's files get only small hooks, and upstream changes are merged in whole, never copied by hand. The fork stays easy to update.</p>
+<p><strong>One install, plus one small service.</strong> My first requirement was no server at all, and Telegram allows that. But without a server, setup means creating a bot by hand in Telegram's BotFather and pasting its token into the extension, which is too many steps for something meant to feel like a remote. Hermes connects with a single QR scan, using Telegram's new managed bots, and that needs a small service to hand the new bot's token to your browser. I chose the scan. The service is used only while connecting; tasks, results and screenshots never pass through it. It is also a point of trust: the bot that manages the pairing could fetch your bot's token again later. So its code is open, anyone can deploy their own, and the manual token path stays for people who'd rather skip it.</p>
+<p><strong>Telegram first, not Telegram only.</strong> Telegram is the easiest chat app for an extension to reach directly: free, a plain web API, no admin approval. Discord and Slack can also work without a server and are candidates for later; WhatsApp, LINE and WeChat need one. That's also why the project isn't named after Telegram.</p>
+<p><strong>Chrome first, web pages only.</strong> Chrome lets an extension click and type in a page much as a person would. Safari doesn't give extensions the same access, so supporting it means rewriting the browser layer, and that waits. An extension also controls web pages, not the desktop. That's a limit, and it's also a smaller blast radius.</p>
+<p><strong>The computer has to stay on.</strong> The agent runs in your browser, so Chrome must be open and the computer awake. A hosted browser would remove that, but then it wouldn't be your browser with your logins, which is the whole point.</p>
+<p><strong>Open source, no paid tier.</strong> As a paid product it's weak: free alternatives exist, large vendors bundle browser agents into subscriptions, and people who bring their own key rarely want to pay for the wrapper. So everything is free under Apache 2.0, with no analytics. Commercial ideas can wait until there are steady users.</p>
+<p><strong>Markets I skipped.</strong> Mainland China would need app-platform review and an AI service filing, and Telegram isn't reachable there without extra tools, so the first version doesn't target it.</p>
+</section>
+
+<section class="post-section" id="5-who-its-for">
+<p class="section-kicker">05</p>
+<h2>Who it's for</h2>
+<ul>
+<li>People who already use a browser agent and aren't always at their desk.</li>
+<li>Privacy-minded users who want a local model and don't want to run a server-side agent.</li>
+<li>Anyone with errands on sites that have no app or API: admin panels, utility and government portals, long forms.</li>
+</ul>
+<p>Typical tasks: look something up behind a login and send back the answer or a screenshot; fill in a form and approve the final step from your phone; check prices, availability or a booking; turn a long page into a short summary in the chat.</p>
+<p>Who it isn't for: if a phone app already does the task, use the app. If you need scheduled jobs, memory, code execution or files, a full agent like Hermes fits better. And with a small local model, keep tasks simple and specific.</p>
+</section>
+
+<section class="post-section" id="6-how-its-designed">
+<p class="section-kicker">06</p>
+<h2>How it's designed</h2>
+<p>TabSprite has three pieces:</p>
+<figure class="flow" aria-label="How the pieces connect">
+<div class="flow-row">
+<div class="flow-box"><strong>Your phone</strong><span>Tasks, answers, approvals</span></div>
+<span class="flow-arrow" aria-hidden="true">&#8596;</span>
+<div class="flow-box"><strong>Telegram</strong><span>Your own bot's chat</span></div>
+<span class="flow-arrow" aria-hidden="true">&#8596;</span>
+<div class="flow-box flow-main"><strong>TabSprite</strong><span>In your own Chrome</span></div>
+<span class="flow-arrow" aria-hidden="true">&#8596;</span>
+<div class="flow-box"><strong>Your model</strong><span>Cloud or local</span></div>
+</div>
+<div class="flow-box flow-pair"><strong>Pairing service</strong><span>Hands the bot's token to TabSprite, only while connecting</span></div>
+</figure>
+<ul>
+<li><strong>The extension</strong> is Nanobrowser's agent plus one new remote module. The central choice: the remote behaves like one more side panel. It sends the agent the same commands the side panel sends, and turns the agent's events (progress, questions, approval requests, results) into Telegram messages and buttons. The agent itself is unchanged, so everything it already does applies to remote tasks too: site rules, blocked sites, and treating page text as information rather than instructions.</li>
+<li><strong>Telegram</strong> carries the conversation. The extension collects new messages from Telegram itself, so no server of mine sits between your phone and your browser.</li>
+<li><strong>The pairing service</strong> is a tiny serverless function used once. Scanning the QR code makes Telegram create a bot that belongs to you. The service hands that bot's token to the browser that showed the code, once, and then deletes it. Nothing connects until you confirm in the extension that the account shown is yours.</li>
+</ul>
+<h3>A task from your phone</h3>
+<ol>
+<li>You send the bot a task in plain words.</li>
+<li>The extension checks that it came from the paired owner, and silently ignores everyone else.</li>
+<li>The agent works in a background tab, and one message in the chat updates as it goes.</li>
+<li>Before it submits, sends, deletes or uploads anything, it asks you with Allow and Deny buttons, for that one action. If it has a question, your next message is the answer.</li>
+<li>Payments, passwords, sign-ins and granting access get no buttons. The bot asks you to do those at the computer.</li>
+<li>The result comes back formatted. A screenshot comes only when you ask, with password fields painted over.</li>
+</ol>
+<h3>The safety model</h3>
+<p>Connecting Telegram turns a chat into a way to drive every site you're logged in to, so these rules are fixed:</p>
+<ul>
+<li><strong>Owner only.</strong> One paired account, private chats only, everything else dropped without a reply.</li>
+<li><strong>Always ask.</strong> Remote tasks run in Ask mode, and Telegram can't switch that off or allow a site permanently.</li>
+<li><strong>Money and access stay at the computer.</strong> No remote button exists for those steps.</li>
+<li><strong>Your data goes where you chose.</strong> Page content goes to your model provider, or stays on your computer if the model is local. The agent's answers, and screenshots you ask for, also pass through Telegram. TabSprite's builds send no analytics.</li>
+<li><strong>Honest limits.</strong> Detecting risky actions is best effort, and Telegram bot chats aren't end-to-end encrypted. So the README recommends a separate Chrome profile and two-step verification on Telegram.</li>
+</ul>
+<h3>Living inside Chrome's rules</h3>
+<p>Chrome can stop an extension's background work at any moment, so nothing important lives only in memory, and a message that arrives twice must not run twice. My first plan was to keep a hidden page open to listen for messages. Chrome's store asks extensions to declare why they use such a page and checks that reason against the code, and listening for chat messages isn't a reason it accepts. So listening moved into the extension's background worker, which wakes on a timer and waits briefly for new messages. The cost is visible: after a quiet spell, the first message can take up to half a minute to be picked up. I chose a slower first reply over a store rejection or a workaround.</p>
+</section>
+
+<section class="post-section" id="7-what-i-learned">
+<p class="section-kicker">07</p>
+<h2>What I learned</h2>
+<ul>
+<li><strong>Deciding what to leave out was the main design work.</strong> Each "no" made the product smaller and easier to trust.</li>
+<li><strong>Read the market honestly.</strong> The numbers didn't say "big opportunity". They said "a small, real need on top of an existing audience". That's a good reason to build an open-source tool, and a poor reason to start a company.</li>
+<li><strong>For an agent with real permissions, the security model is the product.</strong> Most of the design is about who can send a task and what the agent won't do without you.</li>
+<li><strong>A fork is a promise to stay mergeable.</strong> Designing for that from the first commit shaped the architecture more than any feature did.</li>
+<li><strong>Store review is a design input.</strong> Its rules changed how the extension listens for messages.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="try-it">
+<p class="section-kicker">Get started</p>
+<h2>Try it</h2>
+<p>TabSprite is on GitHub at <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">github.com/tabsprite/tabsprite</a>. It's in review at the Chrome Web Store; until it's approved, you can download it from <a href="https://github.com/tabsprite/tabsprite/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, and the <a href="https://github.com/tabsprite/tabsprite#install" target="_blank" rel="noopener noreferrer">README</a> shows how to install it. Bring a model key or a local model server, scan one QR code, and send your first task from your phone. Issues and feedback are welcome.</p>
+<p>TabSprite is based on <a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser</a>, and most of its code is the work of Nanobrowser's contributors. It's an independent project, not affiliated with or endorsed by Nanobrowser, and like the original it's licensed under Apache 2.0.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach, and <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">TabSprite</a>, an open-source AI agent for Chrome.</p>
+    <p><a href="index.html">More engineering notes</a> · <a href="../index.html">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
