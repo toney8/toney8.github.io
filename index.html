@@ -50,7 +50,7 @@
   .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
   .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
   main { overflow: hidden; }
-  .hero { max-width: 1180px; min-height: 0; margin: 0 auto; padding: 36px 40px 52px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); align-items: center; gap: 56px; }
+  .hero { max-width: 1180px; min-height: 0; margin: 0 auto; padding: 36px 40px 52px; display: grid; grid-template-columns: minmax(0, 1fr) min(420px, 38vw); align-items: center; gap: 56px; }
   .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
   .eyebrow { color: var(--lime); }
   h1 { margin-bottom: 12px; font-size: 76px; line-height: 1; }
@@ -61,10 +61,15 @@
   .primary-link:hover { background: #d6ff8a; }
   .quiet-link { color: var(--white); font-weight: 600; text-decoration: none; }
   .quiet-link span { color: var(--lime); }
-  .hero-visual { width: 100%; max-width: 220px; margin: 0; justify-self: end; }
-  .hero-visual img { display: block; width: 100%; height: auto; aspect-ratio: 221 / 480; object-fit: cover; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; box-shadow: 16px 18px 0 rgba(195,237,105,.17); }
-  .hero-visual figcaption { margin-top: 14px; }
-  .hero-visual figcaption .caption-icon { width: 48px; height: 48px; aspect-ratio: 1; flex: none; border-radius: 11px; object-fit: cover; border: 1px solid rgba(255,255,255,.2); box-shadow: 5px 6px 0 rgba(195,237,105,.22), 0 4px 10px rgba(0,0,0,.35); }
+  /* Flex values match each screenshot's width / height, so both end up the same height. */
+  .hero-visual { display: flex; gap: 26px; width: 100%; }
+  .hero-app { flex: .4615 1 0; min-width: 0; color: var(--white); text-decoration: none; }
+  .hero-app + .hero-app { flex-grow: .4881; }
+  .hero-shot { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; box-shadow: 10px 12px 0 rgba(195,237,105,.17); transition: transform .15s ease; }
+  .hero-app:hover .hero-shot { transform: translateY(-3px); }
+  .hero-app-name { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-family: "Space Grotesk", sans-serif; font-size: 16px; font-weight: 600; }
+  .hero-app:hover .hero-app-name { color: var(--lime); }
+  .hero-app-name img { width: 36px; height: 36px; flex: none; border-radius: 9px; object-fit: cover; }
   .section-wrap { max-width: 1180px; margin: 0 auto; padding: 56px 40px; }
   .section-kicker { color: #4a7734; }
   .about-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
@@ -76,7 +81,7 @@
   .section-heading h2 { max-width: 640px; text-wrap: balance; }
   .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .work-item { padding: 22px 26px 24px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
-  .work-item-app { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
+  .work-item-app { scroll-margin-top: 16px; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
   .work-meta { margin-bottom: 10px; color: #4a7734; font-size: 12px; font-weight: 700; text-transform: uppercase; }
   .work-item h3 { margin-bottom: 9px; font-size: 22px; line-height: 1.25; }
   .work-item p { max-width: 570px; margin-bottom: 0; color: var(--muted); font-size: 15px; }
@@ -131,11 +136,13 @@
   @media (max-width: 760px) {
     .site-header { padding: 18px 24px; }
     .nav-links { gap: 16px; }
-    .hero { min-height: 0; padding: 32px 24px 44px; grid-template-columns: minmax(0, 1fr) 210px; gap: 28px; }
+    .hero { min-height: 0; padding: 32px 24px 44px; grid-template-columns: minmax(0, 1fr) 38vw; gap: 28px; }
     h1 { font-size: 58px; }
     .hero-role { font-size: 20px; }
     .hero-summary { font-size: 15px; }
-    .hero-visual { max-width: 190px; }
+    .hero-visual { gap: 18px; }
+    .hero-app-name { font-size: 14px; }
+    .hero-app-name img { width: 30px; height: 30px; border-radius: 8px; }
     .section-wrap { padding: 44px 24px; }
     .about-grid, .experience-grid { grid-template-columns: .8fr 1.2fr; gap: 36px; }
     .about-grid h2, .experience-grid h2, .section-heading h2 { font-size: 34px; }
@@ -157,8 +164,8 @@
     .hero { grid-template-columns: 1fr; gap: 20px; padding: 24px 20px 30px; }
     h1 { font-size: 50px; }
     .hero-role { max-width: 400px; font-size: 19px; }
-    .hero-visual { width: 112px; justify-self: center; }
-    .hero-visual figcaption { text-align: center; }
+    .hero-visual { max-width: 290px; justify-self: center; }
+    .hero-app-name { justify-content: center; margin-top: 20px; }
     .section-wrap { padding: 36px 20px; }
     .about-grid, .experience-grid { grid-template-columns: 1fr; gap: 22px; }
     .about-grid h2, .experience-grid h2, .section-heading h2 { font-size: 32px; }
@@ -174,7 +181,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .note-card, .note-card:hover { transition: none; transform: none; }
+    .note-card, .note-card:hover, .hero-shot, .hero-app:hover .hero-shot { transition: none; transform: none; }
   }
 </style>
 <script type="application/ld+json">
@@ -222,16 +229,22 @@
         <p class="eyebrow">AI Engineer</p>
         <h1 id="intro-title">Toney</h1>
         <p class="hero-role">Machine Learning, Computer Vision &amp; Generative AI</p>
-        <p class="hero-summary">I build practical AI and cloud security systems, from real-time threat detection to on-device LLM coaching.</p>
+        <p class="hero-summary">I build practical AI and cloud security systems, from real-time threat detection to on-device LLM coaching and browser agents.</p>
         <div class="hero-actions">
           <a class="primary-link" href="#work">Explore selected work</a>
           <a class="quiet-link" href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
         </div>
       </div>
-      <figure class="hero-visual">
-        <img src="dsa75/dsa75-preview-portrait-today-2026-12-14.jpg" alt="DSA 75 Today screen: Master DSA in 25 days, with the day's tasks, a 25-day check-in calendar and the AI Coach button" width="443" height="960">
-        <figcaption><img class="caption-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512"></figcaption>
-      </figure>
+      <div class="hero-visual">
+        <a class="hero-app" href="#dsa75">
+          <img class="hero-shot" src="dsa75/dsa75-preview-portrait-today-2026-12-14.jpg" alt="DSA 75 Today screen: Master DSA in 25 days, with the day's tasks, a 25-day check-in calendar and the AI Coach button" width="443" height="960">
+          <span class="hero-app-name"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="" width="512" height="512">DSA 75</span>
+        </a>
+        <a class="hero-app" href="#tabsprite">
+          <img class="hero-shot" src="tabsprite/tabsprite-telegram-approval.webp" alt="TabSprite in a Telegram chat, asking to allow or deny sending a contact form" width="720" height="1475">
+          <span class="hero-app-name"><img src="tabsprite/icon.svg" alt="" width="128" height="128">TabSprite</span>
+        </a>
+      </div>
     </section>
 </header>
 <main>
@@ -267,7 +280,7 @@
           <h3>Real-time threat detection at scale</h3>
           <p>Built real-time, embedding-based, high-performance systems for AWS GuardDuty runtime threat detection across EC2, EKS, and Fargate.</p>
         </article>
-        <article class="work-item work-item-app">
+        <article class="work-item work-item-app" id="dsa75">
           <div>
             <div class="app-title-row">
               <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512" loading="lazy">
@@ -296,7 +309,7 @@
           </div>
           <img class="work-image" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9f/bc/69/9fbc6909-e410-34b2-170b-97444fc64afa/dsa75-app-store-ai-coach-2026-12-09.png/460x1000bb.jpg" alt="DSA 75 AI Coach reviewing code in the Python IDE" width="460" height="1000" loading="lazy">
         </article>
-        <article class="work-item work-item-app">
+        <article class="work-item work-item-app" id="tabsprite">
           <div>
             <div class="app-title-row">
               <img class="app-icon" src="tabsprite/icon.svg" alt="TabSprite icon" width="76" height="76" loading="lazy">
