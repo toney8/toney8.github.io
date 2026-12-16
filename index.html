@@ -73,10 +73,10 @@
   .about-copy p:last-child { margin-bottom: 0; }
   .work-section { background: #e3eadc; border-block: 1px solid #d3dccb; }
   .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 22px; }
-  .section-heading h2 { max-width: 520px; }
+  .section-heading h2 { max-width: 640px; text-wrap: balance; }
   .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .work-item { padding: 22px 26px 24px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
-  .work-item:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
+  .work-item-app { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
   .work-meta { margin-bottom: 10px; color: #4a7734; font-size: 12px; font-weight: 700; text-transform: uppercase; }
   .work-item h3 { margin-bottom: 9px; font-size: 22px; line-height: 1.25; }
   .work-item p { max-width: 570px; margin-bottom: 0; color: var(--muted); font-size: 15px; }
@@ -86,6 +86,7 @@
   .work-item p.app-tagline { max-width: 460px; margin-top: 3px; color: #28643a; font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.35; }
   .app-icon { width: 76px; height: 76px; flex: none; border-radius: 17px; object-fit: cover; }
   .work-image { display: block; width: 100%; max-width: 210px; height: auto; aspect-ratio: 221 / 480; object-fit: cover; border-radius: 10px; justify-self: center; }
+  .work-image-full { aspect-ratio: auto; }
   .work-item p.case-study { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #8fbf45; border-radius: 0 8px 8px 0; background: #eef4e4; color: var(--ink); font-size: 15px; line-height: 1.55; }
   .feature-list { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
   .feature-list li { position: relative; max-width: 620px; padding-left: 18px; color: var(--muted); font-size: 15px; line-height: 1.55; }
@@ -140,7 +141,7 @@
     .about-grid h2, .experience-grid h2, .section-heading h2 { font-size: 34px; }
     .work-grid { gap: 14px; }
     .work-item { padding: 20px 20px 22px; }
-    .work-item:last-child { grid-template-columns: minmax(0, 1fr) 170px; gap: 22px; }
+    .work-item-app { grid-template-columns: minmax(0, 1fr) 170px; gap: 22px; }
     .notes-grid { grid-template-columns: 1fr; gap: 14px; }
     .note-card { padding: 20px 20px 22px; }
     .credentials-inner { padding: 44px 24px; gap: 32px; }
@@ -164,7 +165,7 @@
     .about-copy p { font-size: 15px; }
     .section-heading { align-items: start; flex-direction: column; gap: 10px; }
     .work-grid { grid-template-columns: 1fr; }
-    .work-item:last-child { grid-column: auto; grid-template-columns: 1fr; gap: 18px; }
+    .work-item-app { grid-column: auto; grid-template-columns: 1fr; gap: 18px; }
     .work-image { max-width: 180px; justify-self: center; }
     .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .credentials-inner { grid-template-columns: 1fr; gap: 30px; padding: 38px 20px; }
@@ -266,7 +267,7 @@
           <h3>Real-time threat detection at scale</h3>
           <p>Built real-time, embedding-based, high-performance systems for AWS GuardDuty runtime threat detection across EC2, EKS, and Fargate.</p>
         </article>
-        <article class="work-item">
+        <article class="work-item work-item-app">
           <div>
             <div class="app-title-row">
               <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512" loading="lazy">
@@ -294,6 +295,26 @@
             <a class="work-link" href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">View on the App Store <span aria-hidden="true">&nearr;</span></a>
           </div>
           <img class="work-image" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9f/bc/69/9fbc6909-e410-34b2-170b-97444fc64afa/dsa75-app-store-ai-coach-2026-12-09.png/460x1000bb.jpg" alt="DSA 75 AI Coach reviewing code in the Python IDE" width="460" height="1000" loading="lazy">
+        </article>
+        <article class="work-item work-item-app">
+          <div>
+            <div class="app-title-row">
+              <img class="app-icon" src="tabsprite/icon.svg" alt="TabSprite icon" width="76" height="76" loading="lazy">
+              <div>
+                <p class="work-meta">OPEN SOURCE · Chrome extension · Early development</p>
+                <h3>TabSprite</h3>
+                <p class="app-tagline">An AI agent in your own browser, controlled from your phone</p>
+              </div>
+            </div>
+            <p>Send a task over Telegram, and the agent carries it out in your own Chrome, on sites you're already logged in to, then sends back the result. Bring your own model: a cloud API key or a local server such as Ollama or LM Studio.</p>
+            <ul class="feature-list">
+              <li><strong>Asks before it acts.</strong> By default, it asks you to allow or deny changes it detects, such as submitting, sending, deleting, or uploading, in the side panel or on your phone. Detection is best effort.</li>
+              <li><strong>Sensitive steps stay with you.</strong> Payments, passwords, and granting account access are handed back to you at the computer.</li>
+              <li><strong>Built on Nanobrowser.</strong> TabSprite extends the open-source browser agent with Telegram control, QR-code pairing, and remote approvals.</li>
+            </ul>
+            <a class="work-link" href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">&nearr;</span></a>
+          </div>
+          <img class="work-image work-image-full" src="tabsprite/tabsprite-telegram-approval.webp" alt="Telegram chat with the TabSprite bot: before it sends a contact form on toney.pro, it says what it will do and shows Allow and Deny buttons" width="720" height="1475" loading="lazy">
         </article>
       </div>
     </div>
@@ -373,6 +394,7 @@
       <a href="notes/">Engineering Notes</a>
       <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
       <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">TabSprite <span aria-hidden="true">&nearr;</span></a>
     </nav>
   </div>
 </footer>
