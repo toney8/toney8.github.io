@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<title>Local or cloud? What my road-trip test cost, and what happens to your data | Toney</title>
-<meta name="description" content="For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.">
+<title>Local or cloud LLMs? Cost, hardware and data privacy | Toney</title>
+<meta name="description" content="Local LLMs vs the Gemini API: cents per plan vs buying hardware, how far behind open models are, and what free and paid API terms allow with your data.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Local or cloud? What my road-trip test cost, and what happens to your data">
-<meta property="og:description" content="For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.">
+<meta property="og:description" content="Local LLMs vs the Gemini API: cents per plan vs buying hardware, how far behind open models are, and what free and paid API terms allow with your data.">
 <meta property="og:url" content="https://toney.pro/notes/local-or-cloud-llm.html">
 <meta property="article:published_time" content="2026-12-17">
 <meta property="og:image" content="https://toney.pro/og-image.png">
@@ -164,8 +164,9 @@
  "@context": "https://schema.org",
  "@type": "BlogPosting",
  "headline": "Local or cloud? What my road-trip test cost, and what happens to your data",
- "description": "For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.",
+ "description": "Local LLMs vs the Gemini API: cents per plan vs buying hardware, how far behind open models are, and what free and paid API terms allow with your data.",
  "datePublished": "2026-12-17",
+ "dateModified": "2026-12-17",
  "author": {
   "@type": "Person",
   "name": "Toney",
@@ -175,7 +176,11 @@
    "https://www.linkedin.com/in/toney"
   ]
  },
- "image": "https://toney.pro/og-image.png",
+ "image": [
+  "https://toney.pro/notes/road-trip-v1.1/levels_offline_zh.png",
+  "https://toney.pro/notes/road-trip-v1.1/time.png",
+  "https://toney.pro/og-image.png"
+ ],
  "mainEntityOfPage": "https://toney.pro/notes/local-or-cloud-llm.html",
  "publisher": {
   "@type": "Person",
@@ -272,7 +277,7 @@
 <p>There’s a second gap that matters more to me. “Open” doesn’t mean “runs on my Mac”. Kimi K3.1 Pro has 2.8 trillion parameters, and its released weights take about <a href="https://braindetox.kr/en/posts/kimi_k3_1_pro_weights_released.html" target="_blank" rel="noopener noreferrer">1.56 TB</a>. Every local model in my test fit in my Mac’s 64 GB. So the open models I can run at home are much smaller than the open models near the top of those rankings.</p>
 <p>My own test is one task, not an index. On it, the best local result with web search was 3 drivable plans out of 5. Carbon and Hydrogen were drivable in all 10 of their runs. But no model, cloud or local, got the drive times right in most runs. Only 1 of the 30 Gemini 4 runs had every day within 30 minutes. Being far better at the plan didn’t make the cloud models precise.</p>
 <figure class="chart">
-<img src="road-trip-v1.1/levels_offline_zh.png" alt="Without web search: how many runs of each setup passed each of the three levels" loading="lazy">
+<img src="road-trip-v1.1/levels_offline_zh.png" alt="Without web search: how many runs of each setup passed each of the three levels" width="1858" height="1096" loading="lazy">
 <figcaption>Without web search. Each column also needs the ones to its left. Carbon and Hydrogen were drivable in every run; the local models in 1 of 79.</figcaption>
 </figure>
 <p>These indexes lean on coding, science and long agent tasks. A road-trip plan needs far less reasoning than debugging code or designing a complex system, so I don’t try to name an overall best model. For a plan like this one, my test points to Gemini 4 Hydrogen or Carbon. Both were drivable in all 10 runs, with or without search. Without search, a plan cost about 2 cents at paid prices, and search didn’t make their times better. I’d still check the drive times on a map: Hydrogen got every time within 30 minutes in only 1 of its 10 runs, and Carbon in none.</p>
@@ -300,7 +305,7 @@
 <li><strong>Facts get checked, whichever model wrote them.</strong> Web search fixed most drive times. It didn’t make most plans drivable, and with web search no model got every time right in most runs.</li>
 </ul>
 <figure class="chart">
-<img src="road-trip-v1.1/time.png" alt="Seconds for one offline plan, one dot per run, for each of the 12 setups" loading="lazy">
+<img src="road-trip-v1.1/time.png" alt="Seconds for one offline plan, one dot per run, for each of the 12 setups" width="1323" height="1113" loading="lazy">
 <figcaption>How long one offline plan took, one dot per run. The cloud models were mostly faster, but free-tier Hydrogen once took over 200 seconds.</figcaption>
 </figure>
 </section>

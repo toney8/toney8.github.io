@@ -153,6 +153,12 @@
     html { scroll-behavior: auto; }
   }
 
+  /* Update callout */
+  .post-update { margin: 0 0 28px; padding: 16px 20px; background: #eef4e4; border: 1px solid #d3dccb; border-left: 4px solid var(--accent); border-radius: 10px; color: #3d4c47; font-size: 15.5px; line-height: 1.55; }
+  .post-update strong { color: var(--ink); }
+  .post-update a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-update a:hover { color: var(--ink); }
+
   /* Draft-only notes: remove before publishing */
   .draft-banner { margin: 0 0 24px; padding: 10px 14px; border: 1px dashed var(--coral); border-radius: 8px; background: #fff1ec; color: var(--ink); font-size: 14px; font-weight: 600; }
   .post-section p.draft-note { padding: 10px 14px; border-left: 3px solid var(--coral); background: #fff1ec; color: var(--ink); font-size: 14px; }
@@ -186,6 +192,7 @@
  "headline": "7 LLMs, one road trip, zero correct plans",
  "description": "7 LLMs, one road-trip prompt, 44 drive legs checked on Google Maps. Speculative decoding made my local models up to 2x faster on an M1 Max. Every local plan I checked got the long drives hours wrong, and no run got every drive time right.",
  "datePublished": "2026-12-13",
+ "dateModified": "2026-12-17",
  "author": {
   "@type": "Person",
   "name": "Toney",
@@ -231,6 +238,7 @@
 </header>
 <main class="post">
   <article class="post-body">
+    <p class="post-update"><strong>Update, December 2026:</strong> I reran this test with 12 setups and 179 completed runs, scored every driving day in code, and added a web-search group. Search brought most drive times within 30 minutes, but only 8 of 40 local plans kept every day under 5 hours. Follow-up: <a href="web-search-itinerary-test.html">Web search fixed the drive times. It didn’t fix the plans.</a></p>
     <div class="post-intro">
 <p><strong>Speculative decoding made my local models up to twice as fast.
 It didn't make them right.</strong></p>
