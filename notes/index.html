@@ -224,9 +224,9 @@
         <p class="note-summary">How I test the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves even with greedy decoding, and a local judge model for what code can't check, tested against a human-reviewed gold standard first.</p>
       </li>
       <li class="featured-card">
-        <p class="note-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
-        <h3><a href="local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h3>
-        <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local plan I checked still understated its long drives by hours, and cloud Gemini came much closer.</p>
+        <p class="note-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Web search</p>
+        <h3><a href="web-search-itinerary-test.html">Web search fixed the drive times. It didn't fix the plans.</a></h3>
+        <p class="note-summary">179 runs of one road-trip prompt, every driving day scored in code. Web search brought 68% of local driving days within 30 minutes of the real time, but only 8 of 40 local plans kept every day under 5 hours.</p>
       </li>
     </ol>
   </section>
@@ -240,12 +240,6 @@
       <h2><a href="local-or-cloud-llm.html">Local or cloud? What my road-trip test cost, and what happens to your data</a></h2>
       <p class="note-summary">What a road-trip plan cost on the Gemini API against buying hardware, how far behind open models are depending on the yardstick, and what the Gemini API terms say happens to what you send on the free and paid tiers.</p>
       <a class="note-link" href="local-or-cloud-llm.html">Read the notes &rarr;</a>
-    </li>
-    <li class="note-card">
-      <p class="note-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Web search</p>
-      <h2><a href="web-search-itinerary-test.html">Web search fixed the drive times. It didn't fix the plans.</a></h2>
-      <p class="note-summary">179 runs of one road-trip prompt, every driving day scored in code. Web search brought 68% of local driving days within 30 minutes of the real time, but only 8 of 40 local plans kept every day under 5 hours.</p>
-      <a class="note-link" href="web-search-itinerary-test.html">Read the notes &rarr;</a>
     </li>
     <li class="note-card">
       <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · On-device LLMs · Apple</p>
@@ -264,6 +258,12 @@
       <h2><a href="35b-moe-on-6gb-gpu.html">A 35B model on a 6 GB GPU: mixture-of-experts with the experts in system RAM</a></h2>
       <p class="note-summary">How a 35B mixture-of-experts model became usable on a 6 GB laptop GPU: why batch size was the biggest lever, where filling VRAM tips into overflow, why speculative decoding lost on long prompts, and how it did behind an agent with thinking off and search on.</p>
       <a class="note-link" href="35b-moe-on-6gb-gpu.html">Read the notes &rarr;</a>
+    </li>
+    <li class="note-card">
+      <p class="note-meta"><time datetime="2026-12-13">December 2026</time> · Local LLMs · Speculative decoding</p>
+      <h2><a href="local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h2>
+      <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local plan I checked still understated its long drives by hours, and cloud Gemini came much closer.</p>
+      <a class="note-link" href="local-models-itinerary-test.html">Read the notes &rarr;</a>
     </li>
     <li class="note-card">
       <p class="note-meta"><time datetime="2026-12-12">December 2026</time> · Local LLMs · Agents</p>
