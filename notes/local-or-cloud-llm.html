@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Local or cloud? What my road-trip test cost, and what happens to your data | Toney</title>
+<meta name="description" content="For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local or cloud? What my road-trip test cost, and what happens to your data">
+<meta property="og:description" content="For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.">
+<meta property="og:url" content="https://toney.pro/notes/local-or-cloud-llm.html">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="og:image" content="https://toney.pro/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Toney, AI Engineer: on-device LLMs and practical AI systems">
+<meta property="og:site_name" content="Toney">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://toney.pro/notes/local-or-cloud-llm.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /* Charts */
+  figure.chart { margin: 6px 0 26px; padding: 16px; border: 1px solid #d3dccb; border-radius: 10px; background: #fff; }
+  figure.chart img { display: block; width: 100%; height: auto; }
+  figure.chart figcaption { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  @media (max-width: 560px) { figure.chart { padding: 10px; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Local or cloud? What my road-trip test cost, and what happens to your data",
+ "description": "For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.",
+ "datePublished": "2026-12-17",
+ "author": {
+  "@type": "Person",
+  "name": "Toney",
+  "url": "https://toney.pro/",
+  "jobTitle": "AI Engineer",
+  "sameAs": [
+   "https://www.linkedin.com/in/toney"
+  ]
+ },
+ "image": "https://toney.pro/og-image.png",
+ "mainEntityOfPage": "https://toney.pro/notes/local-or-cloud-llm.html",
+ "publisher": {
+  "@type": "Person",
+  "name": "Toney",
+  "url": "https://toney.pro/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="./">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="./">Engineering Notes</a></p>
+      <h1 id="post-title">Local or cloud? What my road-trip test cost, and what happens to your data</h1>
+      <p class="post-subtitle">For the plans in my test, the cloud was both better and cheaper than buying hardware. What local still gives you, privacy, offline use and no rate limits, doesn’t show up on a bill.</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-17">December 2026</time></li>
+        <li>Gemini API</li>
+        <li>M1 Max, 64 GB</li>
+        <li>About 8 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>In my <a href="web-search-itinerary-test.html">last test</a>, 12 setups wrote the same Southwest road trip. Two of the cloud models, Gemini 4 Carbon and Gemini 4 Hydrogen, wrote a plan you could actually drive in all 10 of their runs. The eight local models on my M1 Max managed it 8 times in 40, even with web search. The two paid cloud models cost me $2.58 for everything.</p>
+<p>That raises the questions people keep asking me. Is the cloud expensive? How far behind are open models? And what happens to what I send? This note is my attempt at an answer, using my own numbers where I have them.</p>
+    </div>
+
+<section class="post-section" id="what-a-plan-cost">
+<h2>1. What a plan cost</h2>
+<p>These are the costs from the test. They come from the recorded tokens and <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google’s standard prices</a> on December 17, 2026.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Model</th><th>Tier I used</th><th>Per offline plan</th><th>Per plan with web search</th></tr></thead>
+<tbody>
+<tr><td>Gemini 4 Carbon</td><td>Paid</td><td>$0.024</td><td>$0.290</td></tr>
+<tr><td>Gemini 4 Neon</td><td>Paid</td><td>$0.053</td><td>$0.135</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>Free</td><td>$0.017*</td><td>$0.054*</td></tr>
+<tr><td>Gemini 3.5 Flash Lite</td><td>Free</td><td>$0.007*</td><td>$0.026*</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>*Estimate at paid-tier prices. I paid nothing for these two.</em></p>
+<p>Web search cost about 2.5 to 12 times more per plan, because the search results are sent to the model again on every step. Even so, the most expensive plan in the test cost 29 cents.</p>
+</section>
+
+<section class="post-section" id="hardware-pay-per-use-or-a">
+<h2>2. Hardware, pay per use, or a subscription</h2>
+<p>There are three ways to pay for a model. You can buy hardware and run it yourself. You can pay the API per token, as I did. Or you can pay a flat monthly fee for a chat app.</p>
+<p><strong>Hardware.</strong> A Mac Studio with an M5 Max and 64 GB of memory starts at $3,499 at Apple’s price, as <a href="https://www.macprices.net/mac-studio/" target="_blank" rel="noopener noreferrer">listed on December 16, 2026</a>. A used RTX 3090, a common 24 GB card for local models, had a typical asking price of about $1,920 on the <a href="https://gpudojo.com/rtx-3090" target="_blank" rel="noopener noreferrer">same day</a>, and it still needs a computer around it. My own M1 Max with 64 GB cost $2,354.94 in August 2023.</p>
+<p>Here is how many plans each price would buy at the API rates above.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Plans at this rate</th><th>$3,499 Mac Studio</th><th>$1,920 used GPU</th><th>My $2,355 M1 Max</th></tr></thead>
+<tbody>
+<tr><td>Carbon, with search ($0.290)</td><td>about 12,000</td><td>about 6,600</td><td>about 8,100</td></tr>
+<tr><td>Neon, with search ($0.135)</td><td>about 26,000</td><td>about 14,000</td><td>about 17,400</td></tr>
+<tr><td>Carbon, offline ($0.024)</td><td>about 146,000</td><td>about 80,000</td><td>about 98,000</td></tr>
+</tbody>
+</table>
+</div>
+<p>That’s a lot of road trips. For a task like this one, the API is far cheaper than new hardware, and the plans were better.</p>
+<p>That comparison leaves out several things, so treat it as rough:</p>
+<ul>
+<li>The plans aren’t equal. Local models wrote fewer drivable plans, so the hardware buys you more plans, but worse ones.</li>
+<li>A computer does other work. Only part of its price belongs to running models.</li>
+<li>I didn’t measure electricity, and I didn’t count what the hardware is worth when you sell it.</li>
+<li>If you already own the machine, as I do, each extra local run costs only the power it uses. That is a different question from whether to buy one.</li>
+<li>Many tasks use far more tokens than a road-trip plan. My guess is that an agent working through a large codebase all day would cost much more than this whole test did, but I haven’t measured it.</li>
+</ul>
+<p><strong>Subscription.</strong> I pay for Claude Pro: $20 a month plus tax. It’s a flat fee with usage limits, and it doesn’t include API calls, so it wouldn’t have covered this test. It still covers a lot of my other work, because Claude Code can do much more than coding. Don’t let the name fool you. When you hit a limit, you wait.</p>
+<p>Paying per token has a cost that doesn’t show on the bill. When every call costs money, I feel it, and I end up using the paid model less, or not at all. Bad money drives out good.</p>
+<p>So “is the cloud cheap?” depends on how you use it. For occasional hard questions, it is. For heavy, constant agent work, the bill grows with every token, and a machine you already own starts to look better.</p>
+</section>
+
+<section class="post-section" id="how-far-behind-are-open-models">
+<h2>3. How far behind are open models?</h2>
+<p>The honest answer is that it depends on the yardstick.</p>
+<p>Artificial Analysis publishes an Intelligence Index that combines many tests into one score. On <a href="https://artificialanalysis.ai/articles/kimi-k3-1-pro-launch-benchmarks" target="_blank" rel="noopener noreferrer">October 23, 2026</a>, the top proprietary model scored 58 and the best open-weight model, Kimi K3.1 Pro, scored 55. That’s a gap of 3 points.</p>
+<p>Four days later, Artificial Analysis released <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener noreferrer">version 5 of the index</a>. It raised the share of the score based on private test sets or held-out answers from about 45% (<a href="https://www.techtimes.com/articles/329670/20261029/agentic-ai-benchmarks-widen-proprietary-model-edge-12-points-artificial-analysis-v5-overhaul.htm" target="_blank" rel="noopener noreferrer">TechTimes, October 29, 2026</a>) to 60%, and it added more multi-step agent tasks. On the new version, the top proprietary model still scored 58, and Kimi K3.1 Pro scored 46. The gap went from 3 points to 12. Same models, different test, four times the gap.</p>
+<p>On October 23 and October 27, Kimi K3.1 Pro’s weights were not public yet. They came out in early November. Among models whose weights could already be downloaded, the best scored 32 on version 5, which is 26 points behind the leader (<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>).</p>
+<p>There’s a second gap that matters more to me. “Open” doesn’t mean “runs on my Mac”. Kimi K3.1 Pro has 2.8 trillion parameters, and its released weights take about <a href="https://braindetox.kr/en/posts/kimi_k3_1_pro_weights_released.html" target="_blank" rel="noopener noreferrer">1.56 TB</a>. Every local model in my test fit in my Mac’s 64 GB. So the open models I can run at home are much smaller than the open models near the top of those rankings.</p>
+<p>My own test is one task, not an index. On it, the best local result with web search was 3 drivable plans out of 5. Carbon and Hydrogen were drivable in all 10 of their runs. But no model, cloud or local, got the drive times right in most runs. Only 1 of the 30 Gemini 4 runs had every day within 30 minutes. Being far better at the plan didn’t make the cloud models precise.</p>
+<figure class="chart">
+<img src="road-trip-v1.1/levels_offline_zh.png" alt="Without web search: how many runs of each setup passed each of the three levels" loading="lazy">
+<figcaption>Without web search. Each column also needs the ones to its left. Carbon and Hydrogen were drivable in every run; the local models in 1 of 79.</figcaption>
+</figure>
+<p>These indexes lean on coding, science and long agent tasks. A road-trip plan needs far less reasoning than debugging code or designing a complex system, so I don’t try to name an overall best model. For a plan like this one, my test points to Gemini 4 Hydrogen or Carbon. Both were drivable in all 10 runs, with or without search. Without search, a plan cost about 2 cents at paid prices, and search didn’t make their times better. I’d still check the drive times on a map: Hydrogen got every time within 30 minutes in only 1 of its 10 runs, and Carbon in none.</p>
+</section>
+
+<section class="post-section" id="what-happens-to-what-you-send">
+<h2>4. What happens to what you send</h2>
+<p>The usual line is that paid tiers don’t train on your data and free tiers have no privacy. For the Gemini API, the terms are more specific than that, so I read them. These quotes are from Google’s <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API Additional Terms</a>, effective March 23, 2026.</p>
+<p><strong>Free tier.</strong> Google says it “uses the content you submit to the Services and any generated responses to provide, improve, and develop” its products. It also says “human reviewers may read, annotate, and process your API input and output”, after it disconnects the data from your account and API key. And it says plainly: “Do not submit sensitive, confidential, or personal information to the Unpaid Services.”</p>
+<p><strong>Paid tier.</strong> Google says it doesn’t use your prompts or responses to improve its products. It still logs them “for a limited period of time” to detect misuse and meet legal requirements, and that data “may be stored transiently or cached in any country in which Google or its agents maintain facilities.”</p>
+<p>Two more details are worth knowing. Which tier you’re on depends on whether your project has active billing, not on which model you call. And in the EEA, Switzerland and the UK, the paid-tier data terms apply to all use, free or not.</p>
+<p>Other providers are similar in outline. OpenAI says data sent to its API <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">isn’t used for training</a> unless you opt in, and that abuse-monitoring logs are kept for up to 30 days by default.</p>
+<p>My own rule is that a free tier has no privacy. The terms back that up: Google may use what I send, and a person may read it. A paid tier is better, but my data isn’t gone the moment I get an answer.</p>
+<p>In this test, Hydrogen and Flash Lite ran on the free tier. A Southwest road trip isn’t private, so that was fine. My notes, my code and anything about other people would not be.</p>
+</section>
+
+<section class="post-section" id="how-i-d-use-them-day">
+<h2>5. How I’d use them day to day</h2>
+<p>Based on this test, here is how I’d split the work.</p>
+<ul>
+<li><strong>Hard, one-off questions go to the cloud.</strong> A trip plan with many constraints is where the cloud models were clearly better, and the cost was cents.</li>
+<li><strong>Private material goes local with web search off, or to a paid tier whose terms you’ve read.</strong> When a local model searches, its search terms still go to outside services. Google’s own terms say not to send it to the free tier.</li>
+<li><strong>Repeated, bulk work goes local</strong> when a local model is good enough. Generation speed is close: Qwen4-35B-A3B on my M1 Max writes about 75 tokens a second, Carbon about 81. A whole offline plan still took the local model about 49 seconds, against about 15 for Carbon. My guess is that most of that gap is how much each one wrote, not how fast.</li>
+<li><strong>Offline is local.</strong> On a plane, or when a free tier is overloaded, the local model still answers. In my test, free-tier Hydrogen often returned overload errors, and its wait for the first token ran from 5 to 203 seconds.</li>
+<li><strong>Facts get checked, whichever model wrote them.</strong> Web search fixed most drive times. It didn’t make most plans drivable, and with web search no model got every time right in most runs.</li>
+</ul>
+<figure class="chart">
+<img src="road-trip-v1.1/time.png" alt="Seconds for one offline plan, one dot per run, for each of the 12 setups" loading="lazy">
+<figcaption>How long one offline plan took, one dot per run. The cloud models were mostly faster, but free-tier Hydrogen once took over 200 seconds.</figcaption>
+</figure>
+</section>
+
+<section class="post-section" id="what-i-didn-t-measure">
+<h2>6. What I didn’t measure</h2>
+<ul>
+<li>Electricity for the local runs.</li>
+<li>How far a subscription goes for this kind of task. It doesn’t include API calls, and the test used the API.</li>
+<li>Cost on longer tasks, such as an agent working through a large codebase.</li>
+<li>Other providers’ pricing. Every cost here is Google’s.</li>
+<li>The rankings in section 3 come from Artificial Analysis and from news reports about it, not from my own tests.</li>
+</ul>
+<p>The raw data and the cost table are in the <a href="https://github.com/toney8/local-llm-benchmark" target="_blank" rel="noopener noreferrer">repository</a>.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach.</p>
+    <p><a href="./">More engineering notes</a> · <a href="../">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Contact and profiles">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
