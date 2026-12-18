@@ -81,7 +81,7 @@
     .footer-inner { padding: 28px 24px; }
   }
   @media (max-width: 560px) {
-    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .site-header { padding: 16px 20px; }
     .nav-links { gap: 12px; }
     .nav-links a { font-size: 12px; }
     .post-hero { padding: 22px 20px 36px; }
@@ -113,7 +113,9 @@
   .notes-home-link:hover { color: var(--ink); }
   .all-notes + .note-list { padding-top: 22px; }
   .pagination { max-width: 900px; margin: 0 auto; padding: 0 40px 72px; }
-  .pagination-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid var(--rule); font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; }
+  .pagination-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-top: 24px; border-top: 1px solid var(--rule); font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; }
+  .pagination-inner > :first-child { justify-self: start; }
+  .pagination-inner > :last-child { justify-self: end; }
   .page-numbers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
   .page-nav, .page-num { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #d3dccb; border-radius: 8px; background: var(--white); color: var(--ink); text-decoration: none; transition: border-color .15s ease, background-color .15s ease; }
   .page-nav { gap: 6px; padding: 0 14px; }
@@ -163,8 +165,8 @@
   </div>
   <section class="post-hero" aria-labelledby="page-title">
     <div class="post-hero-inner">
-      <p class="eyebrow"><a href="./">Engineering Notes</a></p>
-      <h1 id="page-title">Engineering Notes — Page 2</h1>
+      <p class="eyebrow">Toney · AI Engineer · Page 2</p>
+      <h1 id="page-title">Engineering Notes</h1>
       <p class="notes-intro">Earlier technical write-ups on local and on-device models, AI agents and tooling, and the engineering details behind them.</p>
     </div>
   </section>
@@ -214,8 +216,8 @@
     <p class="footer-note">Toney · AI Engineer</p>
     <nav class="footer-links" aria-label="Contact and profiles">
       <a href="../contact.html">Contact Me</a>
-      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
-      <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+      <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
     </nav>
   </div>
 </footer>
