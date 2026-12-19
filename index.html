@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<meta name="description" content="Toney is an AI Engineer focused on machine learning, computer vision, generative AI, on-device LLMs, and production systems.">
+<meta name="description" content="Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone.">
 <title>Toney | AI Engineer</title>
 <link rel="canonical" href="https://toney.pro/">
 <meta name="author" content="Toney">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Toney | AI Engineer">
-<meta property="og:description" content="Toney is an AI Engineer focused on machine learning, computer vision, generative AI, on-device LLMs, and production systems.">
+<meta property="og:description" content="Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone.">
 <meta property="og:url" content="https://toney.pro/">
 <meta property="og:image" content="https://toney.pro/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -112,6 +112,7 @@
   .stat-row sup { margin-left: 1px; color: #4a7734; font-size: 14px; vertical-align: super; line-height: 0; }
   .work-item p.footnote { max-width: 620px; margin-top: 10px; color: #7a8681; font-size: 12px; line-height: 1.5; }
   .stat-row dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
+  .work-links { display: flex; flex-wrap: wrap; column-gap: 22px; text-wrap: balance; }
   .work-link { display: inline-block; margin-top: 14px; color: #28643a; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .notes-section { border-bottom: 1px solid var(--rule); }
   .all-notes-link { color: #28643a; font-weight: 700; white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -208,7 +209,7 @@
     "https://www.linkedin.com/in/toney"
    ],
    "@id": "https://toney.pro/#person",
-   "description": "Toney is an AI Engineer focused on machine learning, computer vision, generative AI, on-device LLMs, and production systems."
+   "description": "Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone."
   },
   {
    "@type": "WebSite",
@@ -326,18 +327,22 @@
             <div class="app-title-row">
               <img class="app-icon" src="tabsprite/icon.svg" alt="TabSprite icon" width="76" height="76" loading="lazy">
               <div>
-                <p class="work-meta">OPEN SOURCE · Chrome extension · Early development</p>
+                <p class="work-meta">OPEN SOURCE · Chrome extension</p>
                 <h3>TabSprite</h3>
-                <p class="app-tagline">An AI agent in your own browser, controlled from your phone</p>
+                <p class="app-tagline">Your AI browser agent, always within reach.</p>
               </div>
             </div>
-            <p>Send a task over Telegram, and the agent carries it out in your own Chrome, on sites you're already logged in to, then sends back the result. Bring your own model: a cloud API key or a local server such as Ollama or LM Studio.</p>
+            <p>Give TabSprite a task in Chrome's side panel or send it a message on Telegram while you're out. Either way, it can check an order, compare prices, or fill out a form on sites where you're already signed in.</p>
             <ul class="feature-list">
-              <li><strong>Asks before it acts.</strong> By default, it asks you to allow or deny changes it detects, such as submitting, sending, deleting, or uploading, in the side panel or on your phone. Detection is best effort.</li>
+              <li><strong>Stay connected.</strong> Leave Chrome open and your computer awake to send tasks and get results on your phone.</li>
+              <li><strong>Choose your model.</strong> Use a cloud provider's API key or connect to a local model server such as Ollama or LM Studio.</li>
+              <li><strong>Review changes.</strong> By default, TabSprite asks for approval when it detects an action such as sending a message or submitting a form. You can approve or deny it in Chrome or on your phone. Detection is best effort.</li>
               <li><strong>Sensitive steps stay with you.</strong> Payments, passwords, and granting account access are handed back to you at the computer.</li>
-              <li><strong>Built on Nanobrowser.</strong> TabSprite extends the open-source browser agent with Telegram control, QR-code pairing, and remote approvals.</li>
             </ul>
-            <a class="work-link" href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+            <div class="work-links">
+              <a class="work-link" href="https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp" target="_blank" rel="noopener noreferrer">Install from the Chrome Web Store&nbsp;<span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+              <a class="work-link" href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+            </div>
           </div>
           <img class="work-image work-image-full" src="tabsprite/tabsprite-telegram-approval.webp" alt="Telegram chat with the TabSprite bot: before it sends a contact form on toney.pro, it says what it will do and shows Allow and Deny buttons" width="720" height="1475" loading="lazy">
         </article>
@@ -357,8 +362,8 @@
       <ol class="notes-grid" id="featured-notes">
         <li class="note-card">
           <p class="work-meta"><time datetime="2026-12-16">December 2026</time> · AI agents · Chrome extension</p>
-          <h3><a href="notes/tabsprite-remote-browser-agent.html">A remote for the AI agent in your own Chrome</a></h3>
-          <p class="note-summary">Why I built an open-source Chrome extension that lets you drive an AI agent in your own browser from your phone: what I found about users and the market, what I left out, and a safety model for an agent that holds your logins.</p>
+          <h3><a href="notes/tabsprite-remote-browser-agent.html">TabSprite — Your AI browser agent, always within reach.</a></h3>
+          <p class="note-summary">Give TabSprite a task in Chrome or from your phone. Here's how remote approvals work and how to install it from the Chrome Web Store.</p>
         </li>
         <li class="note-card">
           <p class="work-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · Evals</p>
@@ -419,7 +424,7 @@
       <a href="notes/">Engineering Notes</a>
       <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
       <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75 <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
-      <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">TabSprite <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+      <a href="https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp" target="_blank" rel="noopener noreferrer">TabSprite <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
     </nav>
   </div>
 </footer>

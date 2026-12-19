@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<title>A remote for the AI agent in your own Chrome | Toney</title>
-<meta name="description" content="Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.">
+<title>TabSprite — Your AI browser agent, always within reach. | Toney</title>
+<meta name="description" content="TabSprite works in the Chrome profile where you're already signed in. Give your AI browser agent a task in the side panel or from your phone over Telegram.">
 <meta name="author" content="Toney">
 <meta property="og:type" content="article">
-<meta property="og:title" content="A remote for the AI agent in your own Chrome">
-<meta property="og:description" content="Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.">
+<meta property="og:title" content="TabSprite — Your AI browser agent, always within reach.">
+<meta property="og:description" content="TabSprite works in the Chrome profile where you're already signed in. Give your AI browser agent a task in the side panel or from your phone over Telegram.">
 <meta property="og:url" content="https://toney.pro/notes/tabsprite-remote-browser-agent.html">
 <meta property="article:published_time" content="2026-12-16">
+<meta property="article:modified_time" content="2026-12-18">
 <meta property="og:image" content="https://toney.pro/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -170,11 +171,22 @@
 {
  "@context": "https://schema.org",
  "@type": "BlogPosting",
- "headline": "A remote for the AI agent in your own Chrome",
- "description": "Why I built TabSprite, an open-source Chrome extension that lets you drive an AI browser agent from your phone over Telegram: users and market, trade-offs, design and safety model.",
+ "headline": "TabSprite — Your AI browser agent, always within reach.",
+ "description": "TabSprite works in the Chrome profile where you're already signed in. Give your AI browser agent a task in the side panel or from your phone over Telegram.",
+ "about": {
+  "@type": "Thing",
+  "name": "TabSprite",
+  "url": "https://toney.pro/#tabsprite",
+  "sameAs": [
+   "https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp",
+   "https://github.com/tabsprite/tabsprite"
+  ]
+ },
  "datePublished": "2026-12-16",
+ "dateModified": "2026-12-18",
  "author": {
   "@type": "Person",
+  "@id": "https://toney.pro/#person",
   "name": "Toney",
   "url": "https://toney.pro/",
   "jobTitle": "AI Engineer",
@@ -186,6 +198,7 @@
  "mainEntityOfPage": "https://toney.pro/notes/tabsprite-remote-browser-agent.html",
  "publisher": {
   "@type": "Person",
+  "@id": "https://toney.pro/#person",
   "name": "Toney",
   "url": "https://toney.pro/"
  }
@@ -205,8 +218,8 @@
   <section class="post-hero" aria-labelledby="post-title">
     <div class="post-hero-inner">
       <p class="eyebrow"><a href="./">Engineering Notes</a></p>
-      <h1 id="post-title">A remote for the AI agent in your own Chrome</h1>
-      <p class="post-subtitle">Why I built TabSprite, what I weighed before deciding, and how it fits together</p>
+      <h1 id="post-title">TabSprite — Your AI browser agent, always within reach.</h1>
+      <p class="post-subtitle">How I built TabSprite to work in my own Chrome profile, even when I'm away from my desk</p>
       <ul class="post-meta" aria-label="Article details">
         <li><time datetime="2026-12-16">December 2026</time></li>
         <li>Chrome extension, Telegram</li>
@@ -219,19 +232,19 @@
 <main class="post">
   <article class="post-body">
     <div class="post-intro">
-<p>Some errands only work in a browser where I'm already signed in: a portal with no app, a long form, an order page behind a login. I often think of them when I'm away from my desk. The AI assistants on my phone can browse the web, but they browse from a cloud browser that has none of my logins. The agent that does have my logins lives in Chrome on my computer, and I can't reach it from my phone.</p>
-<p>TabSprite fills that gap. It's an open-source Chrome extension: an AI agent that works in your own browser, with the model you choose, and that you can also drive from your phone over Telegram. This note covers why I built it, what I found when I looked at users and the market, the trade-offs, and how it's designed at a high level.</p>
+<p>“When will my order arrive?” At my desk, I can ask TabSprite in Chrome's side panel. On the train, I can send the same question over Telegram and get the answer on my phone.</p>
+<p>In both cases, TabSprite opens the store in Chrome on my computer, where I'm already signed in, and checks the delivery date. I built it this way because the browser that has access to my orders is often the one I don't have in front of me.</p>
     </div>
 
 <section class="post-section tldr" id="tldr">
 <p class="section-kicker">Summary</p>
 <h2>TL;DR</h2>
 <ul>
-<li><strong>What it is.</strong> Nanobrowser's browser agent plus a phone remote. One Chrome extension, your own model (a cloud API key or a local server), tasks sent from Telegram, results back in the chat.</li>
-<li><strong>Why I built it.</strong> The need is real but small, and nothing offered this one thing without a heavy setup. An audience already using a bring-your-own-model browser agent was enough reason to start.</li>
-<li><strong>The main design work was deciding what to leave out.</strong> One chat app, one browser, web pages only, no server in daily use, no paid tier.</li>
-<li><strong>The hard part is trust, not plumbing.</strong> A chat window that can drive your logged-in browser has to be safe by design. Remote tasks always ask before changing anything, and payments, passwords and access grants stay at the computer.</li>
-<li><strong>Status.</strong> Open source on GitHub, and submitted to the Chrome Web Store, where it's in review.</li>
+<li><strong>What it does.</strong> TabSprite navigates pages, reads information, and fills out forms in your own Chrome profile. You can use it entirely from the side panel.</li>
+<li><strong>How it runs.</strong> Connect a cloud model with your API key or run a model locally. TabSprite does the browser work on your computer.</li>
+<li><strong>When you're away.</strong> Pair Telegram to send tasks and get results on your phone. Your computer needs to stay awake with Chrome open.</li>
+<li><strong>What needs approval.</strong> For remote tasks, TabSprite asks before changes it detects, such as submitting a form. Detection is best effort. Payments, passwords, and access grants stay at the computer.</li>
+<li><strong>Get TabSprite.</strong> Install it from the <a href="https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp" target="_blank" rel="noopener noreferrer">Chrome Web Store</a> or browse the <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</li>
 </ul>
 </section>
 
@@ -239,7 +252,7 @@
 <p class="section-kicker">01</p>
 <h2>Where the idea came from</h2>
 <p>I'd been using browser-agent extensions, Claude's among them, for errands like these. They work well, but each runs on its vendor's model. I wanted the same experience on a model I choose, including local models I run myself. (I wrote about running <a href="9b-model-on-6gb-gpu.html">9B</a> and <a href="35b-moe-on-6gb-gpu.html">35B</a> models on a laptop GPU in earlier notes.)</p>
-<p><a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser</a> already does most of that. It's an open-source Chrome extension (Apache 2.0) with a capable multi-step agent, and it works with your own API key or a local model server. What it doesn't have is any way to reach it when you're not sitting at the computer.</p>
+<p>I found a starting point in <a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser</a>, an open-source Chrome extension. Its agent could already work through a multi-step task using a cloud API key or a local model server. I also wanted to be able to start a task and answer the agent's questions while I was away from my computer.</p>
 <p>My other setup was the Hermes agent running in Docker, connected to Telegram and, through Chrome's remote debugging port, to my browser. Hermes can do far more than browse. But for "please do this on a site I'm logged in to", it's a lot of machinery: a container, a gateway process, a debugging port. So the question became: could a single Chrome extension give me the browser half of that, and nothing else?</p>
 </section>
 
@@ -247,14 +260,14 @@
 <p class="section-kicker">02</p>
 <h2>Looking at users and the market</h2>
 <p>Before writing any code I looked at two questions: can it be done as one extension, and would anyone use it?</p>
-<p>The technical answer was yes. An extension can talk to Telegram directly, so day-to-day use needs no server of mine, and Nanobrowser's code already separates its side panel from the agent cleanly enough to add a second way in.</p>
+<p>The technical answer was yes. The agent could run inside the extension and take instructions from either the side panel or a Telegram chat. Chrome extensions can talk to Telegram directly, so I wouldn't need a server to relay tasks.</p>
 <p>The market answer was more sobering. Here is what I found in mid-December 2026:</p>
 <ul>
 <li><strong>The likely audience exists.</strong> Nanobrowser had about 60,000 users in the Chrome Web Store. These are people who already run a browser agent on their own model.</li>
 <li><strong>The closest product was small.</strong> One open-source extension already combined a browser agent with Telegram. It's a general assistant with dozens of tools, where browsing is one feature among many, and it had fewer than a thousand users.</li>
 <li><strong>Nobody was asking.</strong> Nanobrowser's issue tracker had no requests for Telegram or any other chat app, only one community suggestion in a roadmap discussion.</li>
 <li><strong>Remote agents are mostly used for other things.</strong> People who drive heavy agents like OpenClaw and Hermes from Telegram mostly use them for code, email, calendars and servers. Web errands appear, but they aren't the main use.</li>
-<li><strong>The commercial options don't cover it.</strong> Vendor browser agents come bundled with a subscription, and cloud browsers are billed by the hour. None runs on your own model in your own logged-in browser.</li>
+<li><strong>Model choice mattered to me.</strong> The commercial options I found either required a particular model or ran in a cloud browser. I wanted to choose the model and keep using my own Chrome profile.</li>
 </ul>
 <p>My reading: the need is real, but small and unproven. The product closest to the idea had few users, and I couldn't tell whether that was because the need is small or because it tries to do everything.</p>
 </section>
@@ -263,24 +276,24 @@
 <p class="section-kicker">03</p>
 <h2>Why I built it anyway</h2>
 <ul>
-<li><strong>The audience already exists.</strong> I'm not asking anyone to adopt a browser agent. I'm adding a remote to one that tens of thousands of people already use. Even a small share of them is a real user base for an open-source tool.</li>
+<li><strong>The audience already exists.</strong> People were already running browser agents with models they chose themselves. I wanted to find out how often they'd also use an agent away from their desks.</li>
 <li><strong>The gap is focus.</strong> The heavy options do everything and need a server, a container or a debugging port. Nothing did just this one thing in one install. Focus also helps local models: fewer tools and shorter instructions leave a small model less to get wrong.</li>
-<li><strong>The cost is a thin layer, not a new agent.</strong> The agent, the browser control and the model integrations are Nanobrowser's, already used by many people. My part is the remote layer, the pairing and the safety rules around them.</li>
+<li><strong>I could build on existing work.</strong> Nanobrowser's browser controls and model integrations gave me time to focus on how TabSprite should handle a task, especially when the person asking for it can't see the tab.</li>
 <li><strong>It's the kind of problem I want to work on.</strong> An AI agent that holds real permissions and takes instructions over an outside channel has to be designed for trust from the start. That's the engineering I want to do more of.</li>
 </ul>
-<p>I also weighed cheaper checks first, such as building a minimal version only for myself or asking Nanobrowser's community. I decided the existing audience was evidence enough to build in the open and let real use answer the rest. Within four days of that decision, the first version was on GitHub and submitted to the Chrome Web Store.</p>
+<p>I also weighed cheaper checks first, such as building a minimal version only for myself or asking Nanobrowser's community. I decided the existing audience was evidence enough to build in the open and let real use answer the rest. Within four days of that decision, I published the first version on GitHub.</p>
 </section>
 
 <section class="post-section" id="4-the-trade-offs">
 <p class="section-kicker">04</p>
 <h2>The trade-offs</h2>
 <p>Most of the design came from deciding what not to do.</p>
-<p><strong>A fork, not a pull request.</strong> Contributing upstream would have reached more people at once, but I wanted a project I could steer, with its own name and release schedule. The cost of a fork is keeping up with upstream. So the rule from the first commit was: new code lives in its own module, Nanobrowser's files get only small hooks, and upstream changes are merged in whole, never copied by hand. The fork stays easy to update.</p>
-<p><strong>One install, plus one small service.</strong> My first requirement was no server at all, and Telegram allows that. But without a server, setup means creating a bot by hand in Telegram's BotFather and pasting its token into the extension, which is too many steps for something meant to feel like a remote. Hermes connects with a single QR scan, using Telegram's new managed bots, and that needs a small service to hand the new bot's token to your browser. I chose the scan. The service is used only while connecting; tasks, results and screenshots never pass through it. It is also a point of trust: the bot that manages the pairing could fetch your bot's token again later. So its code is open, anyone can deploy their own, and the manual token path stays for people who'd rather skip it.</p>
-<p><strong>Telegram first, not Telegram only.</strong> Telegram is the easiest chat app for an extension to reach directly: free, a plain web API, no admin approval. Discord and Slack can also work without a server and are candidates for later; WhatsApp, LINE and WeChat need one. That's also why the project isn't named after Telegram.</p>
-<p><strong>Chrome first, web pages only.</strong> Chrome lets an extension click and type in a page much as a person would. Safari doesn't give extensions the same access, so supporting it means rewriting the browser layer, and that waits. An extension also controls web pages, not the desktop. That's a limit, and it's also a smaller blast radius.</p>
+<p><strong>An independent project.</strong> TabSprite builds on the code from Nanobrowser 0.3.0. Maintaining TabSprite independently gives me control over how the agent works, which models it supports, and when to release changes. It also makes me responsible for testing how those pieces work together.</p>
+<p><strong>Optional phone access.</strong> I chose Telegram because an extension can talk to its web API directly. If you only use the side panel, you can skip pairing altogether.</p>
+<p><strong>One small service for QR pairing.</strong> You can create a bot in Telegram's BotFather and paste its token into the extension. I also wanted the convenience of the QR code I used with Hermes. That takes a small service to hand the new bot's token to your browser. Tasks, results, and screenshots never pass through it. There's a trade-off here. The bot that manages pairing could fetch your bot's token again later. I published the service code so you can run it yourself, and you can always use the manual setup to skip the service.</p>
+<p><strong>Web pages only.</strong> A Chrome extension can click and type in a page much as a person would. Keeping the agent inside Chrome puts desktop apps outside its reach.</p>
 <p><strong>The computer has to stay on.</strong> The agent runs in your browser, so Chrome must be open and the computer awake. A hosted browser would remove that, but then it wouldn't be your browser with your logins, which is the whole point.</p>
-<p><strong>Open source, no paid tier.</strong> As a paid product it's weak: free alternatives exist, large vendors bundle browser agents into subscriptions, and people who bring their own key rarely want to pay for the wrapper. So everything is free under Apache 2.0, with no analytics. Commercial ideas can wait until there are steady users.</p>
+<p><strong>Model choice.</strong> A cloud API key lets you get started without running a model locally. With a local server such as Ollama or LM Studio, you can keep the page content the model reads on your computer. If you pair Telegram, the messages and screenshots you exchange still pass through Telegram.</p>
 <p><strong>Markets I skipped.</strong> Mainland China would need app-platform review and an AI service filing, and Telegram isn't reachable there without extra tools, so the first version doesn't target it.</p>
 </section>
 
@@ -299,21 +312,22 @@
 <section class="post-section" id="6-how-its-designed">
 <p class="section-kicker">06</p>
 <h2>How it's designed</h2>
-<p>TabSprite has three pieces:</p>
-<figure class="flow" aria-label="How the pieces connect">
+<p>TabSprite runs inside Chrome. In the side panel, you describe a task, follow its progress, and answer questions. TabSprite uses your chosen model to decide which steps to take in the browser.</p>
+<p>When you pair Telegram, the same agent can also take tasks from your phone. Here's the path a remote task follows.</p>
+<figure class="flow" aria-label="How a remote task reaches TabSprite through Telegram">
 <div class="flow-row">
 <div class="flow-box"><strong>Your phone</strong><span>Tasks, answers, approvals</span></div>
 <span class="flow-arrow" aria-hidden="true">&#8596;</span>
 <div class="flow-box"><strong>Telegram</strong><span>Your own bot's chat</span></div>
 <span class="flow-arrow" aria-hidden="true">&#8596;</span>
-<div class="flow-box flow-main"><strong>TabSprite</strong><span>In your own Chrome</span></div>
+<div class="flow-box flow-main"><strong>TabSprite</strong><span>AI agent in Chrome</span></div>
 <span class="flow-arrow" aria-hidden="true">&#8596;</span>
 <div class="flow-box"><strong>Your model</strong><span>Cloud or local</span></div>
 </div>
 <div class="flow-box flow-pair"><strong>Pairing service</strong><span>Hands the bot's token to TabSprite, only while connecting</span></div>
 </figure>
 <ul>
-<li><strong>The extension</strong> is Nanobrowser's agent plus one new remote module. The central choice: the remote behaves like one more side panel. It sends the agent the same commands the side panel sends, and turns the agent's events (progress, questions, approval requests, results) into Telegram messages and buttons. The agent itself is unchanged, so everything it already does applies to remote tasks too: site rules, blocked sites, and treating page text as information rather than instructions.</li>
+<li><strong>TabSprite</strong> handles commands from the side panel and Telegram through the same interface. Site rules and blocked sites apply to both. For remote tasks, the extension turns progress updates, questions, approval requests, and results into Telegram messages and buttons.</li>
 <li><strong>Telegram</strong> carries the conversation. The extension collects new messages from Telegram itself, so no server of mine sits between your phone and your browser.</li>
 <li><strong>The pairing service</strong> is a tiny serverless function used once. Scanning the QR code makes Telegram create a bot that belongs to you. The service hands that bot's token to the browser that showed the code, once, and then deletes it. Nothing connects until you confirm in the extension that the account shown is yours.</li>
 </ul>
@@ -322,7 +336,7 @@
 <li>You send the bot a task in plain words.</li>
 <li>The extension checks that it came from the paired owner, and silently ignores everyone else.</li>
 <li>The agent works in a background tab, and one message in the chat updates as it goes.</li>
-<li>Before it submits, sends, deletes or uploads anything, it asks you with Allow and Deny buttons, for that one action. If it has a question, your next message is the answer.</li>
+<li>When TabSprite detects a submission, message, deletion, or upload, it shows Allow and Deny buttons for that action. If it has a question, your next message is the answer.</li>
 <li>Payments, passwords, sign-ins and granting access get no buttons. The bot asks you to do those at the computer.</li>
 <li>The result comes back formatted. A screenshot comes only when you ask, with password fields painted over.</li>
 </ol>
@@ -344,22 +358,24 @@
 <h2>What I learned</h2>
 <ul>
 <li><strong>Deciding what to leave out was the main design work.</strong> Each "no" made the product smaller and easier to trust.</li>
-<li><strong>Read the market honestly.</strong> The numbers didn't say "big opportunity". They said "a small, real need on top of an existing audience". That's a good reason to build an open-source tool, and a poor reason to start a company.</li>
+<li><strong>Separate the two questions.</strong> I found plenty of evidence that people use browser agents with their own models. How often they want to use one from a phone was still an open question.</li>
 <li><strong>For an agent with real permissions, the security model is the product.</strong> Most of the design is about who can send a task and what the agent won't do without you.</li>
-<li><strong>A fork is a promise to stay mergeable.</strong> Designing for that from the first commit shaped the architecture more than any feature did.</li>
+<li><strong>Keep the agent separate from its interfaces.</strong> Using the same commands for the side panel and Telegram lets me apply the same site rules wherever a task starts.</li>
 <li><strong>Store review is a design input.</strong> Its rules changed how the extension listens for messages.</li>
 </ul>
 </section>
 
 <section class="post-section open-questions" id="try-it">
 <p class="section-kicker">Get started</p>
-<h2>Try it</h2>
-<p>TabSprite is on GitHub at <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">github.com/tabsprite/tabsprite</a>. It's in review at the Chrome Web Store; until it's approved, you can download it from <a href="https://github.com/tabsprite/tabsprite/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, and the <a href="https://github.com/tabsprite/tabsprite#install" target="_blank" rel="noopener noreferrer">README</a> shows how to install it. Bring a model key or a local model server, scan one QR code, and send your first task from your phone. Issues and feedback are welcome.</p>
-<p>TabSprite is based on <a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser</a>, and most of its code is the work of Nanobrowser's contributors. It's an independent project, not affiliated with or endorsed by Nanobrowser, and like the original it's licensed under Apache 2.0.</p>
+<h2>How to install TabSprite</h2>
+<p>On your computer, <a href="https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp" target="_blank" rel="noopener noreferrer">install TabSprite from the Chrome Web Store</a>. Enter your model provider's API key or connect to a local model server. Open the side panel and try a task like “Summarize this page in three sentences.”</p>
+<p>To use TabSprite from your phone, scan the QR code to pair Telegram. Leave Chrome open and your computer awake while you're away.</p>
+<p>You'll find the <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">source code on GitHub</a>. For a manual install, download a build from <a href="https://github.com/tabsprite/tabsprite/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> and follow the <a href="https://github.com/tabsprite/tabsprite#install" target="_blank" rel="noopener noreferrer">README instructions</a>. Issues and feedback are welcome.</p>
+<p>TabSprite is an independent project licensed under Apache 2.0. Many thanks to the <a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser contributors</a> for the original code. TabSprite has no affiliation with or endorsement from Nanobrowser.</p>
 </section>
   </article>
   <aside class="post-end" aria-label="About the author">
-    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach, and <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">TabSprite</a>, an open-source AI agent for Chrome.</p>
+    <p>I'm Toney, an AI engineer working on on-device LLMs and practical AI systems. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app with an on-device AI coach, and <a href="https://chrome.google.com/webstore/detail/ifkajnghfflmanbonidhmaihaifheggp" target="_blank" rel="noopener noreferrer">TabSprite</a>, an open-source AI browser agent you can reach from your phone.</p>
     <p><a href="./">More engineering notes</a> · <a href="../">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
   </aside>
 </main>
