@@ -178,7 +178,7 @@
   "name": "TabSprite",
   "url": "https://toney.pro/#tabsprite",
   "sameAs": [
-   "https://chromewebstore.google.com/detail/tabsprite/ifkajnghfflmanbonidhmaihaifheggp",
+   "https://chrome.tabsprite.com/",
    "https://github.com/tabsprite/tabsprite"
   ]
  },
@@ -243,8 +243,8 @@
 <li><strong>What it does.</strong> TabSprite navigates pages, reads information, and fills out forms in your own Chrome profile. You can use it entirely from the side panel.</li>
 <li><strong>How it runs.</strong> Connect a cloud model with your API key or run a model locally. TabSprite does the browser work on your computer.</li>
 <li><strong>When you're away.</strong> Pair Telegram to send tasks and get results on your phone. Your computer needs to stay awake with Chrome open.</li>
-<li><strong>What needs approval.</strong> For remote tasks, TabSprite asks before changes it detects, such as submitting a form. Detection is best effort. Payments, passwords, and access grants stay at the computer.</li>
-<li><strong>Get TabSprite.</strong> <a href="https://chromewebstore.google.com/search/TabSprite" target="_blank" rel="noopener noreferrer">Find TabSprite in the Chrome Web Store</a> or browse the <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</li>
+<li><strong>What needs approval.</strong> By default, TabSprite asks for approval when it detects an action like submitting a form. In Telegram, you can approve it once or allow future changes on eligible sites. Detection is best effort. Payments, passwords, and access grants stay at the computer.</li>
+<li><strong>Get TabSprite.</strong> <a href="https://chrome.tabsprite.com/" target="_blank" rel="noopener noreferrer">Install TabSprite from the Chrome Web Store</a> or browse the <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</li>
 </ul>
 </section>
 
@@ -336,7 +336,8 @@
 <li>You send the bot a task in plain words.</li>
 <li>The extension checks that it came from the paired owner, and silently ignores everyone else.</li>
 <li>The agent works in a background tab, and one message in the chat updates as it goes.</li>
-<li>When TabSprite detects a submission, message, deletion, or upload, it shows Allow and Deny buttons for that action. If it has a question, your next message is the answer.</li>
+<li>When TabSprite asks to submit a form, send a message, delete something, or upload a file, the bot shows you what will happen and where. Tap <strong>Allow</strong> to approve just that action or <strong>Deny</strong> to stop it. When available, tap <strong>Allow on this site</strong> to approve this action and skip future prompts for changes on the same site.</li>
+<li>If the bot asks a question, reply in the chat.</li>
 <li>Payments, passwords, sign-ins and granting access get no buttons. The bot asks you to do those at the computer.</li>
 <li>The result comes back formatted. A screenshot comes only when you ask, with password fields painted over.</li>
 </ol>
@@ -344,7 +345,7 @@
 <p>Connecting Telegram turns a chat into a way to drive every site you're logged in to, so these rules are fixed:</p>
 <ul>
 <li><strong>Owner only.</strong> One paired account, private chats only, everything else dropped without a reply.</li>
-<li><strong>Always ask.</strong> Remote tasks run in Ask mode, and Telegram can't switch that off or allow a site permanently.</li>
+<li><strong>Ask mode and site permissions.</strong> Remote tasks stay in Ask mode. Telegram offers <strong>Allow on this site</strong> only when TabSprite can identify the site and you haven't set it to always ask. The saved permission applies only to that site.</li>
 <li><strong>Money and access stay at the computer.</strong> No remote button exists for those steps.</li>
 <li><strong>Your data goes where you chose.</strong> Page content goes to your model provider, or stays on your computer if the model is local. The agent's answers, and screenshots you ask for, also pass through Telegram. TabSprite's builds send no analytics.</li>
 <li><strong>Honest limits.</strong> Detecting risky actions is best effort, and Telegram bot chats aren't end-to-end encrypted. So the README recommends a separate Chrome profile and two-step verification on Telegram.</li>
@@ -368,14 +369,14 @@
 <section class="post-section open-questions" id="try-it">
 <p class="section-kicker">Get started</p>
 <h2>How to install TabSprite</h2>
-<p>On your computer, <a href="https://chromewebstore.google.com/search/TabSprite" target="_blank" rel="noopener noreferrer">search the Chrome Web Store for TabSprite</a>. Select TabSprite, then click <strong>Add to Chrome</strong>. Enter your model provider's API key or connect to a local model server. Open the side panel and try a task like “Summarize this page in three sentences.”</p>
+<p>On your computer, <a href="https://chrome.tabsprite.com/" target="_blank" rel="noopener noreferrer">open TabSprite in the Chrome Web Store</a> and click <strong>Add to Chrome</strong>. Enter your model provider's API key or connect to a local model server. Open the side panel and try a task like “Summarize this page in three sentences.”</p>
 <p>To use TabSprite from your phone, scan the QR code to pair Telegram. Leave Chrome open and your computer awake while you're away.</p>
 <p>You'll find the <a href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">source code on GitHub</a>. For a manual install, download a build from <a href="https://github.com/tabsprite/tabsprite/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> and follow the <a href="https://github.com/tabsprite/tabsprite#install" target="_blank" rel="noopener noreferrer">README instructions</a>. Issues and feedback are welcome.</p>
 <p>TabSprite is an independent project licensed under Apache 2.0. Many thanks to the <a href="https://github.com/nanobrowser/nanobrowser" target="_blank" rel="noopener noreferrer">Nanobrowser contributors</a> for the original code. TabSprite has no affiliation with or endorsement from Nanobrowser.</p>
 </section>
   </article>
   <aside class="post-end" aria-label="About the author">
-    <p>I'm Toney, an AI engineer. At AWS, I built systems for <a href="../#guardduty">Amazon GuardDuty</a> that detect threats in real time at global scale. I also build <a href="https://chromewebstore.google.com/search/TabSprite" target="_blank" rel="noopener noreferrer" aria-label="Find TabSprite in the Chrome Web Store">TabSprite</a>, an open-source AI browser agent you can reach from your phone.</p>
+    <p>I'm Toney, an AI engineer. At AWS, I built systems for <a href="../#guardduty">Amazon GuardDuty</a> that detect threats in real time at global scale. I also build <a href="https://chrome.tabsprite.com/" target="_blank" rel="noopener noreferrer" aria-label="View TabSprite in the Chrome Web Store">TabSprite</a>, an open-source AI browser agent you can reach from your phone.</p>
     <p><a href="./">More engineering notes</a> · <a href="../">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
   </aside>
 </main>
