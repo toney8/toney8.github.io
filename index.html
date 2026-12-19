@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#162d28">
-<meta name="description" content="Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone.">
-<title>Toney | AI Engineer</title>
+<meta name="description" content="Toney is an AI engineer who built real-time threat detection systems at global scale for Amazon GuardDuty. Explore his work in machine learning and AI agents.">
+<title>Toney | AI Engineer · Machine Learning &amp; Global-Scale Systems</title>
 <link rel="canonical" href="https://toney.pro/">
 <meta name="author" content="Toney">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Toney | AI Engineer">
-<meta property="og:description" content="Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone.">
+<meta property="og:title" content="Toney | AI Engineer · Machine Learning &amp; Global-Scale Systems">
+<meta property="og:description" content="Toney is an AI engineer who built real-time threat detection systems at global scale for Amazon GuardDuty. Explore his work in machine learning and AI agents.">
 <meta property="og:url" content="https://toney.pro/">
 <meta property="og:image" content="https://toney.pro/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Toney, AI Engineer: on-device LLMs and practical AI systems">
+<meta property="og:image:alt" content="Toney · AI Engineer · Machine Learning · Global-Scale Systems">
 <meta property="og:site_name" content="Toney">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -50,15 +50,18 @@
   .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
   .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
   main { overflow: hidden; }
-  .hero { max-width: 1180px; min-height: 0; margin: 0 auto; padding: 36px 40px 52px; display: grid; grid-template-columns: minmax(0, 1fr) min(420px, 38vw); align-items: center; gap: 56px; }
-  .hero-copy { min-width: 0; container-type: inline-size; }
+  .hero { max-width: 1180px; margin: 0 auto; padding: 36px 40px 52px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 48px; }
+  .hero-globe { display: block; width: 100%; max-width: 480px; height: auto; justify-self: center; }
   .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
   .eyebrow { color: var(--lime); }
   h1 { margin-bottom: 12px; font-size: 76px; line-height: 1; }
-  .hero-role { max-width: 620px; margin-bottom: 18px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
-  .hero-summary { max-width: 610px; margin-bottom: 18px; color: #d2dbd5; font-size: 17px; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-  .primary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 17px; border-radius: 5px; background: var(--lime); color: var(--ink); font-weight: 700; text-decoration: none; }
+  .hero-role { margin-bottom: 18px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 26px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+  .hero-role span { white-space: nowrap; }
+  .hero-summary { max-width: 510px; margin-bottom: 10px; color: #d2dbd5; font-size: 17px; text-wrap: pretty; }
+  .hero-summary a { color: var(--white); text-underline-offset: 4px; text-decoration-color: #789689; }
+  .hero-summary a:hover { color: var(--lime); text-decoration-color: currentColor; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+  .primary-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 17px; border-radius: 5px; background: var(--lime); color: var(--ink); font-weight: 700; text-decoration: none; }
   .primary-link:hover { background: #d6ff8a; }
   .secondary-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; color: var(--white); font-weight: 600; text-decoration: none; }
   .secondary-link span { color: var(--lime); }
@@ -66,51 +69,46 @@
   .quiet-link { color: var(--white); font-weight: 600; text-decoration: none; }
   .quiet-link:hover { color: var(--lime); }
   .quiet-link span { color: var(--lime); }
-  @container (max-width: 480px) {
-    .hero-actions { display: grid; grid-template-columns: minmax(0, max-content); justify-items: stretch; gap: 12px; }
-    .quiet-link { justify-self: start; }
-  }
-  /* Flex values match each screenshot's width / height, so both end up the same height. */
-  .hero-visual { display: flex; gap: 26px; width: 100%; }
-  .hero-app { flex: .4615 1 0; min-width: 0; color: var(--white); text-decoration: none; }
-  .hero-app + .hero-app { flex-grow: .4881; }
-  .hero-shot { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; box-shadow: 10px 12px 0 rgba(195,237,105,.17); transition: transform .15s ease; }
-  .hero-app:hover .hero-shot { transform: translateY(-3px); }
-  .hero-app-name { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-family: "Space Grotesk", sans-serif; font-size: 16px; font-weight: 600; }
-  .hero-app:hover .hero-app-name { color: var(--lime); }
-  .hero-app-name img { width: 36px; height: 36px; flex: none; border-radius: 9px; object-fit: cover; }
   .section-wrap { max-width: 1180px; margin: 0 auto; padding: 56px 40px; }
-  .section-kicker { color: #4a7734; }
-  .about-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
-  .about-grid h2, .section-heading h2, .education h2, .skills h2 { margin-bottom: 0; font-size: 42px; line-height: 1.1; }
-  .about-copy p { margin: 0 0 16px; color: var(--muted); font-size: 17px; }
-  .about-copy p:last-child { margin-bottom: 0; }
+  .section-kicker { color: #416a2e; margin-bottom: 10px; }
+  .section-heading h2, .credentials h2 { margin-bottom: 0; font-size: 42px; line-height: 1.1; text-wrap: balance; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 24px; }
   .work-section { background: #e3eadc; border-block: 1px solid #d3dccb; }
-  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 22px; }
-  .section-heading h2 { max-width: 640px; text-wrap: balance; }
-  .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .work-item { padding: 22px 26px 24px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
-  .work-item-app { scroll-margin-top: 16px; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 640px) minmax(170px, 1fr); gap: 32px; align-items: center; }
-  .work-meta { margin-bottom: 10px; color: #4a7734; font-size: 12px; font-weight: 700; text-transform: uppercase; }
-  .work-item h3 { margin-bottom: 9px; font-size: 22px; line-height: 1.25; }
-  .work-item p { max-width: 570px; margin-bottom: 0; color: var(--muted); font-size: 15px; }
+  .work-grid { display: grid; gap: 18px; }
+  .work-item { scroll-margin-top: 16px; padding: 28px 32px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .work-item-app { display: grid; grid-template-columns: minmax(0, 660px) minmax(165px, 1fr); gap: 36px; align-items: center; }
+  .work-meta { margin-bottom: 10px; color: #416a2e; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+  .work-item h3, .vision-work h3 { margin-bottom: 9px; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+  .work-item p:not([class]), .vision-work p { margin-bottom: 0; color: #485c54; font-size: 16px; }
+  .guardduty { display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: 42px; padding: 34px; border-top: 5px solid var(--lime); }
+  .guardduty h3 { font-size: 32px; margin-bottom: 16px; }
+  .guardduty p + p { margin-top: 12px; }
+  .guardduty .work-links { font-size: 15px; }
+  .runtime-flow { margin: 0; padding: 24px; border-radius: 8px; color: var(--white); background: var(--ink); }
+  .runtime-flow figcaption { font: 600 20px/1.3 "Space Grotesk", sans-serif; }
+  .runtime-flow ol { margin: 18px 0 0; padding: 0; list-style: none; }
+  .runtime-flow li { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 16px; color: #d2dbd5; font-size: 14px; line-height: 1.45; }
+  .runtime-flow li + li { margin-top: 18px; }
+  .runtime-flow li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 36px; bottom: -18px; border-left: 1px dashed #86af85; }
+  .runtime-flow svg { width: 36px; height: 36px; padding: 7px; border-radius: 50%; background: var(--lime); stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .runtime-flow strong { display: block; margin-bottom: 2px; color: var(--white); font-size: 16px; }
+  .vision-work { display: grid; grid-template-columns: 1fr 1.65fr; align-items: center; gap: 40px; padding: 32px 34px 0; }
+  .vision-work h3 { margin: 0; }
   .app-title-row { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
   .app-title-row .work-meta { margin-bottom: 4px; text-transform: none; }
   .app-title-row h3 { margin-bottom: 0; }
-  .work-item p.app-tagline { max-width: 460px; margin-top: 3px; color: #28643a; font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .app-tagline { max-width: 480px; margin: 3px 0 0; color: #28643a; font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
   .app-icon { width: 76px; height: 76px; flex: none; border-radius: 17px; object-fit: cover; }
-  .work-image { display: block; width: 100%; max-width: 210px; height: auto; aspect-ratio: 221 / 480; object-fit: cover; border-radius: 10px; justify-self: center; }
-  .work-image-full { aspect-ratio: auto; }
-  .work-item p.case-study { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #8fbf45; border-radius: 0 8px 8px 0; background: #eef4e4; color: var(--ink); font-size: 15px; line-height: 1.55; }
+  .work-image { display: block; width: 100%; max-width: 190px; height: auto; border-radius: 10px; justify-self: center; }
   .feature-list { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
-  .feature-list li { position: relative; max-width: 620px; padding-left: 18px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .feature-list li { position: relative; max-width: 620px; padding-left: 18px; color: #485c54; font-size: 15px; line-height: 1.55; }
   .feature-list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: #8fbf45; }
   .feature-list strong { color: var(--ink); font-weight: 700; }
   .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 620px; margin: 20px 0 0; }
   .stat-row div { display: flex; flex-direction: column-reverse; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); }
   .stat-row dd { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; }
   .stat-row sup { margin-left: 1px; color: #4a7734; font-size: 14px; vertical-align: super; line-height: 0; }
-  .work-item p.footnote { max-width: 620px; margin-top: 10px; color: #7a8681; font-size: 12px; line-height: 1.5; }
+  .work-item p.footnote { max-width: 620px; margin-top: 10px; color: #566a61; font-size: 13px; line-height: 1.5; }
   .stat-row dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
   .work-links { display: flex; flex-wrap: wrap; column-gap: 22px; text-wrap: balance; }
   .work-link { display: inline-block; margin-top: 14px; color: #28643a; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -125,75 +123,90 @@
   .note-card h3 a { text-decoration: none; }
   .note-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
   .note-card:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .note-card p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
-  .note-card p.note-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-  .experience-grid { display: grid; grid-template-columns: .7fr 1.3fr; gap: 48px; }
-  .experience-grid h2 { margin: 0; font-size: 42px; line-height: 1.1; }
-  .experience-summary { max-width: 680px; margin: 0; color: var(--muted); font-size: 17px; }
+  .note-card .note-summary { margin-bottom: 0; color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .credentials { background: var(--blue); }
-  .credentials-inner { max-width: 1180px; margin: 0 auto; padding: 52px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-  .education h2, .skills h2 { margin-bottom: 18px; font-size: 34px; }
-  .education p { margin: 0; }
-  .education strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 19px; }
-  .education span { color: #4e625b; font-size: 14px; }
-  .skill-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .skill-list li { padding: 8px 11px; border: 1px solid rgba(22,45,40,.28); border-radius: 4px; font-size: 14px; font-weight: 600; }
+  .credentials-inner { max-width: 1180px; margin: 0 auto; padding: 52px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .credentials h2 { margin-bottom: 18px; font-size: 34px; }
+  .credentials .section-kicker { color: #315442; }
+  .about-copy p:last-child { margin: 0; }
+  .degree strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 18px; }
+  .skill-list { margin: 0; }
+  .skill-list div + div { border-top: 1px solid rgba(22,45,40,.18); margin-top: 14px; padding-top: 14px; }
+  .skill-list dt { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .skill-list dd { margin: 2px 0 0; }
   .site-footer { background: var(--ink); color: var(--white); }
   .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
   .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
   .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+  @media (max-width: 960px) {
+    .hero { gap: 16px; grid-template-columns: 1.3fr 1fr; }
+    .hero-actions { gap: 12px; font-size: 14px; }
+    .hero-actions .quiet-link { display: none; }
+    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guardduty { padding: 24px; gap: 24px; }
+    .guardduty h3 { font-size: 28px; }
+    .runtime-flow { padding: 20px; }
+    .vision-work { padding: 26px 24px 0; gap: 20px; }
+    .credentials-inner { gap: 36px; }
+  }
   @media (max-width: 760px) {
     .site-header { padding: 18px 24px; }
     .nav-links { gap: 16px; }
-    .hero { min-height: 0; padding: 32px 24px 44px; grid-template-columns: minmax(0, 1fr) 38vw; gap: 28px; }
+    .hero { padding: 28px 24px 40px; }
     h1 { font-size: 58px; }
-    .hero-role { font-size: 20px; }
-    .hero-summary { font-size: 15px; }
-    .hero-visual { gap: 18px; }
-    .hero-app-name { font-size: 14px; }
-    .hero-app-name img { width: 30px; height: 30px; border-radius: 8px; }
-    .section-wrap { padding: 44px 24px; }
-    .about-grid, .experience-grid { grid-template-columns: .8fr 1.2fr; gap: 36px; }
-    .about-grid h2, .experience-grid h2, .section-heading h2 { font-size: 34px; }
-    .work-grid { gap: 14px; }
-    .work-item { padding: 20px 20px 22px; }
-    .work-item-app { grid-template-columns: minmax(0, 1fr) 170px; gap: 22px; }
+    .hero-role { font-size: 22px; }
+    .hero-summary { font-size: 16px; }
+    .section-wrap { padding: 40px 24px; }
+    .section-heading h2, .credentials h2 { font-size: 34px; }
+    .work-item { padding: 22px; }
+    .guardduty, .vision-work { grid-template-columns: 1fr; }
+    .vision-work { gap: 12px; }
+    .work-item-app { grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; }
+    .app-icon { width: 56px; height: 56px; border-radius: 13px; }
     .notes-grid { grid-template-columns: 1fr; gap: 14px; }
     .note-card { padding: 20px 20px 22px; }
     .credentials-inner { padding: 44px 24px; gap: 32px; }
-    .footer-inner { padding: 28px 24px; }
+    .footer-inner { padding: 28px 24px; gap: 18px; }
+    .footer-links { gap: 12px 18px; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .site-header { padding: 16px 20px; }
     .wordmark { flex-shrink: 0; }
-    .wordmark span:last-child { white-space: nowrap; }
     .nav-links { gap: 12px; }
-    .nav-links a:nth-child(1), .nav-links a:nth-child(4) { display: none; }
-    .nav-links a { font-size: 12px; }
-    .hero { grid-template-columns: 1fr; gap: 20px; padding: 24px 20px 30px; }
-    h1 { font-size: 50px; }
-    .hero-role { max-width: 400px; font-size: 19px; }
-    .hero-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
-    .quiet-link { align-self: center; padding: 4px 8px; }
-    .hero-visual { max-width: 290px; justify-self: center; }
-    .hero-app-name { justify-content: center; margin-top: 20px; }
+    .nav-links a[href="#about"], .nav-links a[href^="https:"] { display: none; }
+    .nav-links a { font-size: 13px; }
+    .hero { grid-template-columns: 1fr; gap: 20px; padding: 24px 20px 28px; }
+    h1 { font-size: 54px; }
+    .hero-role { max-width: 400px; font-size: 21px; }
+    .hero-actions .quiet-link { display: inline; padding: 8px 0; }
+    .hero-globe { max-width: 280px; }
     .section-wrap { padding: 36px 20px; }
-    .about-grid, .experience-grid { grid-template-columns: 1fr; gap: 22px; }
-    .about-grid h2, .experience-grid h2, .section-heading h2 { font-size: 32px; }
-    .about-copy p { font-size: 15px; }
-    .section-heading { align-items: start; flex-direction: column; gap: 10px; }
-    .work-grid { grid-template-columns: 1fr; }
-    .work-item-app { grid-column: auto; grid-template-columns: 1fr; gap: 18px; }
-    .work-image { max-width: 180px; justify-self: center; }
-    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .section-heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .section-heading h2, .credentials h2 { font-size: 30px; }
+    .work-item { padding: 20px; }
+    .guardduty { gap: 18px; }
+    .guardduty h3 { font-size: 26px; }
+    .runtime-flow { padding: 18px 16px; }
+    .runtime-flow li { gap: 10px; }
+    .vision-work { padding: 24px 4px 0; }
+    .work-item-app { grid-template-columns: 1fr; }
+    .work-image { max-width: 170px; }
     .credentials-inner { grid-template-columns: 1fr; gap: 30px; padding: 38px 20px; }
     .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
-    .footer-links { gap: 18px; }
+  }
+  @media (max-width: 470px) {
+    .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .hero-actions .quiet-link { justify-self: center; }
+  }
+  @media (max-width: 359px) {
+    .wordmark span:last-child { display: none; }
+    .app-title-row { gap: 10px; }
+    .app-icon { width: 44px; height: 44px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .note-card, .note-card:hover, .hero-shot, .hero-app:hover .hero-shot { transition: none; transform: none; }
+    .note-card, .note-card:hover { transition: none; transform: none; }
   }
 </style>
 <script type="application/ld+json">
@@ -205,11 +218,20 @@
    "name": "Toney",
    "url": "https://toney.pro/",
    "jobTitle": "AI Engineer",
+   "knowsAbout": [
+    "Machine learning",
+    "Cloud security",
+    "Real-time threat detection",
+    "High-performance computing",
+    "Computer vision",
+    "Generative AI",
+    "AI agents"
+   ],
    "sameAs": [
     "https://www.linkedin.com/in/toney"
    ],
    "@id": "https://toney.pro/#person",
-   "description": "Toney is an AI engineer working on computer vision, cloud security, and on-device LLMs. He builds DSA 75 and TabSprite, an AI browser agent you can reach from your phone."
+   "description": "Toney is an AI engineer who built real-time threat detection systems at global scale for Amazon GuardDuty. Explore his work in machine learning and AI agents."
   },
   {
    "@type": "WebSite",
@@ -229,99 +251,80 @@
   <div class="site-header">
     <a class="wordmark" href="#top" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="#about">About</a>
-      <a href="#work">Work</a>
-      <a href="notes/">Notes</a>
       <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="notes/">Notes</a>
+      <a href="#about">About</a>
       <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </nav>
   </div>
-    <section class="hero" aria-labelledby="intro-title">
-      <div class="hero-copy">
-        <p class="eyebrow">AI Engineer</p>
-        <h1 id="intro-title">Toney</h1>
-        <p class="hero-role">Machine Learning, Computer Vision &amp; Generative AI</p>
-        <p class="hero-summary">I build practical AI and cloud security systems, from real-time threat detection to on-device LLM coaching and browser agents.</p>
-        <div class="hero-actions">
-          <a class="primary-link" href="#work">Explore selected work</a>
-          <a class="secondary-link" href="notes/">Read engineering notes <span aria-hidden="true">&rarr;</span></a>
-          <a class="quiet-link" href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <a class="hero-app" href="#dsa75">
-          <img class="hero-shot" src="dsa75/dsa75-preview-portrait-today-2026-12-14.jpg" alt="DSA 75 Today screen: Master DSA in 25 days, with the day's tasks, a 25-day check-in calendar and the AI Coach button" width="443" height="960">
-          <span class="hero-app-name"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="" width="512" height="512">DSA 75</span>
-        </a>
-        <a class="hero-app" href="#tabsprite">
-          <img class="hero-shot" src="tabsprite/tabsprite-telegram-approval.webp" alt="TabSprite in a Telegram chat, asking to allow or deny sending a contact form" width="720" height="1475">
-          <span class="hero-app-name"><img src="tabsprite/icon.svg" alt="" width="128" height="128">TabSprite</span>
-        </a>
-      </div>
-    </section>
-</header>
-<main>
-  <section class="section-wrap" id="about" aria-labelledby="about-title">
-    <div class="about-grid">
-      <div>
-        <p class="section-kicker">01 / About</p>
-        <h2 id="about-title">Practical AI, built to work in the real world.</h2>
-      </div>
-      <div class="about-copy">
-        <p>I'm an AI Engineer with years of software engineering experience, specializing in practical systems that bring together machine learning, computer vision, and large language models.</p>
-        <p>I focus on taking emerging techniques and shaping them into production-ready software for real-world needs.</p>
-        <p>My experience also includes real-time, embedding-based, and high-performance systems for cloud security.</p>
+  <section class="hero" aria-labelledby="intro-title">
+    <div class="hero-copy">
+      <p class="eyebrow">AI Engineer</p>
+      <h1 id="intro-title">Toney</h1>
+      <p class="hero-role">Machine Learning, <span>Generative AI</span> <span>&amp; Global-Scale Systems</span></p>
+      <p class="hero-summary">At AWS, I built real-time threat detection systems for <a href="#guardduty">Amazon GuardDuty Runtime Monitoring</a>.</p>
+      <p class="hero-summary">My independent projects include <a href="#tabsprite">TabSprite</a>, an AI browser agent, and <a href="#dsa75">DSA 75</a>, an iOS app for learning algorithms.</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="#work">Explore my work <span aria-hidden="true">&darr;</span></a>
+        <a class="secondary-link" href="notes/">Engineering notes <span aria-hidden="true">&rarr;</span></a>
+        <a class="quiet-link" href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
       </div>
     </div>
+    <img class="hero-globe" src="global-systems.svg" alt="" width="480" height="380">
   </section>
-  <section class="work-section" id="work" aria-labelledby="work-title">
+</header>
+<main id="work">
+  <section class="section-wrap" id="experience" aria-labelledby="experience-title">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">01 / Experience</p>
+        <h2 id="experience-title">Cloud security &amp; applied AI</h2>
+      </div>
+    </div>
+    <article class="work-item guardduty" id="guardduty" aria-labelledby="guardduty-title">
+      <div>
+        <p class="work-meta">Amazon Web Services · Cloud security</p>
+        <h3 id="guardduty-title">Amazon GuardDuty Runtime Monitoring</h3>
+        <p>My work focused on detecting threats in real time at global scale. I built high-performance systems that use embeddings to analyze runtime activity.</p>
+        <p>GuardDuty monitors Amazon EC2 instances, Amazon EKS clusters, and Amazon ECS tasks on AWS Fargate. When a process contacts a known malicious host, GuardDuty can flag the connection and identify the affected workload.</p>
+        <div class="work-links">
+          <a class="work-link" href="https://aws.amazon.com/guardduty/" target="_blank" rel="noopener noreferrer">Amazon GuardDuty&nbsp;<span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+          <a class="work-link" href="https://docs.aws.amazon.com/guardduty/latest/ug/how-does-runtime-monitoring-work.html" target="_blank" rel="noopener noreferrer">AWS documentation&nbsp;<span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+        </div>
+      </div>
+      <figure class="runtime-flow">
+        <figcaption>How Runtime Monitoring works</figcaption>
+        <ol>
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>
+            <div><strong>Runtime events</strong>The security agent observes process launches, file access, and network connections.</div>
+          </li>
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+            <div><strong>Threat detection</strong>GuardDuty analyzes the events for signs of suspicious behavior.</div>
+          </li>
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM12 7v5m0 4v.1"/></svg>
+            <div><strong>Security findings</strong>A finding gives responders details about the threat and the affected resource.</div>
+          </li>
+        </ol>
+      </figure>
+    </article>
+    <article class="vision-work">
+      <h3>Computer vision &amp; predictive systems</h3>
+      <p>I build computer vision and predictive models with limited labeled data. I focus on how to use those examples for training and how to measure performance on new data.</p>
+    </article>
+  </section>
+  <section class="work-section" id="projects" aria-labelledby="projects-title">
     <div class="section-wrap">
       <div class="section-heading">
         <div>
-          <p class="section-kicker">02 / Selected work</p>
-          <h2 id="work-title">Systems with a job to do.</h2>
+          <p class="section-kicker">02 / Independent projects</p>
+          <h2 id="projects-title">AI tools for browsing and learning</h2>
         </div>
       </div>
       <div class="work-grid">
-        <article class="work-item">
-          <p class="work-meta">Applied AI · Machine Learning</p>
-          <h3>Computer vision &amp; predictive systems</h3>
-          <p>Build practical AI solutions from real-world data, including machine learning approaches for settings with limited labeled examples.</p>
-        </article>
-        <article class="work-item">
-          <p class="work-meta">AWS GuardDuty · Cloud Security</p>
-          <h3>Real-time threat detection at scale</h3>
-          <p>Built real-time, embedding-based, high-performance systems for AWS GuardDuty runtime threat detection across EC2, EKS, and Fargate.</p>
-        </article>
-        <article class="work-item work-item-app" id="dsa75">
-          <div>
-            <div class="app-title-row">
-              <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512" loading="lazy">
-              <div>
-                <p class="work-meta">INDEPENDENT PROJECT · iOS · Built on Apple Intelligence</p>
-                <h3>DSA 75</h3>
-                <p class="app-tagline">A Socratic-style learning app for data structures and algorithms, with an on-device AI Coach</p>
-              </div>
-            </div>
-            <p>Instead of showing solutions, DSA 75 breaks each problem into step-by-step guiding questions, so learners reason their way to the answer themselves. Its AI Coach follows the same method: it asks and hints rather than handing over answers. The app covers 75 problems across 40 patterns in a 25-day plan, with an offline Python IDE.</p>
-            <p class="case-study">A real-world case study in building with Apple Intelligence: getting a small on-device model with a 4K-token context to answer accurately through hybrid RAG, code-computed facts, and eval-driven iteration.</p>
-            <ul class="feature-list">
-              <li><strong>On-device AI Coach.</strong> Runs on the Foundation Models framework with no cloud calls and no account, inside quizzes, the IDE, and the problem list.</li>
-              <li><strong>Hybrid RAG.</strong> The LLM judges intent and writes the reply; Swift code computes counts, rankings, and next-step picks; BM25 retrieval over bilingual notes adds grounding.</li>
-              <li><strong>Spoiler-aware by design.</strong> Correct options and reference solutions never enter the retrieval index, so the coach nudges instead of solving.</li>
-              <li><strong>Eval-driven.</strong> Every change is A/B tested on the real on-device model against a 122-case English and Chinese eval set.</li>
-            </ul>
-            <dl class="stat-row">
-              <div><dt>Problems</dt><dd>75</dd></div>
-              <div><dt>Patterns</dt><dd>40</dd></div>
-              <div><dt>Eval cases passed</dt><dd>121/122<sup aria-hidden="true">*</sup></dd></div>
-              <div><dt>Cloud calls</dt><dd>0</dd></div>
-            </dl>
-            <p class="footnote"><span aria-hidden="true">*</span> AI Coach in version 1.1.0, tested internally on 122 English and Chinese cases with the real on-device model (December 2026).</p>
-            <a class="work-link" href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">View on the App Store <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
-          </div>
-          <img class="work-image" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9f/bc/69/9fbc6909-e410-34b2-170b-97444fc64afa/dsa75-app-store-ai-coach-2026-12-09.png/460x1000bb.jpg" alt="DSA 75 AI Coach reviewing code in the Python IDE" width="460" height="1000" loading="lazy">
-        </article>
         <article class="work-item work-item-app" id="tabsprite">
           <div>
             <div class="app-title-row">
@@ -344,7 +347,37 @@
               <a class="work-link" href="https://github.com/tabsprite/tabsprite" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">&nearr;&#xFE0E;</span></a>
             </div>
           </div>
-          <img class="work-image work-image-full" src="tabsprite/tabsprite-telegram-approval.webp" alt="Telegram chat with the TabSprite bot: before it sends a contact form on toney.pro, it says what it will do and shows Allow and Deny buttons" width="720" height="1475" loading="lazy">
+          <img class="work-image" src="tabsprite/tabsprite-telegram-approval.webp" alt="Telegram chat with the TabSprite bot: before it sends a contact form on toney.pro, it says what it will do and shows Allow and Deny buttons" width="720" height="1475" loading="lazy">
+        </article>
+        <article class="work-item work-item-app" id="dsa75">
+          <div>
+            <div class="app-title-row">
+              <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/df/e9/dadfe9ff-718c-f465-3bdf-d6d6c263ad62/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg" alt="DSA 75 app icon" width="512" height="512" loading="lazy">
+              <div>
+                <p class="work-meta">iOS · Built on Apple Intelligence</p>
+                <h3>DSA 75</h3>
+                <p class="app-tagline">Learn data structures and algorithms with an on-device AI Coach</p>
+              </div>
+            </div>
+            <p>DSA 75 guides you through 75 problems in 25 days with questions, hints, and an offline Python editor. The coach runs on your device using Apple’s Foundation Models framework.</p>
+            <ul class="feature-list">
+              <li><strong>Grounded hints.</strong> Swift computes counts and rankings. BM25 retrieval supplies bilingual notes within a 4K-token context window.</li>
+              <li><strong>Room to solve.</strong> The retrieval index excludes correct answers and reference solutions so the coach can guide you through each step.</li>
+              <li><strong>On-device evaluation.</strong> I compare changes on real hardware using English and Chinese test cases.</li>
+            </ul>
+            <dl class="stat-row">
+              <div><dt>Problems</dt><dd>75</dd></div>
+              <div><dt>Patterns</dt><dd>40</dd></div>
+              <div><dt>Eval cases passed</dt><dd>121/122<sup aria-hidden="true">*</sup></dd></div>
+              <div><dt>Cloud calls</dt><dd>0</dd></div>
+            </dl>
+            <p class="footnote"><span aria-hidden="true">*</span> AI Coach in version 1.1.0, tested internally on 122 English and Chinese cases with the real on-device model (December 2026).</p>
+            <div class="work-links">
+              <a class="work-link" href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">View on the App Store&nbsp;<span aria-hidden="true">&nearr;&#xFE0E;</span></a>
+              <a class="work-link" href="notes/coach-eval-on-device.html">How I test the coach <span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+          <img class="work-image" src="dsa75/dsa75-preview-portrait-today-2026-12-14.jpg" alt="DSA 75 Today screen with the day's tasks, a 25-day calendar, and the AI Coach button" width="443" height="960" loading="lazy">
         </article>
       </div>
     </div>
@@ -354,7 +387,7 @@
       <div class="section-heading">
         <div>
           <p class="section-kicker">03 / Featured notes</p>
-          <h2 id="notes-title">Notes from building with AI.</h2>
+          <h2 id="notes-title">Engineering notes</h2>
         </div>
         <a class="all-notes-link" href="notes/">All notes <span aria-hidden="true">&rarr;</span></a>
       </div>
@@ -378,40 +411,32 @@
       </ol>
     </div>
   </section>
-  <section class="section-wrap" id="experience" aria-labelledby="experience-title">
-    <div class="experience-grid">
-      <div>
-        <p class="section-kicker">04 / Experience</p>
-        <h2 id="experience-title">AI, software &amp; cloud security.</h2>
-      </div>
-      <p class="experience-summary">My experience spans applied AI, on-device LLM applications, real-time detection, embedding-based systems, cloud security, and high-performance production software. I focus on building practical systems that are reliable and useful in real-world settings.</p>
-    </div>
-  </section>
-  <section class="credentials" aria-label="Education and skills">
+  <section class="credentials" id="about" aria-labelledby="about-title">
     <div class="credentials-inner">
-      <div class="education">
-        <p class="section-kicker">05 / Education</p>
-        <h2>University of Southern California</h2>
-        <p><strong>M.S. in Computer Science</strong></p>
+      <div class="about-copy">
+        <p class="section-kicker">04 / About</p>
+        <h2 id="about-title">About me</h2>
+        <p>I'm an AI engineer with a background in software engineering and cloud security. At AWS, I worked on real-time threat detection for Amazon GuardDuty.</p>
+        <p>I also work on computer vision and generative AI. In my own projects, I study when a browser agent should ask for approval and how to tell whether a model gives useful hints to a learner.</p>
+        <p class="degree"><strong>University of Southern California</strong>M.S. in Computer Science</p>
       </div>
       <div class="skills">
-        <p class="section-kicker">06 / Focus areas</p>
-        <h2>Tools for useful AI.</h2>
-        <ul class="skill-list">
-          <li>Machine Learning</li>
-          <li>Python</li>
-          <li>Generative AI</li>
-          <li>Computer Vision</li>
-          <li>RAG</li>
-          <li>On-Device LLMs</li>
-          <li>LLM Evaluation</li>
-          <li>AI Agents</li>
-          <li>Production Systems</li>
-          <li>Real-Time Systems</li>
-          <li>Embedding Systems</li>
-          <li>High-Performance Systems</li>
-          <li>Cloud Security</li>
-        </ul>
+        <p class="section-kicker">05 / Focus areas</p>
+        <h2>Engineering practice</h2>
+        <dl class="skill-list">
+          <div>
+            <dt>Global-scale production systems</dt>
+            <dd>Cloud security, real-time threat detection, and high-performance software</dd>
+          </div>
+          <div>
+            <dt>Applied machine learning</dt>
+            <dd>Computer vision, predictive modeling, embeddings, and Python</dd>
+          </div>
+          <div>
+            <dt>Generative AI</dt>
+            <dd>AI agents, retrieval-augmented generation (RAG), LLM evaluation, and on-device inference</dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
