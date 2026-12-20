@@ -166,7 +166,7 @@
  "headline": "Local or cloud? What my road-trip test cost, and what happens to your data",
  "description": "Local LLMs vs the Gemini API: cents per plan vs buying hardware, how far behind open models are, and what free and paid API terms allow with your data.",
  "datePublished": "2026-12-17",
- "dateModified": "2026-12-17",
+ "dateModified": "2026-12-19",
  "author": {
   "@type": "Person",
   "@id": "https://toney.pro/#person",
@@ -219,7 +219,7 @@
 <main class="post">
   <article class="post-body">
     <div class="post-intro">
-<p>In my <a href="web-search-itinerary-test.html">last test</a>, 12 setups wrote the same Southwest road trip. Two of the cloud models, Gemini 4 Carbon and Gemini 4 Hydrogen, wrote a plan you could actually drive in all 10 of their runs. The eight local models on my M1 Max managed it 8 times in 40, even with web search. The two paid cloud models cost me $2.58 for everything.</p>
+<p>In my <a href="web-search-itinerary-test.html">last test</a>, 13 setups wrote the same Southwest road trip. Two of the cloud models, Gemini 4 Carbon and Gemini 4 Hydrogen, wrote a plan you could actually drive in all 10 of their runs. The nine local models on my M1 Max managed it 11 times in 45, even with web search. The two paid cloud models cost me $2.58 for everything.</p>
 <p>That raises the questions people keep asking me. Is the cloud expensive? How far behind are open models? And what happens to what I send? This note is my attempt at an answer, using my own numbers where I have them.</p>
     </div>
 
@@ -277,10 +277,10 @@
 <p>Four days later, Artificial Analysis released <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener noreferrer">version 5 of the index</a>. It raised the share of the score based on private test sets or held-out answers from about 45% (<a href="https://www.techtimes.com/articles/329670/20261029/agentic-ai-benchmarks-widen-proprietary-model-edge-12-points-artificial-analysis-v5-overhaul.htm" target="_blank" rel="noopener noreferrer">TechTimes, October 29, 2026</a>) to 60%, and it added more multi-step agent tasks. On the new version, the top proprietary model still scored 58, and Kimi K3.1 Pro scored 46. The gap went from 3 points to 12. Same models, different test, four times the gap.</p>
 <p>On October 23 and October 27, Kimi K3.1 Pro’s weights were not public yet. They came out in early November. Among models whose weights could already be downloaded, the best scored 32 on version 5, which is 26 points behind the leader (<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>).</p>
 <p>There’s a second gap that matters more to me. “Open” doesn’t mean “runs on my Mac”. Kimi K3.1 Pro has 2.8 trillion parameters, and its released weights take about <a href="https://braindetox.kr/en/posts/kimi_k3_1_pro_weights_released.html" target="_blank" rel="noopener noreferrer">1.56 TB</a>. Every local model in my test fit in my Mac’s 64 GB. So the open models I can run at home are much smaller than the open models near the top of those rankings.</p>
-<p>My own test is one task, not an index. On it, the best local result with web search was 3 drivable plans out of 5. Carbon and Hydrogen were drivable in all 10 of their runs. But no model, cloud or local, got the drive times right in most runs. Only 1 of the 30 Gemini 4 runs had every day within 30 minutes. Being far better at the plan didn’t make the cloud models precise.</p>
+<p>My own test is one task, not an index. On it, the best local result with web search was 3 drivable plans out of 5. Muse Glimmer 1, Muse Glimmer 1.5 and Flint each reached that mark. Carbon and Hydrogen were drivable in all 10 of their runs. But no model, cloud or local, got the drive times right in most runs. Only 1 of the 30 Gemini 4 runs had every day within 30 minutes. Being far better at the plan didn’t make the cloud models precise.</p>
 <figure class="chart">
-<img src="road-trip-v1.1/levels_offline_zh.png" alt="Without web search: how many runs of each setup passed each of the three levels" width="1858" height="1096" loading="lazy">
-<figcaption>Without web search. Each column also needs the ones to its left. Carbon and Hydrogen were drivable in every run; the local models in 1 of 79.</figcaption>
+<img src="road-trip-v1.1/levels_offline_zh.png" alt="Without web search: how many runs of each setup passed each of the three levels" width="1872" height="1161" loading="lazy">
+<figcaption>Without web search. Each column also needs the ones to its left. Carbon and Hydrogen produced drivable plans in every run. The local models did so in 1 of 89.</figcaption>
 </figure>
 <p>These indexes lean on coding, science and long agent tasks. A road-trip plan needs far less reasoning than debugging code or designing a complex system, so I don’t try to name an overall best model. For a plan like this one, my test points to Gemini 4 Hydrogen or Carbon. Both were drivable in all 10 runs, with or without search. Without search, a plan cost about 2 cents at paid prices, and search didn’t make their times better. I’d still check the drive times on a map: Hydrogen got every time within 30 minutes in only 1 of its 10 runs, and Carbon in none.</p>
 </section>
@@ -307,7 +307,7 @@
 <li><strong>Facts get checked, whichever model wrote them.</strong> Web search fixed most drive times. It didn’t make most plans drivable, and with web search no model got every time right in most runs.</li>
 </ul>
 <figure class="chart">
-<img src="road-trip-v1.1/time.png" alt="Seconds for one offline plan, one dot per run, for each of the 12 setups" width="1323" height="1113" loading="lazy">
+<img src="road-trip-v1.1/time.png" alt="Seconds for one offline plan, one dot per run, for each of the 13 setups" width="1323" height="1179" loading="lazy">
 <figcaption>How long one offline plan took, one dot per run. The cloud models were mostly faster, but free-tier Hydrogen once took over 200 seconds.</figcaption>
 </figure>
 </section>
