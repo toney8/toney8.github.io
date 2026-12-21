@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Privacy policy for DSA 75, an iOS app for learning data structures and algorithms with an on-device AI Coach.">
-<link rel="canonical" href="https://toney.pro/dsa75/privacy.html">
 <title>Privacy Policy — DSA 75</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.65; color: #1c1c1e; max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
@@ -19,12 +17,12 @@
 <body>
 
 <h1>Privacy Policy — DSA 75</h1>
-<p class="meta">Developer: Tao Yang (Toney) · Effective Date: November 9, 2026 · Last Updated: November 30, 2026 · App Version: 1.1.0+</p>
+<p class="meta">Developer: Tao Yang (Toney) · Effective Date: November 9, 2026 · Last Updated: December 19, 2026 · App Version: 1.1.0+</p>
 
 <p>This Privacy Policy (this “Policy”) describes the data practices of DSA 75 (the “App”), developed by Tao Yang, operating as Toney (the “Developer”). By downloading, installing, or using the App, you acknowledge the practices described herein. This Policy forms part of the App's <a href="terms.html">Terms of Use</a>, which are published at https://toney.pro/dsa75/terms.html and linked from Settings in the App.</p>
 
 <div class="box">
-<p><strong>Summary:</strong> The App collects no personal data. There is no account system, no analytics, no advertising, and no tracking. Your learning progress is stored in your private iCloud and syncs across your devices; the Developer operates no server and cannot read it. The AI Coach runs entirely on your device, and its chat history stays on your device. Payments are processed entirely by Apple through the App Store.</p>
+<p><strong>Summary:</strong> The App collects no personal data. There is no account system, no analytics, no advertising, and no tracking. Your learning progress is stored in your private iCloud and syncs across your devices; the Developer operates no server and cannot read it. The AI Coach runs on your device; when you are online, it may use Apple&rsquo;s Private Cloud Compute to write its replies, which you can turn off in Settings &gt; AI Coach. Its chat history stays on your device. Payments are processed entirely by Apple through the App Store.</p>
 </div>
 
 <h2>1. Information We Do Not Collect</h2>
@@ -34,7 +32,7 @@
   <li>Usage analytics, diagnostics, or crash reports. The App contains no analytics or crash-reporting software development kit.</li>
   <li>Location data, advertising identifiers, or any data used to track you across applications or websites.</li>
   <li>Any code you write in the practice IDE is executed locally on your device. Your code is saved as part of your learning progress and syncs to your private iCloud (see Section 2); it is never sent to the Developer or to any third-party server.</li>
-  <li>Your questions to the AI Coach, its replies, or the learning data it uses to answer. These are processed on your device and are never sent to the Developer or to any third-party server (see Section 3).</li>
+  <li>Your questions to the AI Coach, its replies, or the learning data it uses to answer. These are never sent to the Developer or to any third-party server. They are processed on your device or, if you allow it, by Apple&rsquo;s Private Cloud Compute (see Section 3).</li>
 </ul>
 <p>The foregoing is consistent with the App's privacy manifest (<code>PrivacyInfo.xcprivacy</code>): tracking is disabled, and the list of collected data types is empty.</p>
 
@@ -44,10 +42,10 @@
 <p>Your AI Coach chat history is kept in a file in the App's storage on your device, protected by iOS data protection. It is not stored in iCloud, does not sync to your other devices, and the Developer cannot read it. A conversation with no new message for thirty (30) days is deleted automatically, and each conversation keeps only its most recent one hundred (100) messages. You may clear a single conversation from the AI Coach panel, or all conversations in Settings &gt; AI Coach. The chat history is deleted when you delete the App.</p>
 
 <h2>3. AI Coach</h2>
-<p>The AI Coach uses the on-device language model provided by Apple Intelligence (Apple's Foundation Models framework). To answer you, the App gives the model your question, the earlier messages in the same conversation, and the study information relevant to the screen you are on: for example, the current problem and quiz step, the code in the IDE and the result of its last run, your learning progress, and your reminder setting. All of this is processed on your device. The App does not send it to the Developer, to Apple, or to any other party, and the AI Coach does not use your data to train any model. The AI Coach is available only on devices that support Apple Intelligence and have it turned on. The AI Coach may suggest a reminder time, but your reminder setting changes only if you tap Apply.</p>
+<p>The AI Coach uses the on-device language model provided by Apple Intelligence (Apple's Foundation Models framework). To answer you, the App gives the model your question, the earlier messages in the same conversation, and the study information relevant to the screen you are on: for example, the current problem and quiz step, the code in the IDE and the result of its last run, your learning progress, and your reminder setting. Short steps before each reply, such as working out what your question asks, always run on your device. The reply itself is written on your device, or, when you are online and the setting &ldquo;Use Apple&rsquo;s Cloud Model&rdquo; in Settings &gt; AI Coach is on (it is on by default), by Apple&rsquo;s server-based model on Private Cloud Compute. In that case the App sends that information to Apple&rsquo;s Private Cloud Compute to write the reply. Private Cloud Compute is operated by Apple and is subject to Apple&rsquo;s privacy commitments for Apple Intelligence; the Developer cannot access what is sent to it. When you are offline, when Apple&rsquo;s daily usage limit for Private Cloud Compute is reached, or when the setting is off, the reply is written on your device. The App does not send this information to the Developer or to any other party, and the AI Coach does not use your data to train any model. The AI Coach is available only on devices that support Apple Intelligence and have it turned on. The AI Coach may suggest a reminder time, but your reminder setting changes only if you tap Apply.</p>
 
 <h2>4. Offline Operation</h2>
-<p>The App is designed to operate fully offline after installation. The Python runtime (Pyodide) is bundled within the App; accordingly, the practice IDE executes your code on your device without any network connection. The AI Coach also runs on your device and does not require a network connection once Apple Intelligence is set up on your device.</p>
+<p>The App is designed to operate fully offline after installation. The Python runtime (Pyodide) is bundled within the App; accordingly, the practice IDE executes your code on your device without any network connection. The AI Coach also works without a network connection once Apple Intelligence is set up on your device: offline, it writes its replies with the on-device model.</p>
 
 <h2>5. Subscriptions and Payments</h2>
 <p>Full access to the App is sold as an auto-renewable subscription (<strong>$9.99 per month</strong> in the United States, with a <strong>3-day (72-hour) free period</strong> automatically provided on download), purchased through the App Store using StoreKit. Payment is processed entirely by Apple: your payment details are provided to Apple, and the Developer does not receive them. You may manage or cancel your subscription at any time in iOS Settings &gt; [your name] &gt; Subscriptions, and you may restore a purchase from within the App. Full subscription terms are available in the Subscription information in the App and in Section 2 of the <a href="terms.html">Terms of Use</a>.</p>
