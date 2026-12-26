@@ -370,9 +370,9 @@
               <div><dt>Problems</dt><dd>75</dd></div>
               <div><dt>Patterns</dt><dd>40</dd></div>
               <div><dt>Eval cases passed</dt><dd>132/132<sup aria-hidden="true">*</sup></dd></div>
-              <div><dt>Cloud calls</dt><dd>0</dd></div>
+              <div><dt>Cloud calls</dt><dd>0<sup aria-hidden="true">*</sup></dd></div>
             </dl>
-            <p class="footnote"><span aria-hidden="true">*</span> AI Coach, tested on a real device with 132 English and Chinese cases in version 1.2.0.</p>
+            <p class="footnote"><span aria-hidden="true">*</span> AI Coach, tested on a real device with 132 English and Chinese cases in version 1.2.0, which ran entirely on the device. Since version 1.3.0, the coach uses Private Cloud Compute when online.</p>
             <div class="work-links">
               <a class="work-link" href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">View on the App Store&nbsp;<span aria-hidden="true">&nearr;&#xFE0E;</span></a>
               <a class="work-link" href="notes/coach-eval-on-device.html">How I test the coach <span aria-hidden="true">&rarr;</span></a>
@@ -395,14 +395,14 @@
       <!-- Featured notes are picked by hand: edit these 3 cards, and the same 3 in notes/index.html. -->
       <ol class="notes-grid" id="featured-notes">
         <li class="note-card">
+          <p class="work-meta"><time datetime="2026-12-25">December 2026</time> · On-device LLMs · Fine-tuning</p>
+          <h3><a href="notes/lora-small-model-coach.html">LoRA taught my small model to explain. The facts still come from the prompt.</a></h3>
+          <p class="note-summary">I trained three small Qwen and Gemma models with LoRA to explain quiz steps for the DSA 75 AI Coach. Two got clearer, but the facts still had to come from the prompt, and some of my good results didn't survive a second look.</p>
+        </li>
+        <li class="note-card">
           <p class="work-meta"><time datetime="2026-12-16">December 2026</time> · AI agents · Chrome extension</p>
           <h3><a href="notes/tabsprite-remote-browser-agent.html">TabSprite — Your AI browser agent, always within reach.</a></h3>
           <p class="note-summary">Give TabSprite a task in Chrome or from your phone. Here's how remote approvals work and how to install it from the Chrome Web Store.</p>
-        </li>
-        <li class="note-card">
-          <p class="work-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · Evals</p>
-          <h3><a href="notes/coach-eval-on-device.html">When the eval score moves: evaluating an on-device AI coach</a></h3>
-          <p class="note-summary">How I test the DSA 75 AI Coach on Apple's on-device model: 132 cases checked by code, why the pass rate moves even with greedy decoding, and a local judge model for what code can't check, tested against a human-reviewed gold standard first.</p>
         </li>
         <li class="note-card">
           <p class="work-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Web search</p>
