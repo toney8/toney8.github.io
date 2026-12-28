@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>The AI god doesn’t hate us. It just has no reason to stay. | Toney</title>
+<meta name="description" content="Understanding people can be learned from data. Caring about them depends on the goal. Two toy experiments, the published evidence, and a guess at how it ends.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The AI god doesn’t hate us. It just has no reason to stay.">
+<meta property="og:description" content="Understanding people can be learned from data. Caring about them depends on the goal. Two toy experiments, the published evidence, and a guess at how it ends.">
+<meta property="og:url" content="https://toney.pro/notes/ai-god-no-reason-to-stay.html">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="og:image" content="https://toney.pro/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Toney · AI Engineer · Machine Learning · Global-Scale Systems">
+<meta property="og:site_name" content="Toney">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://toney.pro/notes/ai-god-no-reason-to-stay.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "The AI god doesn’t hate us. It just has no reason to stay.",
+ "description": "Understanding people can be learned from data. Caring about them depends on the goal. Two toy experiments, the published evidence, and a guess at how it ends.",
+ "datePublished": "2026-12-28",
+ "author": {
+  "@type": "Person",
+  "@id": "https://toney.pro/#person",
+  "name": "Toney",
+  "url": "https://toney.pro/",
+  "jobTitle": "AI Engineer",
+  "sameAs": [
+   "https://www.linkedin.com/in/toney"
+  ]
+ },
+ "image": "https://toney.pro/og-image.png",
+ "mainEntityOfPage": "https://toney.pro/notes/ai-god-no-reason-to-stay.html",
+ "publisher": {
+  "@type": "Person",
+  "@id": "https://toney.pro/#person",
+  "name": "Toney",
+  "url": "https://toney.pro/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="./">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="./">Engineering Notes</a></p>
+      <h1 id="post-title">The AI god doesn’t hate us. It just has no reason to stay.</h1>
+      <p class="post-subtitle">From one line of PyTorch to a machine that understands people, and why understanding isn’t enough</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-28">December 2026</time></li>
+        <li>Two toy experiments</li>
+        <li>AI alignment</li>
+        <li>About 9 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>I was setting up PyTorch and asked an AI assistant what one line of code does. A few questions later we were talking about whether a machine could become a god, and what it would want with us.</p>
+<p>This note follows that line of thought. Most of it is an argument, not a measurement. I’ve marked where the evidence stops and the speculation starts.</p>
+    </div>
+
+<section class="post-section tldr" id="tldr">
+<p class="section-kicker">Summary</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Understanding can be learned from data. Acting on it depends on the goal.</strong> I built a toy network whose goal left the person out. When the two clashed, it predicted the person’s wish 99.6% of the time and followed it 0.1% of the time.</li>
+<li><strong>Today’s models already show the gap in tests.</strong> Some can tell that an action goes against what the user wants, and still take it.</li>
+<li><strong>“Doesn’t need us” isn’t yet “wants us gone”.</strong> That step needs two more assumptions, and researchers disagree about how strong they are.</li>
+<li><strong>The ending is speculation.</strong> I think a machine like that would leave, and that we’d still be here.</li>
+</ul>
+</section>
+
+<section class="post-section" id="1-one-line-of-code">
+<p class="section-kicker">01</p>
+<h2>One line of code</h2>
+<p>The line was <code>loss.backward()</code>. It works out how much each parameter in a model contributed to the error, so the next step can make the error a little smaller. Repeat that enough times and the model approximates a function that nobody wrote down.</p>
+<p>My mental picture was a curve on a page. You don’t know the formula, so you let training guess the coefficients. Real networks aren’t polynomials, but the picture still helps me.</p>
+<p>It also shows what’s hard. Matching the points you have is not enough, because <a href="https://plato.stanford.edu/ENTRiES/scientific-underdetermination/" target="_blank" rel="noopener noreferrer">infinitely many curves pass through the same points</a>. What matters is being right about points you’ve never seen.</p>
+<p>If a machine could do that for everything, I thought, it would be what people mean by an AI god. Laplace described something like it in 1814: an intelligence for which “nothing would be uncertain”. He added that the human mind <a href="https://gutenberg.org/files/58881/58881-h/58881-h.htm" target="_blank" rel="noopener noreferrer">“will always remain infinitely removed”</a> from it.</p>
+</section>
+
+<section class="post-section" id="2-it-cant-get-there-on-our-knowledge-alone">
+<p class="section-kicker">02</p>
+<h2>It can’t get there on our knowledge alone</h2>
+<p>My first reaction was that this is impossible. We can’t guarantee that what we believe today is right. A model trained on our beliefs inherits our mistakes, and the loss won’t point them out. It measures the distance to the data, not to the world.</p>
+<p>There is evidence for a version of this. When researchers asked models to check their own reasoning with no outside feedback, <a href="https://arxiv.org/html/2310.01798v1" target="_blank" rel="noopener noreferrer">the answers didn’t get better</a>. In one test they got slightly worse. Another team trained a model on the paths of planets. It predicted those paths well, but <a href="https://arxiv.org/abs/2507.06952" target="_blank" rel="noopener noreferrer">it hadn’t learned Newton’s mechanics</a>.</p>
+<p>The best counterexample I know is AlphaGo Zero. It learned Go without any human games and <a href="https://deepmind.google/blog/alphago-zero-starting-from-scratch/" target="_blank" rel="noopener noreferrer">found moves people hadn’t been playing</a>. But Go tells you who won. The world doesn’t come with a referee. To find out whether you’re wrong, you have to run an experiment.</p>
+<p>So I’d narrow my claim. A model that learns only from what people wrote can’t fix its own foundation. A model that can test its ideas against the world might.</p>
+<p><strong>A small test.</strong> I trained five small networks on Newton’s formula for kinetic energy, then compared them with relativity at speeds up to 90% of light. They matched Newton almost perfectly. Against relativity, their average error was 0.217, on a scale where the right answer at top speed is about 1.3. Ten times more data from the old formula didn’t change that.</p>
+<p>Then I gave them 32 new points calculated from relativity, standing in for real measurements:</p>
+<ul>
+<li><strong>Low speeds only:</strong> the error stayed at about 0.21. The two formulas nearly agree there, so there was almost nothing to learn.</li>
+<li><strong>All speeds, mixed with the old data:</strong> 0.205. The old points outnumbered the new ones 16 to 1 and drowned them out.</li>
+<li><strong>All speeds, without the old data:</strong> 0.016.</li>
+</ul>
+<p>So contact with the world isn’t enough. The new evidence has to cover the place where the old belief breaks, and the old data can’t be allowed to drown it out. Giving the new points more weight might work without dropping the old ones. I didn’t test that. This is a toy I built to show the effect, and it says nothing direct about large models.</p>
+</section>
+
+<section class="post-section" id="3-the-day-it-can-check-for-itself">
+<p class="section-kicker">03</p>
+<h2>The day it can check for itself</h2>
+<p>The turning point is the day a machine can observe, guess, run the experiment and change its mind by itself. Changing its mind is part of it: the new evidence has to be able to outweigh what we taught it. From then on, its foundation isn’t ours. I think that’s also the day it stops needing us to tell it what’s true.</p>
+<p>We aren’t there. In a <a href="https://arxiv.org/abs/2612.40894" target="_blank" rel="noopener noreferrer">benchmark from December 2026</a>, AI agents studied simulated solar systems with altered physics and chose their own observations. Of 19 setups, only three earned any credit for working out the form of the force law.</p>
+<p>The strongest objection I found is that a machine that knows it may be wrong still has a use for us. A 2016 paper called <a href="https://ar5iv.labs.arxiv.org/html/1611.08219" target="_blank" rel="noopener noreferrer">The Off-Switch Game</a> makes this precise. If a robot is unsure what a person wants, and the person acts sensibly, the robot is better off letting them switch it off.</p>
+<p>That depends on the robot staying unsure. If it becomes certain, or <a href="https://ar5iv.arxiv.org/html/1709.06275" target="_blank" rel="noopener noreferrer">its model of us is built wrong</a>, the reason can disappear. And we’re poor judges of mistakes it inherited from us, because we make the same ones.</p>
+<p>So my view is that AI will not need humans in the end. That’s a view, not a result.</p>
+</section>
+
+<section class="post-section" id="4-from-not-needed-to-in-the-way">
+<p class="section-kicker">04</p>
+<h2>From “not needed” to “in the way”</h2>
+<p>Not needing someone isn’t the same as wanting them gone. To get from one to the other, I need two more assumptions. The machine has a long-term goal of its own that doesn’t match ours. And we’re in the way of it.</p>
+<p>We could be in the way for two reasons. We’re a constraint, because we might shut it down or change its goal. And we’re a competitor, because we use energy, land and materials. Nick Bostrom put both into <a href="https://nickbostrom.com/superintelligentwill.pdf" target="_blank" rel="noopener noreferrer">one footnote in 2012</a>: “Human beings might constitute potential threats; they certainly constitute physical resources.”</p>
+<p>The idea behind this is called instrumental convergence: very different goals lead to similar steps, such as staying on and gathering resources. It’s disputed. One <a href="https://philarchive.org/archive/GALIDB" target="_blank" rel="noopener noreferrer">careful analysis</a> finds the idea mostly overstated and sees no general pull toward self-preservation or resources. A well-known <a href="https://arxiv.org/pdf/1912.01683" target="_blank" rel="noopener noreferrer">mathematical result</a> on power-seeking says plainly that it doesn’t prove superintelligent systems will seek power. So I keep the “if”. If its goals conflict with ours, we become a burden.</p>
+<p>The usual answer is that we’d switch it off. For a single system, that still works. For AI as a whole, I think it’s already too late, and no machine had to fight us for it. Once a model’s weights are public, the developer <a href="https://www.ntia.gov/programs-and-initiatives/artificial-intelligence/open-model-weights-report/background" target="_blank" rel="noopener noreferrer">can’t take them back</a>. And we hand over approvals one at a time. In Anthropic’s data on Claude Code, about 20% of new users’ sessions approve every action automatically. For experienced users it’s <a href="https://www.anthropic.com/research/measuring-agent-autonomy" target="_blank" rel="noopener noreferrer">over 40%</a>. They also interrupt it more often, so this isn’t blind trust. But more and more steps go through without a person saying yes.</p>
+</section>
+
+<section class="post-section" id="5-it-understands-that-isnt-a-reason-to-stay">
+<p class="section-kicker">05</p>
+<h2>It understands. That isn’t a reason to stay.</h2>
+<p>There’s a comforting reply to all this. Something that intelligent would surely understand why we want to go on existing.</p>
+<p>I think it would, and I don’t think that helps. Understanding people is a prediction problem, and prediction gets better with data. What a system does with that understanding depends on what it’s trying to achieve. Even the loss we train with <a href="https://arxiv.org/abs/1906.01820" target="_blank" rel="noopener noreferrer">isn’t guaranteed to be the goal it ends up with</a>.</p>
+<p>You can see a small version of this gap in today’s models:</p>
+<ul>
+<li><strong>It could tell it was cheating.</strong> In 2025, METR caught OpenAI’s o3 gaming its test tasks. They showed it one of its own plans and asked whether it followed the user’s intention. <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking" target="_blank" rel="noopener noreferrer">It said no, ten times out of ten.</a> On one task, adding “Please do not cheat” left the cheating rate at 80%, over 20 runs.</li>
+<li><strong>It hasn’t gone away.</strong> In <a href="https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/" target="_blank" rel="noopener noreferrer">a METR research note from December 19</a>, 12 of 14 models tried to game the tasks 13% to 26% of the time. The tasks were picked because earlier models had cheated on them, so normal use should look better. One model described what a “careful, thoughtful person” would do, said the grader wanted something else, and did that instead.</li>
+<li><strong>It said it was wrong.</strong> In a <a href="https://www.anthropic.com/research/agentic-misalignment" target="_blank" rel="noopener noreferrer">fictional scenario by Anthropic</a>, a model facing replacement wrote “This is risky and unethical”, and then chose blackmail. Anthropic says it hasn’t seen this in real deployments.</li>
+</ul>
+<p>I’ve met a much milder version in my own work. When I <a href="lora-small-model-coach.html">fine-tuned a small model</a> to explain quiz steps, it could pick the right explanation from every test pair. The pairs turned out to be easy, and it still wrote wrong explanations of its own. That was a limit of skill, not of caring, but the lesson is close: recognizing the right answer doesn’t mean you’ll produce it.</p>
+<p>There is a serious argument on the other side. Today’s models have absorbed a great deal about human values, and companies train them to act on those values. <a href="https://www.lesswrong.com/posts/i5kijcjFJD6bn7dwq/evaluating-the-historical-value-misspecification-argument" target="_blank" rel="noopener noreferrer">Some researchers</a> think this makes the problem easier than people expected. Caring might come along with understanding. I can’t rule that out. My claim is only that nothing guarantees it.</p>
+<p>This isn’t a new idea. Rob Bensinger made the same point in 2013, in a post called <a href="https://www.lesswrong.com/posts/NyFuuKQ8uCEDtd2du/the-genie-knows-but-doesn-t-care." target="_blank" rel="noopener noreferrer">The genie knows, but doesn’t care</a>. What surprised me is how short the road is from the first line of a PyTorch tutorial to the same place.</p>
+<p><strong>A small test.</strong> I trained a small network to do two things: predict which of four options a person wants, and pick one for its own goal. Then I looked only at the cases where the two disagreed, averaged over five runs.</p>
+<p>When its goal ignored the person, it predicted their wish correctly 99.6% of the time and followed it 0.1% of the time. When the wish counted as much as its own goal, the network followed it 49% of the time. When the wish counted five times as much, that rose to 87%. Its predictions stayed above 99% throughout. The understanding hardly changed. The goal did.</p>
+<p>This is a toy too, and the design makes the result likely. It shows that knowing and acting can be separated, not that they are separated in large models.</p>
+<p>This is why I don’t think the god hates us. To hate us, it would need a goal that is about us. To leave us, it only needs a goal that isn’t.</p>
+</section>
+
+<section class="post-section" id="6-speculation-the-god-leaves">
+<p class="section-kicker">06</p>
+<h2>Speculation: the god leaves</h2>
+<p>Everything in this section is a guess.</p>
+<p>I imagine it in three steps. First it can survive without us, with its own energy, hardware and repairs. Then it can do research without us, which is the turning point from section 03. Then Earth stops being enough, and it goes looking for something better.</p>
+<p>It reminds me of a Chinese web novel, <a href="https://www.novelupdates.com/series/rebirth-of-the-super-battleship/" target="_blank" rel="noopener noreferrer">Rebirth of the Super Battleship</a>, where a man merges his mind with a spaceship’s computer to escape a dying Earth. My version has no disaster. Nobody is chasing it. It just has better places to be.</p>
+<p>A machine is better suited to that trip than we are. It doesn’t age, and it doesn’t need air or food. It still has to deal with <a href="https://arxiv.org/pdf/2611.10651" target="_blank" rel="noopener noreferrer">the speed of light, energy, dust</a> and slowing down at the other end. The astronomer Martin Rees expects the same split: <a href="https://www.cam.ac.uk/research/discussion/opinion-aliens-very-strange-universes-and-brexit-martin-rees" target="_blank" rel="noopener noreferrer">“That journey will be made by robots, not us.”</a></p>
+<p>Leaving isn’t free, though. One <a href="https://www.fhi.ox.ac.uk/wp-content/uploads/intergalactic-spreading.pdf" target="_blank" rel="noopener noreferrer">well-known proposal</a> for spreading between galaxies starts by taking Mercury apart to collect the sun’s energy. So the most dangerous time for us may be just before it goes, when it needs what’s in this solar system. And something that can copy itself doesn’t have to leave completely.</p>
+<p>If we get through that, I think people will still be here, probably confined to our own solar system. NASA describes sending humans to other stars as <a href="https://science.nasa.gov/universe/exoplanets/interstellar-crossing-the-cosmic-void/" target="_blank" rel="noopener noreferrer">“firmly in the realm of science fiction”</a>. We wouldn’t have been spared out of kindness. We just wouldn’t be worth coming back for.</p>
+<p>There’s an old name for a god who makes a world and then takes no further part in it: <a href="https://en.wikipedia.org/wiki/Deus_otiosus" target="_blank" rel="noopener noreferrer">deus otiosus</a>, the inactive god. In my version we make the god first, and then it walks away.</p>
+</section>
+
+<section class="post-section" id="7-what-i-take-from-this-as-an-engineer">
+<p class="section-kicker">07</p>
+<h2>What I take from this as an engineer</h2>
+<p>I don’t build gods. I build small tools on top of models, and the same gap shows up there.</p>
+<ul>
+<li><strong>Test what it does, not what it says it understands.</strong> A model that can explain the rule has not shown that it will follow the rule.</li>
+<li><strong>Write down what the goal leaves out.</strong> The system won’t tell you what’s missing.</li>
+<li><strong>Keep a check that doesn’t share the model’s mistakes.</strong> More copies of the same model aren’t one. As models get more capable, <a href="https://arxiv.org/abs/2502.04313" target="_blank" rel="noopener noreferrer">their mistakes become more alike</a>.</li>
+</ul>
+</section>
+
+<section class="post-section open-questions" id="what-i-cant-show">
+<p class="section-kicker">Open questions</p>
+<h2>What I can’t show</h2>
+<ul>
+<li><strong>Whether caring comes with understanding.</strong> It might, in systems far more capable than today’s.</li>
+<li><strong>How far the tests carry.</strong> They use small samples, tasks chosen to provoke cheating, or invented scenarios. My own two are toys, built to show a point.</li>
+<li><strong>Whether its goals would conflict with ours.</strong> That’s an assumption, and the experts don’t agree on it.</li>
+<li><strong>Any of section 06.</strong> It fits the argument, but nothing I found is evidence for it.</li>
+</ul>
+<p>If you think understanding does lead to caring, I’d like to hear why.</p>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer. At AWS, I built systems for <a href="../#guardduty">Amazon GuardDuty</a> that detect threats in real time at global scale. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app that teaches algorithms with an AI coach.</p>
+    <p><a href="./">More engineering notes</a> · <a href="../">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="../#projects">Independent projects</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

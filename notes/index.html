@@ -260,9 +260,9 @@
         <p class="note-summary">Give TabSprite a task in Chrome or from your phone. Here's how remote approvals work and how to install it from the Chrome Web Store.</p>
       </li>
       <li class="featured-card">
-        <p class="note-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Web search</p>
-        <h3><a href="web-search-itinerary-test.html">Web search fixed the drive times. It didn't fix the plans.</a></h3>
-        <p class="note-summary">194 runs of one road-trip prompt, every driving day scored in code. Web search brought 70% of local driving days within 30 minutes of the real time, but only 11 of 45 local plans were drivable.</p>
+        <p class="note-meta"><time datetime="2026-11">November 2026</time> · On-device LLMs · RAG</p>
+        <h3><a href="coach-rag-on-device.html">RAG in a 4K context window: how DSA 75's on-device AI Coach finds its facts</a></h3>
+        <p class="note-summary">Why counts and rankings are computed in Swift instead of retrieved, BM25 with a title gate over glossary, pattern and problem chunks, search terms the model picks and code checks, what never goes in the index, and the ideas the eval didn't support.</p>
       </li>
     </ol>
   </section>
@@ -273,10 +273,22 @@
   <!-- Page 1 holds 10 notes total: 3 featured above + up to 7 notes below. Move older notes to page-2.html (10 per page). -->
   <ol class="note-list" reversed>
     <li class="note-card">
+      <p class="note-meta"><time datetime="2026-12-28">December 2026</time> · AI alignment · Essay</p>
+      <h2><a href="ai-god-no-reason-to-stay.html">The AI god doesn't hate us. It just has no reason to stay.</a></h2>
+      <p class="note-summary">Understanding people can be learned from data, but acting on it depends on the goal. Two toy experiments, what today's models already do in tests, the best arguments against me, and a guess at how it ends.</p>
+      <a class="note-link" href="ai-god-no-reason-to-stay.html">Read the notes &rarr;</a>
+    </li>
+    <li class="note-card">
       <p class="note-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Cloud · Privacy</p>
       <h2><a href="local-or-cloud-llm.html">Local or cloud? What my road-trip test cost, and what happens to your data</a></h2>
       <p class="note-summary">What a road-trip plan cost on the Gemini API against buying hardware, how far behind open models are depending on the yardstick, and what the Gemini API terms say happens to what you send on the free and paid tiers.</p>
       <a class="note-link" href="local-or-cloud-llm.html">Read the notes &rarr;</a>
+    </li>
+    <li class="note-card">
+      <p class="note-meta"><time datetime="2026-12-17">December 2026</time> · Local LLMs · Web search</p>
+      <h2><a href="web-search-itinerary-test.html">Web search fixed the drive times. It didn't fix the plans.</a></h2>
+      <p class="note-summary">194 runs of one road-trip prompt, every driving day scored in code. Web search brought 70% of local driving days within 30 minutes of the real time, but only 11 of 45 local plans were drivable.</p>
+      <a class="note-link" href="web-search-itinerary-test.html">Read the notes &rarr;</a>
     </li>
     <li class="note-card">
       <p class="note-meta"><time datetime="2026-12-14">December 2026</time> · On-device LLMs · Apple</p>
@@ -301,18 +313,6 @@
       <h2><a href="local-models-itinerary-test.html">7 LLMs, one road trip, zero correct plans</a></h2>
       <p class="note-summary">One road-trip prompt, 25 runs and 44 drive legs checked on Google Maps. Splash and DFlash2 made local models on an M1 Max up to 2x faster, every local plan I checked still understated its long drives by hours, and cloud Gemini came much closer.</p>
       <a class="note-link" href="local-models-itinerary-test.html">Read the notes &rarr;</a>
-    </li>
-    <li class="note-card">
-      <p class="note-meta"><time datetime="2026-12-12">December 2026</time> · Local LLMs · Agents</p>
-      <h2><a href="9b-model-on-6gb-gpu.html">When VRAM overflows: a 9B agent model on a 6 GB laptop GPU</a></h2>
-      <p class="note-summary">Where VRAM overflow into shared memory makes a local 9B model fall off a speed cliff, why a short test prompt put that cliff 20,000 tokens too high, and how I find it now with a real agent request.</p>
-      <a class="note-link" href="9b-model-on-6gb-gpu.html">Read the notes &rarr;</a>
-    </li>
-    <li class="note-card">
-      <p class="note-meta"><time datetime="2026-12-11">December 2026</time> · Claude Code · Local LLMs</p>
-      <h2><a href="claude-code-local-compaction.html">Running Claude Code on a local model: what I measured about context compaction</a></h2>
-      <p class="note-summary">The 1M window Claude Code assumes for unknown models, what the auto-compact window really works out to, why compaction is the expensive part on local hardware, and a PreCompact hook that keeps it out of the middle of a build.</p>
-      <a class="note-link" href="claude-code-local-compaction.html">Read the notes &rarr;</a>
     </li>
   </ol>
   <nav class="pagination" aria-label="Notes pages">
