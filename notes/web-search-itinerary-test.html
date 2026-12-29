@@ -153,6 +153,12 @@
     html { scroll-behavior: auto; }
   }
 
+  /* Update callout */
+  .post-update { margin: 0 0 28px; padding: 16px 20px; background: #eef4e4; border: 1px solid #d3dccb; border-left: 4px solid var(--accent); border-radius: 10px; color: #3d4c47; font-size: 15.5px; line-height: 1.55; }
+  .post-update strong { color: var(--ink); }
+  .post-update a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-update a:hover { color: var(--ink); }
+
   /* Charts */
   figure.chart { margin: 6px 0 26px; padding: 16px; border: 1px solid #d3dccb; border-radius: 10px; background: #fff; }
   figure.chart img { display: block; width: 100%; height: auto; }
@@ -166,7 +172,7 @@
  "headline": "Web search fixed the drive times. It didn’t fix the plans.",
  "description": "In 194 runs across 9 local LLMs and 4 Gemini models, web search brought 70% of local drive times within 30 minutes, but only 11 of 45 local plans were drivable.",
  "datePublished": "2026-12-17",
- "dateModified": "2026-12-19",
+ "dateModified": "2026-12-29",
  "author": {
   "@type": "Person",
   "@id": "https://toney.pro/#person",
@@ -219,6 +225,7 @@
 </header>
 <main class="post">
   <article class="post-body">
+    <p class="post-update"><strong>Update, December 29, 2026:</strong> I ran one more local model, NemoChonk Nano 95B-A7B (IQ3_XXS), to see if it could replace Qwen4 as my daily model. Not yet. With web search it wrote a drivable plan in 3 of 5 runs, against 0 of 5 for both Qwen4 builds, and its median error was 12 minutes. The other two runs used up the 50-search limit and ended without a plan, while Qwen4 finished every run. It got no plan with every drive time right. Offline, 1 of 10 plans was drivable, with a median error of 25 minutes against 42 for Qwen4. It was also slower, at about 50 tokens per second against 72 for Qwen4 4-bit. The prompts, limits and scoring were the same, but it ran on a separate build of Splash and ten days or more after the other models, so its web results were newer. The numbers, tables and charts below don’t include it. The raw runs are in the <a href="https://github.com/toney8/local-llm-benchmark" target="_blank" rel="noopener noreferrer">repo</a>.</p>
     <div class="post-intro">
 <p>Web search fixed most of the drive times. It did not fix most of the plans.</p>
 <p>With web search, 70% of my local models’ driving days were within 30 minutes of the real drive, up from 40%. Only 11 of 45 local plans with search met the trip rules and kept every day to 5 hours of driving or less, up from 1 of 89 offline. If you use a local model for facts, turn search on, then check the long days yourself.</p>
