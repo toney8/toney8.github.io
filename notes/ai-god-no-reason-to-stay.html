@@ -93,6 +93,12 @@
   .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .post-section a:hover { color: var(--ink); }
 
+  /* Video version */
+  .post-video { margin: 32px 0 0; }
+  .post-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: var(--ink); }
+  .post-video figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .post-video a { color: var(--deep-green); font-weight: 600; text-underline-offset: 3px; }
+
   /* TL;DR and open questions as cards, like the homepage work items */
   .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
   .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
@@ -211,6 +217,11 @@
 <p>I was setting up PyTorch and asked an AI assistant what one line of code does. A few questions later we were talking about whether a machine could become a god, and what it would want with us.</p>
 <p>This note follows that line of thought. Most of it is an argument, not a measurement. I’ve marked where the evidence stops and the speculation starts.</p>
     </div>
+
+<figure class="post-video" id="video">
+<iframe src="https://www.youtube-nocookie.com/embed/_xwodWtDfTc" title="Video: If AI Becomes a God, Why Would It Stay?" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<figcaption>Prefer to watch? This is the video version, about 9 minutes. <a href="https://www.youtube.com/watch?v=_xwodWtDfTc" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></figcaption>
+</figure>
 
 <section class="post-section tldr" id="tldr">
 <p class="section-kicker">Summary</p>
