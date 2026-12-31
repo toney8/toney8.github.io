@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#162d28">
+<title>Picking a computer for local AI: VRAM on a PC, the chip on a Mac | Toney</title>
+<meta name="description" content="What I’d buy at each budget to run AI models at home, why memory decides more than the chip, and the speeds I measured on an RTX 2060 laptop, an M1 Max and an M5 Ultra.">
+<meta name="author" content="Toney">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Picking a computer for local AI: VRAM on a PC, the chip on a Mac">
+<meta property="og:description" content="What I’d buy at each budget to run AI models at home, why memory decides more than the chip, and the speeds I measured on an RTX 2060 laptop, an M1 Max and an M5 Ultra.">
+<meta property="og:url" content="https://toney.pro/notes/picking-a-computer-for-local-ai.html">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="og:image" content="https://toney.pro/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Toney · AI Engineer · Machine Learning · Global-Scale Systems">
+<meta property="og:site_name" content="Toney">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://toney.pro/notes/picking-a-computer-for-local-ai.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162d28;
+    --paper: #f3f5ef;
+    --white: #fcfcf8;
+    --lime: #c3ed69;
+    --blue: #c7e0ef;
+    --coral: #ff826b;
+    --muted: #64716c;
+    --rule: #dce1d8;
+    --green: #4a7734;
+    --deep-green: #28643a;
+    --accent: #8fbf45;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; font-family: "DM Sans", sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: 0; }
+
+  /* Header and footer: same as the homepage */
+  .opening { color: var(--white); background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+  .site-header { max-width: 1180px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--lime); color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--white); font-size: 14px; text-decoration: none; }
+  .nav-links a:hover, .footer-links a:hover { color: var(--lime); }
+  .eyebrow, .section-kicker { margin: 0 0 16px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .eyebrow { color: var(--lime); }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .section-kicker { color: var(--green); margin-bottom: 8px; }
+  .site-footer { background: var(--ink); color: var(--white); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-note { margin: 0; color: #c5d0ca; font-size: 13px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer-links a { color: var(--white); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Article hero */
+  .post-hero { max-width: 1180px; margin: 0 auto; padding: 40px 40px 56px; }
+  .post-hero-inner { max-width: 820px; }
+  .post-hero h1 { margin-bottom: 14px; font-size: 54px; line-height: 1.05; }
+  .post-subtitle { max-width: 720px; margin-bottom: 22px; color: var(--lime); font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .post-meta li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #d2dbd5; font-size: 13px; font-weight: 600; }
+
+  /* Article body */
+  .post { max-width: 1180px; margin: 0 auto; padding: 48px 40px 64px; }
+  .post-body { max-width: 760px; }
+  .post-intro p { color: var(--ink); font-size: 19px; line-height: 1.6; }
+  .post-section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .post-section h2 { margin-bottom: 18px; font-size: 32px; line-height: 1.15; }
+  .post-section h3 { margin: 30px 0 10px; font-size: 21px; line-height: 1.25; }
+  .post-section p, .post-section li { color: #3d4c47; font-size: 17px; }
+  .post-section p { margin-bottom: 16px; }
+  .post-section ul, .post-section ol { margin: 0 0 18px; padding-left: 22px; }
+  .post-section li { margin-bottom: 8px; padding-left: 2px; }
+  .post-section ul { list-style: none; padding-left: 0; }
+  .post-section ul > li { position: relative; padding-left: 20px; }
+  .post-section ul > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .post-section ol li::marker { color: var(--green); font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .post-section strong { color: var(--ink); font-weight: 700; }
+  .post-section a { color: var(--deep-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .post-section a:hover { color: var(--ink); }
+
+  /* TL;DR and open questions as cards, like the homepage work items */
+  .post-section.tldr, .post-section.open-questions { padding: 26px 28px 12px; background: var(--white); border: 1px solid #d3dccb; border-radius: 10px; }
+  .post-section.tldr { margin-top: 40px; border-left: 4px solid var(--lime); }
+  .post-section.open-questions { background: #eef4e4; border-left: 4px solid var(--accent); }
+  .post-section.tldr h2, .post-section.open-questions h2 { font-size: 26px; }
+  .post-section.tldr + .post-section { border-top: 0; }
+
+  /* Inline code and code blocks */
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+  :not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: #e8ede2; color: var(--ink); overflow-wrap: anywhere; }
+  pre.code { position: relative; margin: 6px 0 22px; padding: 34px 20px 18px; overflow-x: auto; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; border-radius: 10px; box-shadow: 10px 12px 0 rgba(195,237,105,.18); color: #e6ece8; font-size: 15px; line-height: 1.6; }
+  pre.code code { font-size: 13.5px; }
+  pre.code::before { content: attr(data-lang); position: absolute; top: 10px; left: 20px; color: var(--lime); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  /* Tables */
+  .table-wrap { margin: 6px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d3dccb; border-radius: 10px; background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #e3eadc; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td { color: #3d4c47; font-variant-numeric: tabular-nums; }
+
+  /* Wide tables keep readable columns and scroll sideways on a phone */
+  .table-wide table { min-width: 600px; }
+  .table-xwide table { min-width: 860px; }
+
+  .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
+  .post-end p { margin: 0 0 12px; font-size: 16px; }
+  .post-end p:last-child { margin: 0; }
+  .post-end a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .site-header { padding: 18px 24px; }
+    .nav-links { gap: 16px; }
+    .post-hero { padding: 28px 24px 44px; }
+    .post-hero h1 { font-size: 40px; }
+    .post-subtitle { font-size: 20px; }
+    .post { padding: 36px 24px 52px; }
+    .post-intro p { font-size: 17px; }
+    .post-section h2 { font-size: 27px; }
+    .post-section p, .post-section li { font-size: 16px; }
+    .footer-inner { padding: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    .site-header { align-items: flex-start; padding: 16px 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    .post-hero { padding: 22px 20px 36px; }
+    .post-hero h1 { font-size: 34px; }
+    .post-subtitle { font-size: 18px; }
+    .post { padding: 28px 20px 44px; }
+    .post-section.tldr, .post-section.open-questions { padding: 22px 18px 8px; }
+    pre.code { padding: 32px 14px 14px; box-shadow: none; }
+    pre.code code { font-size: 12.5px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    .post-section h3 { font-size: 19px; }
+    .footer-inner { align-items: flex-start; flex-direction: column; padding: 28px 20px; }
+    .footer-links { gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Picking a computer for local AI: VRAM on a PC, the chip on a Mac",
+ "description": "What I’d buy at each budget to run AI models at home, why memory decides more than the chip, and the speeds I measured on an RTX 2060 laptop, an M1 Max and an M5 Ultra.",
+ "datePublished": "2026-12-31",
+ "author": {
+  "@type": "Person",
+  "@id": "https://toney.pro/#person",
+  "name": "Toney",
+  "url": "https://toney.pro/",
+  "jobTitle": "AI Engineer",
+  "sameAs": [
+   "https://www.linkedin.com/in/toney"
+  ]
+ },
+ "image": "https://toney.pro/og-image.png",
+ "mainEntityOfPage": "https://toney.pro/notes/picking-a-computer-for-local-ai.html",
+ "publisher": {
+  "@type": "Person",
+  "@id": "https://toney.pro/#person",
+  "name": "Toney",
+  "url": "https://toney.pro/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="opening" id="top">
+  <div class="site-header">
+    <a class="wordmark" href="../" aria-label="Toney home"><span class="mark">T</span><span>Toney</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="./">Notes</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="post-hero-inner">
+      <p class="eyebrow"><a href="./">Engineering Notes</a></p>
+      <h1 id="post-title">Picking a computer for local AI: VRAM on a PC, the chip on a Mac</h1>
+      <p class="post-subtitle">What I’d buy at each budget, and the speeds I measured on my own machines</p>
+      <ul class="post-meta" aria-label="Article details">
+        <li><time datetime="2026-12-31">December 2026</time></li>
+        <li>PC and Mac hardware</li>
+        <li>Local LLMs</li>
+        <li>About 12 min read</li>
+      </ul>
+    </div>
+  </section>
+</header>
+<main class="post">
+  <article class="post-body">
+    <div class="post-intro">
+<p>Friends keep asking me which computer to buy if they want to run AI models at home. The question usually arrives as “Mac mini or MacBook Air?” or “which graphics card?”, and both are the wrong first question.</p>
+<p>Here is the short answer:</p>
+    </div>
+
+<section class="post-section tldr" id="short-answer" aria-label="The short answer">
+<p class="section-kicker">Summary</p>
+<ul>
+<li><strong>On a PC, buy the most VRAM your budget allows, on an NVIDIA card.</strong> VRAM is the graphics card’s own memory. How much the card has decides what you can run. The chip on it only decides how fast.</li>
+<li><strong>On a Mac, pick the chip and its memory first, then the box.</strong> A Mac mini, MacBook Air, MacBook Pro and Mac Studio with the same chip and memory run a model at about the same speed. The box decides price, screen, battery and fan.</li>
+</ul>
+</section>
+
+<section class="post-section" id="1-do-you-need-this-at-all">
+<p class="section-kicker">01</p>
+<h2>Do you need this at all?</h2>
+<p>If you open ChatGPT a few times a day, keep using it. The commercial models give better answers, and there is nothing to buy.</p>
+<p>Running a model at home makes sense when your documents have to stay on your own computer, when you want an agent to work for hours without a bill for every request, or when you want to experiment and train models yourself. The last one is my reason.</p>
+</section>
+
+<section class="post-section" id="2-what-id-buy-at-each-budget">
+<p class="section-kicker">02</p>
+<h2>What I’d buy at each budget</h2>
+<p>A few words help with the table. A <strong>token</strong> is a piece of a word, and speed is measured in tokens per second. <strong>9B</strong> means the model has nine billion parameters, which is how model size is counted. <strong>4-bit</strong> means the model is compressed to about a quarter of its original size, which is how most people run one at home. A mixture-of-experts (<strong>MoE</strong>) model is large but uses only a small part of itself for each token, so it runs faster than its size suggests. A <strong>dense</strong> model uses all of itself every time.</p>
+<div class="table-wrap table-wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">What to buy</th>
+<th scope="col">Price</th>
+<th scope="col">Whole setup, about</th>
+<th scope="col">What it runs well</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac mini M6, 16 GB</td>
+<td>$899</td>
+<td>$900</td>
+<td>8B to 14B models for chat</td>
+</tr>
+<tr>
+<td>Mac mini M6, 32 GB</td>
+<td>$1,299</td>
+<td>$1,300</td>
+<td>30B-class MoE models, shorter conversations</td>
+</tr>
+<tr>
+<td>RTX 5060 Ti, 16 GB</td>
+<td>$829</td>
+<td>$2,200</td>
+<td>8B to 14B models, faster than the M6</td>
+</tr>
+<tr>
+<td>Mac mini M5 Pro, 48 GB</td>
+<td>$2,299</td>
+<td>$2,300</td>
+<td>30B-class models with long conversations, agent work</td>
+</tr>
+<tr>
+<td>RTX 5070 Ti, 16 GB</td>
+<td>$1,399</td>
+<td>$2,800</td>
+<td>14B to 20B models, much faster than a Mac mini</td>
+</tr>
+<tr>
+<td>Used RTX 3090, 24 GB</td>
+<td>$1,650 to $1,950</td>
+<td>$3,050 to $3,350</td>
+<td>30B-class MoE models at high speed</td>
+</tr>
+<tr>
+<td>RTX 5080, 16 GB</td>
+<td>$1,999</td>
+<td>$3,400</td>
+<td>Same models as any 16 GB card, faster</td>
+</tr>
+<tr>
+<td>128 GB AMD box</td>
+<td>$3,200 to $4,000</td>
+<td>$3,200 to $4,000</td>
+<td>Larger models, slowly</td>
+</tr>
+<tr>
+<td>Mac Studio M5 Max, 64 GB</td>
+<td>$3,499</td>
+<td>$3,500</td>
+<td>30B-class models, nearly twice as fast as the M5 Pro</td>
+</tr>
+<tr>
+<td>Mac Studio M5 Max, 128 GB</td>
+<td>$5,099</td>
+<td>$5,100</td>
+<td>70B dense models</td>
+</tr>
+<tr>
+<td>Mac Studio M5 Ultra, 96 GB</td>
+<td>$5,499</td>
+<td>$5,500</td>
+<td>The fastest Mac, and the one I bought</td>
+</tr>
+<tr>
+<td>RTX 5090, 32 GB</td>
+<td>$6,999</td>
+<td>$8,400</td>
+<td>The fastest of all, for models that fit in 32 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are US prices checked in the last week of December 2026, in a year when memory shortages pushed both Apple and graphics card prices up. For a graphics card, the whole setup adds about $1,400 for the rest of the PC. I took that from the parts and memory in <a href="https://www.tomshardware.com/best-picks/best-pc-builds-gaming" target="_blank" rel="noopener noreferrer">Tom’s Hardware’s $1,700 build</a>, without Windows or a screen. If you already own a desktop, you may only need the card. A Mac mini and a Mac Studio also come without a screen, keyboard or mouse.</p>
+<p>If I had to pick one for a friend who wants to try local AI without regret, it is the Mac mini M5 Pro with 48 GB. On the PC side, the right card is simply the biggest NVIDIA VRAM in the budget. In 2026 that mostly means 16 GB new, or 24 GB if you are comfortable buying a used card. The MacBook Air runs a 9B model well, but at the same price a Mac mini with 32 GB runs bigger models and has a fan.</p>
+<h3>What the price leaves out</h3>
+<ul>
+<li><strong>Power:</strong> Apple lists a maximum of 70 W for the M6 <a href="https://support.apple.com/103253" target="_blank" rel="noopener noreferrer">Mac mini</a>, 145 W for the M5 Pro one, and 385 W for the largest M5 Ultra <a href="https://support.apple.com/102027" target="_blank" rel="noopener noreferrer">Mac Studio</a>. That is the whole computer. An RTX 5090 is rated at 575 W for the card alone, and an RTX 3090 at 350 W.</li>
+<li><strong>Noise:</strong> I didn’t measure it. A MacBook Air has no fan. A card that draws hundreds of watts has to push that heat out with fans, so think about where the PC will stand.</li>
+<li><strong>Warranty:</strong> a new Mac has <a href="https://www.apple.com/legal/warranty/products/embedded-mac-warranty-us.html" target="_blank" rel="noopener noreferrer">one year from Apple</a>. Most used RTX 3090 cards are <a href="https://insiderllm.com/guides/used-rtx-3090-buying-guide/" target="_blank" rel="noopener noreferrer">past their original warranty</a>.</li>
+<li><strong>Used cards:</strong> many cards of that age <a href="https://www.tomshardware.com/pc-components/gpus/should-you-buy-a-used-graphics-card" target="_blank" rel="noopener noreferrer">were used for mining</a>, and a listing can’t prove otherwise. Buy where you can return it, and test it under load before that window closes.</li>
+</ul>
+</section>
+
+<section class="post-section" id="3-three-numbers-decide-almost-everything">
+<p class="section-kicker">03</p>
+<h2>Three numbers decide almost everything</h2>
+<ul>
+<li><strong>Fast memory size decides which models fit.</strong> On a PC that is the graphics card’s VRAM. On a Mac it is the unified memory, shared by the CPU and GPU. If the model doesn’t fit, it either won’t load or it runs many times slower.</li>
+<li><strong>Memory bandwidth decides how fast the answer appears.</strong> To write each token, the GPU reads the whole active part of the model from memory. Double the bandwidth and you roughly double the tokens per second.</li>
+<li><strong>GPU compute decides how long you wait before the answer starts.</strong> The model has to read your whole prompt first. For a chat question this takes a second. For an agent that sends 20,000 to 50,000 tokens of instructions and tool output, it can take minutes.</li>
+</ul>
+<p>A useful rule of thumb: a 4-bit model needs about 0.6 to 0.7 GB per billion parameters, plus room for the conversation and for the operating system.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Model (4-bit)</th>
+<th scope="col">Memory for the model</th>
+<th scope="col">Comfortable fast memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-8B</td>
+<td>5.6 GB</td>
+<td>8 to 12 GB</td>
+</tr>
+<tr>
+<td>Qwen3-14B</td>
+<td>9.2 GB</td>
+<td>16 GB</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>12.1 GB</td>
+<td>16 to 24 GB</td>
+</tr>
+<tr>
+<td>Qwen3-30B-A3B (MoE)</td>
+<td>17.3 GB</td>
+<td>24 to 32 GB</td>
+</tr>
+<tr>
+<td>A 70B dense model</td>
+<td>about 40 to 45 GB</td>
+<td>64 GB for the GPU, so a Mac with 96 or 128 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first four sizes come from <a href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener noreferrer">Apple’s MLX study</a>. The 70B line and the last column are my estimates. Long conversations need extra room, and how much depends on the model.</p>
+</section>
+
+<section class="post-section" id="4-on-a-pc-vram-decides">
+<p class="section-kicker">04</p>
+<h2>On a PC, VRAM decides</h2>
+<p>The model has to live in the graphics card’s VRAM to run fast. NVIDIA is the safe choice because local AI tools tend to support its software first. AMD cards do work, with more setup.</p>
+<p>Among cards with the same VRAM, the chip changes speed, not what fits. A 16 GB RTX 5080 writes answers twice as fast as a 16 GB RTX 5060 Ti, and both run exactly the same models.</p>
+<div class="table-wrap table-wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Card</th>
+<th scope="col">VRAM</th>
+<th scope="col">Bandwidth</th>
+<th scope="col">Launch price</th>
+<th scope="col">Lowest US price, Dec 21, 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTX 5070</td>
+<td>12 GB</td>
+<td>672 GB/s</td>
+<td>$549</td>
+<td>$919</td>
+</tr>
+<tr>
+<td>RTX 5060 Ti 16 GB</td>
+<td>16 GB</td>
+<td>448 GB/s</td>
+<td>$429</td>
+<td>$829</td>
+</tr>
+<tr>
+<td>RTX 5070 Ti</td>
+<td>16 GB</td>
+<td>896 GB/s</td>
+<td>$749</td>
+<td>$1,399</td>
+</tr>
+<tr>
+<td>RTX 5080</td>
+<td>16 GB</td>
+<td>960 GB/s</td>
+<td>$999</td>
+<td>$1,999</td>
+</tr>
+<tr>
+<td>RTX 3090 (used)</td>
+<td>24 GB</td>
+<td>936 GB/s</td>
+<td>$1,499</td>
+<td>about $1,650 to $1,950</td>
+</tr>
+<tr>
+<td>RTX 5090</td>
+<td>32 GB</td>
+<td>1,792 GB/s</td>
+<td>$1,999</td>
+<td>$6,999</td>
+</tr>
+</tbody>
+</table></div>
+<p>The used RTX 3090 is the odd one out: a card from 2020 that still offers more VRAM than anything new below the RTX 5090 in this table. Its price is a range because recent eBay sales had a median near $1,650 while typical asking prices were near $1,940.</p>
+<p>There is also a newer kind of PC that behaves more like a Mac: 128 GB of memory shared between CPU and GPU. AMD’s Ryzen AI Halo launched at $3,999, and smaller brands sell boxes with the same chip for about $3,200 to $4,000. NVIDIA’s DGX Spark went from $4,699 to $6,950 in October. They fit large models, but their bandwidth is 256 GB/s (<a href="https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html" target="_blank" rel="noopener noreferrer">AMD</a>) and 273 GB/s (<a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener noreferrer">NVIDIA</a>), so expect them to write answers no faster than an M5 Pro Mac.</p>
+<h3>Two exceptions I learned on my own laptop</h3>
+<p>My test laptop has a 6 GB RTX 2060 and 32 GB of ordinary memory (system RAM). By the VRAM rule it should only run small models, and for dense models that’s true: a 9B model is about the limit.</p>
+<p><strong>MoE models bend the rule.</strong> The parts used for every token can stay on the GPU while the rest, the experts, sit in system RAM. That is how a 35B MoE model runs on this 6 GB laptop. After tuning, it reads at 330 to 400 tokens per second and writes at about 15.</p>
+<p><strong>Letting the driver do it breaks it.</strong> When I kept too many experts on the GPU side, Windows quietly moved the overflow into system RAM by itself, and prompt reading dropped to less than a quarter of its speed. Move them on purpose. The full story is in <a href="35b-moe-on-6gb-gpu.html">my note on the 35B model</a>.</p>
+</section>
+
+<section class="post-section" id="5-on-a-mac-pick-the-chip-then-the-box">
+<p class="section-kicker">05</p>
+<h2>On a Mac, pick the chip, then the box</h2>
+<p>Apple sells the same chips in several boxes, so comparing “Mac mini vs MacBook Air” mixes two decisions. Here is the 2026 lineup, from Apple’s spec pages and its online store:</p>
+<div class="table-wrap table-xwide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Chip</th>
+<th scope="col">GPU cores</th>
+<th scope="col">Memory</th>
+<th scope="col">Bandwidth</th>
+<th scope="col">Macs with it</th>
+<th scope="col">Price with that memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A18 Pro</td>
+<td>5</td>
+<td>8 GB</td>
+<td>60 GB/s</td>
+<td>MacBook Neo</td>
+<td>$699</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>8 or 10</td>
+<td>16, 24, 32 GB</td>
+<td>153 GB/s</td>
+<td>MacBook Air</td>
+<td>$1,299 (16 GB)</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>12 (Mac mini)</td>
+<td>16, 24, 32 GB</td>
+<td>153 GB/s (16 GB), 170 GB/s (24 or 32 GB)</td>
+<td>Mac mini, 14-inch MacBook Pro, iMac</td>
+<td>Mac mini $899 (16 GB), $1,299 (32 GB)</td>
+</tr>
+<tr>
+<td>M5 Pro</td>
+<td>16 or 20</td>
+<td>24, 48, 64 GB</td>
+<td>307 GB/s</td>
+<td>Mac mini, MacBook Pro</td>
+<td>Mac mini $1,699 (24 GB), $2,299 (48 GB)</td>
+</tr>
+<tr>
+<td>M5 Max</td>
+<td>32</td>
+<td>36 GB</td>
+<td>460 GB/s</td>
+<td>MacBook Pro, Mac Studio</td>
+<td>Mac Studio $2,499</td>
+</tr>
+<tr>
+<td>M5 Max</td>
+<td>40</td>
+<td>48, 64, 128 GB</td>
+<td>614 GB/s</td>
+<td>MacBook Pro, Mac Studio</td>
+<td>Mac Studio $3,499 (64 GB), $5,099 (128 GB)</td>
+</tr>
+<tr>
+<td>M5 Ultra</td>
+<td>64 or 80</td>
+<td>96, 256, 512 GB</td>
+<td>1.2 TB/s</td>
+<td>Mac Studio</td>
+<td>$5,499 (96 GB)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prices are for the smallest storage option. The 48 GB Mac mini price is with the 16-core GPU; the 20-core version is $2,499.</p>
+<p>One catch: a Mac doesn’t hand all of its memory to the GPU. In <a href="https://developer.apple.com/videos/play/tech-talks/10580/" target="_blank" rel="noopener noreferrer">a 2021 developer talk</a>, Apple said the GPU can use 21 GB of a 32 GB Mac and 48 GB of a 64 GB Mac. Those figures are for the M1 Pro and M1 Max, and I haven’t found an official list for newer chips. Plan on two-thirds to three-quarters of the number on the box.</p>
+<p>How I read the table:</p>
+<ul>
+<li><strong>MacBook Neo:</strong> a nice laptop, but 8 GB leaves room only for small models. Skip it for local AI.</li>
+<li><strong>M5 and M6:</strong> good for 8B to 14B models, and with 32 GB, a 30B-class MoE model in shorter conversations.</li>
+<li><strong>M5 Pro with 48 or 64 GB:</strong> the sweet spot for most people. It has about twice the bandwidth of the base chips and room for 30B-class models with long conversations.</li>
+<li><strong>M5 Max:</strong> nearly twice as fast again. A 70B dense model takes 40 to 45 GB, which is too tight on 64 GB, so buy the 128 GB version for that.</li>
+<li><strong>M5 Ultra:</strong> the fastest Mac, and the only one with more than 128 GB. Few people need it.</li>
+</ul>
+<p>Once the chip and memory are chosen, the box is about everything else. A Mac mini is the cheapest way to get a given chip. A MacBook Pro is the portable option for M5 Pro and Max.</p>
+</section>
+
+<section class="post-section" id="6-reading-the-prompt-vs-writing-the-answer">
+<p class="section-kicker">06</p>
+<h2>Reading the prompt vs writing the answer</h2>
+<p>For years the Mac story was “lots of memory, slow prompts”. The M5 generation changed half of that. Every GPU core in it has a Neural Accelerator, a unit built for the kind of math that reading a prompt needs. In <a href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener noreferrer">Apple’s own test</a>, the M5 started answering 3.3 to 4.1 times sooner than the M4, while it wrote only 1.2 to 1.3 times faster, in line with its 28% higher bandwidth.</p>
+<p>This matters most for agents. An agent like Hermes sends 20,000 to 50,000 tokens before the model writes a word. The tools do remember the unchanged part of a prompt, so later turns are much faster than the first.</p>
+<h3>My own tests</h3>
+<div class="table-wrap table-xwide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Model (4-bit)</th>
+<th scope="col">Machine</th>
+<th scope="col">Prompt (tokens)</th>
+<th scope="col">Reading (tok/s)</th>
+<th scope="col">Writing (tok/s)</th>
+<th scope="col">Wait before the first word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>MacBook Air M5, 16 GB</td>
+<td>4,321</td>
+<td>491</td>
+<td>25</td>
+<td>about 9 s</td>
+</tr>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>M1 Max, 64 GB</td>
+<td>4,096</td>
+<td>518</td>
+<td>43</td>
+<td>7.9 s</td>
+</tr>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>M5 Ultra, 96 GB</td>
+<td>4,096</td>
+<td>6,141</td>
+<td>161</td>
+<td>0.7 s</td>
+</tr>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>RTX 2060 laptop, 6 GB</td>
+<td>47,300</td>
+<td>684</td>
+<td>21</td>
+<td>69 s</td>
+</tr>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>M1 Max, 64 GB</td>
+<td>32,768</td>
+<td>383</td>
+<td>41</td>
+<td>86 s</td>
+</tr>
+<tr>
+<td>Qwen 3.5 9B</td>
+<td>M5 Ultra, 96 GB</td>
+<td>32,768</td>
+<td>5,429</td>
+<td>139</td>
+<td>6 s</td>
+</tr>
+<tr>
+<td>Qwen4 35B MoE</td>
+<td>M1 Max, 64 GB</td>
+<td>4,096</td>
+<td>1,074</td>
+<td>95</td>
+<td>3.8 s</td>
+</tr>
+<tr>
+<td>Qwen4 35B MoE</td>
+<td>M5 Ultra, 96 GB</td>
+<td>4,096</td>
+<td>9,125</td>
+<td>337</td>
+<td>0.5 s</td>
+</tr>
+<tr>
+<td>Qwen4 35B MoE</td>
+<td>RTX 2060 laptop, experts in system RAM</td>
+<td>45,000</td>
+<td>398</td>
+<td>15</td>
+<td>113 s</td>
+</tr>
+<tr>
+<td>Qwen4 35B MoE</td>
+<td>M1 Max, 64 GB</td>
+<td>32,768</td>
+<td>974</td>
+<td>97</td>
+<td>34 s</td>
+</tr>
+<tr>
+<td>Qwen4 35B MoE</td>
+<td>M5 Ultra, 96 GB</td>
+<td>32,768</td>
+<td>11,911</td>
+<td>366</td>
+<td>2.8 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>This table mixes three kinds of test. Only the M1 Max and M5 Ultra rows are a strict match with each other; read the rest for direction.</p>
+<ul>
+<li><strong>M1 Max and M5 Ultra:</strong> the benchmark built into oMLX, a Mac app that runs local models. Each number is the middle of three rounds, and each round wrote 128 tokens of Python code. The 9B model ran on oMLX’s own engine. The 35B model ran on the Splash engine with a small draft model that guesses the next tokens, which tends to help most on predictable text such as code. I expect ordinary prose to be slower.</li>
+<li><strong>MacBook Air:</strong> one long answer in oMLX, 7,964 tokens. I calculated its wait from the reading speed.</li>
+<li><strong>RTX 2060:</strong> real agent prompts with llama.cpp, from my earlier notes.</li>
+</ul>
+<p>My M5 Ultra is the base version with 64 GPU cores. The two Macs ran slightly different test builds of oMLX 0.8.10, so not all of the gap is the hardware. On the M5 Ultra, the 35B model read more slowly at 4,096 tokens than at 32,768, and I haven’t looked into why.</p>
+<p>What I take from it:</p>
+<ul>
+<li><strong>Reading is where the new chip pulls away.</strong> From 4,096 to 65,536 tokens, the M5 Ultra read 8.5 to 14.6 times faster than the M1 Max. At the longest prompt, the 9B model’s wait dropped from almost three and a half minutes to 14 seconds.</li>
+<li><strong>Writing improves less.</strong> It is 3.3 to 3.8 times faster, close to the roughly three times higher bandwidth.</li>
+<li><strong>An old 6 GB laptop is not slow at reading.</strong> With a 9B model that fits on the card, it read faster than my M1 Max, even on a longer prompt.</li>
+<li><strong>The $1,299 Air is a real local AI machine for a 9B model.</strong> 25 tokens per second is faster than most people read, and it held that speed for about 5.5 minutes without a fan.</li>
+<li><strong>Software matters too.</strong> On the same M1 Max, the 9B model wrote 45 tokens per second in MLX, Apple’s own format, and 30 as a GGUF file, the common format on PCs.</li>
+</ul>
+<h3>Other people’s tests</h3>
+<p>The most consistent measured set I found is the llama.cpp community’s: the same small model (Llama 2 7B at 4-bit) and the same short test on <a href="https://github.com/ggml-org/llama.cpp/discussions/4167" target="_blank" rel="noopener noreferrer">Macs</a> and on <a href="https://github.com/ggml-org/llama.cpp/discussions/15013" target="_blank" rel="noopener noreferrer">NVIDIA cards</a>. Don’t compare these numbers with my table, because the model and the software are different.</p>
+<div class="table-wrap table-wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Chip</th>
+<th scope="col">Bandwidth</th>
+<th scope="col">Reading, 512 tokens (tok/s)</th>
+<th scope="col">Writing (tok/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTX 5090, 32 GB</td>
+<td>1,792 GB/s</td>
+<td>14,073</td>
+<td>290</td>
+</tr>
+<tr>
+<td>RTX 5080, 16 GB</td>
+<td>960 GB/s</td>
+<td>8,297</td>
+<td>182</td>
+</tr>
+<tr>
+<td>RTX 3090, 24 GB</td>
+<td>936 GB/s</td>
+<td>5,175</td>
+<td>158</td>
+</tr>
+<tr>
+<td>RTX 5060 Ti, 16 GB</td>
+<td>448 GB/s</td>
+<td>3,737</td>
+<td>91</td>
+</tr>
+<tr>
+<td>M5 Ultra (80 GPU cores)</td>
+<td>1,228 GB/s</td>
+<td>4,945</td>
+<td>179</td>
+</tr>
+<tr>
+<td>M5 Max (40)</td>
+<td>614 GB/s</td>
+<td>3,220</td>
+<td>120</td>
+</tr>
+<tr>
+<td>M5 Pro (20)</td>
+<td>307 GB/s</td>
+<td>1,621</td>
+<td>66</td>
+</tr>
+<tr>
+<td>M6 (Mac mini, 32 GB)</td>
+<td>170 GB/s</td>
+<td>989</td>
+<td>36</td>
+</tr>
+<tr>
+<td>M5 (10)</td>
+<td>154 GB/s</td>
+<td>723</td>
+<td>32</td>
+</tr>
+<tr>
+<td>M1 Max (32), 2023 software</td>
+<td>400 GB/s</td>
+<td>530</td>
+<td>61</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing follows bandwidth: an M5 Pro and an M1 Max write at about the same speed because their bandwidth is close. Reading follows GPU compute: an $829 RTX 5060 Ti reads faster than an M5 Max, as long as the model fits in its 16 GB.</p>
+<p>Long prompts show the same gap. On a 27B dense model with a 32,000-token prompt, <a href="https://www.hardware-corner.net/m5-max-local-llm-benchmarks-20261233/" target="_blank" rel="noopener noreferrer">community runs</a> read at 591 tokens per second on an M5 Max and 2,297 on an RTX 5090. By my calculation that is a wait of about 55 seconds against 14. A Mac is now a reasonable agent machine, but NVIDIA still leads.</p>
+<h3>When the prompt gets out of hand</h3>
+<p>The worst case I hit was a single request of about 352,000 tokens. A fresh Claude Code install on my Windows laptop was using the model on my M1 Max, and nothing told it how much a local model can handle. At the speed I saw, the first word would have taken more than 10 minutes.</p>
+<p>The hardware wasn’t the problem. A faster computer shortens the wait, but limiting how much the agent sends is free. I measured how that works in <a href="claude-code-local-compaction.html">my note on context compaction</a>.</p>
+</section>
+
+<section class="post-section" id="7-where-that-leaves-me">
+<p class="section-kicker">07</p>
+<h2>Where that leaves me</h2>
+<p>My two older machines show both halves of this note. The RTX 2060 laptop proves the VRAM rule and its exception: 6 GB runs a 9B model as an agent, and a 35B MoE model only because the experts live in system RAM. My M1 Max with 64 GB holds that same 35B model whole and runs it several times faster.</p>
+<p>The M1 Max is a 2021 chip, and I have two reasons to upgrade it: it is slow to read long prompts, and it is slow to write answers. An M5 Pro would help with only the first.</p>
+<p>So I bought the base Mac Studio M5 Ultra. I wanted close to the speed of a commercial model and 96 GB of memory in one machine. With the 9B model it writes 120 to 161 tokens per second, and Artificial Analysis measures <a href="https://artificialanalysis.ai/models/claude-sonnet-5-5-medium" target="_blank" rel="noopener noreferrer">Claude Sonnet 5.5</a> at about 140 to 160. That is a match in speed, not in quality. A used RTX 3090 writes nearly as fast as an M5 Ultra in the community table and costs far less, but it has 24 GB.</p>
+<p>I also need it for training models and for a lot of research work. I haven’t measured training yet, and I haven’t found a benchmark I trust for this chip, so I can’t say how fast it is at that. This is more machine than most people need. A Mac mini M5 Pro is still what I’d tell a friend to start with.</p>
+</section>
+
+<section class="post-section" id="sources">
+<p class="section-kicker">Sources</p>
+<h2>Sources</h2>
+<ul>
+<li><strong>Apple specs and lineup:</strong> <a href="https://www.apple.com/mac-mini/specs/" target="_blank" rel="noopener noreferrer">Mac mini</a>, <a href="https://www.apple.com/mac-studio/specs/" target="_blank" rel="noopener noreferrer">Mac Studio</a>, <a href="https://www.apple.com/macbook-pro/specs/" target="_blank" rel="noopener noreferrer">MacBook Pro</a>, <a href="https://support.apple.com/126320" target="_blank" rel="noopener noreferrer">MacBook Air M5</a>, <a href="https://apple.com/macbook-neo/specs/" target="_blank" rel="noopener noreferrer">MacBook Neo</a>, which Macs have the M6 (<a href="https://tidbits.com/2026/10/27/m6-comes-to-the-14-inch-macbook-pro-and-imac/" target="_blank" rel="noopener noreferrer">TidBITS</a>)</li>
+<li><strong>Apple prices, checked December 29 to 31, 2026:</strong> <a href="https://www.apple.com/shop/buy-mac/mac-mini/m6-chip-12-core-cpu-12-core-gpu-32gb-memory-1tb-storage" target="_blank" rel="noopener noreferrer">Mac mini</a>, <a href="https://www.apple.com/shop/buy-mac/mac-studio/m5-max-chip-18-core-cpu-40-core-gpu-64gb-memory-512gb-storage" target="_blank" rel="noopener noreferrer">Mac Studio</a>, <a href="https://www.apple.com/shop/buy-mac/macbook-air/13-inch" target="_blank" rel="noopener noreferrer">MacBook Air</a>, <a href="https://www.macrumors.com/roundup/macbook-neo/" target="_blank" rel="noopener noreferrer">MacBook Neo (MacRumors)</a>, <a href="https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios" target="_blank" rel="noopener noreferrer">upgrade costs (Daring Fireball)</a>, <a href="https://www.macrumors.com/2026/06/25/apple-just-increased-prices/" target="_blank" rel="noopener noreferrer">June 2026 price increase (MacRumors)</a></li>
+<li><strong>Apple on LLM speed and GPU memory:</strong> <a href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener noreferrer">Exploring LLMs with MLX and the M5 GPU</a>, <a href="https://developer.apple.com/videos/play/tech-talks/10580/" target="_blank" rel="noopener noreferrer">Metal Compute on MacBook Pro</a></li>
+<li><strong>Power and warranty:</strong> <a href="https://support.apple.com/103253" target="_blank" rel="noopener noreferrer">Mac mini power</a>, <a href="https://support.apple.com/102027" target="_blank" rel="noopener noreferrer">Mac Studio power</a>, <a href="https://www.apple.com/legal/warranty/products/embedded-mac-warranty-us.html" target="_blank" rel="noopener noreferrer">Apple’s one-year warranty</a></li>
+<li><strong>Graphics card prices:</strong> <a href="https://www.tomshardware.com/pc-components/gpus/lowest-gpu-prices-tracking" target="_blank" rel="noopener noreferrer">Tom’s Hardware price tracker, December 21, 2026</a>, used RTX 3090 <a href="https://www.pcprice.watch/search/RTX3090" target="_blank" rel="noopener noreferrer">sold prices</a> and <a href="https://sharpest.ai/gpus/rtx-3090" target="_blank" rel="noopener noreferrer">asking prices</a></li>
+<li><strong>Rest of the PC:</strong> <a href="https://www.tomshardware.com/best-picks/best-pc-builds-gaming" target="_blank" rel="noopener noreferrer">Tom’s Hardware PC builds, November 20, 2026</a></li>
+<li><strong>Graphics card specs:</strong> <a href="https://en.wikipedia.org/wiki/GeForce_RTX_50_series" target="_blank" rel="noopener noreferrer">GeForce RTX 50 series</a>, <a href="https://www.techspot.com/specs/gpu/307872-nvidia-geforce-rtx-5060-ti-16gb.html" target="_blank" rel="noopener noreferrer">RTX 5060 Ti 16 GB</a>, <a href="https://www.techspot.com/specs/gpu/224809-nvidia-geforce-rtx-3090.html" target="_blank" rel="noopener noreferrer">RTX 3090</a></li>
+<li><strong>Used cards:</strong> <a href="https://www.tomshardware.com/pc-components/gpus/should-you-buy-a-used-graphics-card" target="_blank" rel="noopener noreferrer">Tom’s Hardware</a>, <a href="https://insiderllm.com/guides/used-rtx-3090-buying-guide/" target="_blank" rel="noopener noreferrer">used RTX 3090 guide</a></li>
+<li><strong>128 GB boxes:</strong> <a href="https://www.storagereview.com/review/amd-ryzen-ai-halo-review-a-dual-os-200b-parameter-desktop-takes-on-the-dgx-spark" target="_blank" rel="noopener noreferrer">Ryzen AI Halo review, $3,999</a>, <a href="https://computingforgeeks.com/ryzen-ai-max-395-mini-pc-comparison/" target="_blank" rel="noopener noreferrer">prices of similar AMD boxes, December 24, 2026</a>, <a href="https://www.servethehome.com/nvidia-dgx-spark-64gb-launched-and-big-128gb-gb10-price-increases/?type=News" target="_blank" rel="noopener noreferrer">DGX Spark price increase</a></li>
+<li><strong>Benchmarks:</strong> llama.cpp on <a href="https://github.com/ggml-org/llama.cpp/discussions/4167" target="_blank" rel="noopener noreferrer">Apple chips</a> and <a href="https://github.com/ggml-org/llama.cpp/discussions/15013" target="_blank" rel="noopener noreferrer">NVIDIA cards</a>, <a href="https://www.hardware-corner.net/m5-max-local-llm-benchmarks-20261233/" target="_blank" rel="noopener noreferrer">M5 Max long prompts (Hardware Corner)</a>, <a href="https://artificialanalysis.ai/models/claude-sonnet-5-5-medium" target="_blank" rel="noopener noreferrer">Claude Sonnet 5.5 speed (Artificial Analysis)</a></li>
+<li><strong>My earlier notes:</strong> <a href="9b-model-on-6gb-gpu.html">9B model on a 6 GB GPU</a>, <a href="35b-moe-on-6gb-gpu.html">35B model on a 6 GB GPU</a>, <a href="claude-code-local-compaction.html">context compaction</a></li>
+</ul>
+</section>
+  </article>
+  <aside class="post-end" aria-label="About the author">
+    <p>I'm Toney, an AI engineer. At AWS, I built systems for <a href="../#guardduty">Amazon GuardDuty</a> that detect threats in real time at global scale. I also build <a href="https://apps.apple.com/app/id6834288626" target="_blank" rel="noopener noreferrer">DSA 75</a>, an iOS app that teaches algorithms with an AI coach.</p>
+    <p><a href="./">More engineering notes</a> · <a href="../">About my work</a> · <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </aside>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-note">Toney · AI Engineer</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="../contact.html">Contact Me</a>
+      <a href="https://www.linkedin.com/in/toney" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a>
+      <a href="../#projects">Independent projects</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
