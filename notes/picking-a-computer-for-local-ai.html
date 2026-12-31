@@ -115,9 +115,16 @@
   tbody tr:last-child td { border-bottom: 0; }
   td { color: #3d4c47; font-variant-numeric: tabular-nums; }
 
-  /* Wide tables keep readable columns and scroll sideways on a phone */
-  .table-wide table { min-width: 600px; }
-  .table-xwide table { min-width: 860px; }
+  /* Wide tables fit the column on a desktop. On a phone they scroll sideways, with a shadow at the edge that has more */
+  .table-xwide th { white-space: normal; vertical-align: bottom; }
+  .table-xwide th, .table-xwide td { padding-left: 10px; padding-right: 10px; }
+  .table-wrap:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+  @media (max-width: 760px) {
+    .table-wide table { min-width: 560px; }
+    .table-xwide table { min-width: 700px; }
+    .table-wide, .table-xwide { background: linear-gradient(90deg, var(--white) 30%, rgba(252,252,248,0)) left / 40px 100% no-repeat local, linear-gradient(270deg, var(--white) 30%, rgba(252,252,248,0)) right / 40px 100% no-repeat local, linear-gradient(90deg, rgba(22,45,40,.22), rgba(22,45,40,0)) left / 14px 100% no-repeat scroll, linear-gradient(270deg, rgba(22,45,40,.22), rgba(22,45,40,0)) right / 14px 100% no-repeat scroll, var(--white); }
+    .table-wide th, .table-xwide th { background: rgba(143,191,69,.2); }
+  }
 
   .post-end { max-width: 760px; margin-top: 44px; padding: 22px 26px; border-radius: 10px; background: var(--blue); }
   .post-end p { margin: 0 0 12px; font-size: 16px; }
